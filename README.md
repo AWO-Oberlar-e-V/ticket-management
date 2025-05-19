@@ -5,7 +5,7 @@
 - Next.js
 - TailwindCSS
 - PostgreSQL
-- Prisma ORM?
+- Prisma ORM
 - Shadcn UI
 
 ## TODO
