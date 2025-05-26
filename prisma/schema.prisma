@@ -15,8 +15,88 @@ datasource db {
 }
 
 model User {
-  id       String @id @default(uuid())
+  id       String    @id @default(uuid())
   name     String
-  email    String @unique
+  email    String    @unique
   password String
+  Event    Event?
+  Payment  Payment[]
+}
+
+model Customer {
+  id                String        @id @default(uuid())
+  first_name        String
+  last_name         String
+  telephone         String
+  emergency_contact String
+  mobility_aid      MobilityAid
+  is_member         Boolean
+  Event             Event?        @relation(fields: [eventId], references: [id])
+  eventId           String?
+  Reservation       Reservation[]
+}
+
+model Event {
+  id          String        @id @default(uuid())
+  title       String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  customers   Customer[]
+  user        User          @relation(fields: [userId], references: [id])
+  userId      String        @unique
+  tickets     Ticket[]
+  max_tickets Int
+  Reservation Reservation[]
+}
+
+model Ticket {
+  id String @id @default(uuid())
+
+  title String
+
+  event   Event  @relation(fields: [eventId], references: [id])
+  eventId String
+
+  price Int
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime
+}
+
+model Reservation {
+  id String @id @default(uuid())
+
+  customer   Customer @relation(fields: [customerId], references: [id])
+  customerId String
+
+  event   Event  @relation(fields: [eventId], references: [id])
+  eventId String
+
+  createdAt DateTime  @default(now())
+  Payment   Payment[]
+
+  @@unique([customerId, eventId])
+}
+
+model Payment {
+  id String @id @default(uuid())
+
+  reservation   Reservation @relation(fields: [reservationId], references: [id])
+  reservationId String
+
+  paid    Boolean
+  paid_at DateTime
+
+  sold_by  User   @relation(fields: [soldById], references: [id])
+  soldById String
+
+  createdAt DateTime @default(now())
+
+  @@unique([reservationId, soldById])
+}
+
+enum MobilityAid {
+  wheelchair
+  walker
+  none
 }
