@@ -19,4 +19,71 @@ model User {
   name     String
   email    String @unique
   password String
+  Event    Event?
+}
+
+model Customer {
+  id                String          @id @default(uuid())
+  first_name        String
+  last_name         String
+  telephone         String
+  emergency_contact String
+  mobility_aid      MobilityAid
+  is_member         Boolean
+  Event             Event?          @relation(fields: [eventId], references: [id])
+  eventId           String?
+  WaitlistEntry     WaitlistEntry[]
+}
+
+model Event {
+  id            String          @id @default(uuid())
+  title         String
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  customers     Customer[]
+  user          User            @relation(fields: [userId], references: [id])
+  userId        String          @unique
+  tickets       Ticket[]
+  max_tickets   Int
+  WaitlistEntry WaitlistEntry[]
+}
+
+model Ticket {
+  id String @id @default(uuid())
+
+  title String
+
+  event   Event  @relation(fields: [eventId], references: [id])
+  eventId String
+
+  price Int
+
+  status TicketStatus
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime
+}
+
+enum MobilityAid {
+  wheelchair
+  walker
+  none
+}
+
+model WaitlistEntry {
+  id         String   @id @default(uuid())
+  event      Event    @relation(fields: [eventId], references: [id])
+  eventId    String
+  customer   Customer @relation(fields: [customerId], references: [id])
+  customerId String
+  createdAt  DateTime @default(now())
+
+  @@unique([eventId, customerId])
+}
+
+enum TicketStatus {
+  available
+  reserved
+  sold
+  returned
 }
