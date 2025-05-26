@@ -1,0 +1,84 @@
+//// ------------------------------------------------------
+//// THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+//// ------------------------------------------------------
+
+Table User {
+  id String [pk]
+  name String [not null]
+  email String [unique, not null]
+  password String [not null]
+  Event Event
+}
+
+Table Customer {
+  id String [pk]
+  first_name String [not null]
+  last_name String [not null]
+  telephone String [not null]
+  emergency_contact String [not null]
+  mobility_aid MobilityAid [not null]
+  is_member Boolean [not null]
+  Event Event
+  eventId String
+  WaitlistEntry WaitlistEntry [not null]
+}
+
+Table Event {
+  id String [pk]
+  title String [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+  customers Customer [not null]
+  user User [not null]
+  userId String [unique, not null]
+  tickets Ticket [not null]
+  max_tickets Int [not null]
+  WaitlistEntry WaitlistEntry [not null]
+}
+
+Table Ticket {
+  id String [pk]
+  title String [not null]
+  event Event [not null]
+  eventId String [not null]
+  price Int [not null]
+  status TicketStatus [not null]
+  createdAt DateTime [default: `now()`, not null]
+  updatedAt DateTime [not null]
+}
+
+Table WaitlistEntry {
+  id String [pk]
+  event Event [not null]
+  eventId String [not null]
+  customer Customer [not null]
+  customerId String [not null]
+  createdAt DateTime [default: `now()`, not null]
+
+  indexes {
+    (eventId, customerId) [unique]
+  }
+}
+
+Enum MobilityAid {
+  wheelchair
+  walker
+  none
+}
+
+Enum TicketStatus {
+  available
+  reserved
+  sold
+  returned
+}
+
+Ref: Customer.eventId > Event.id
+
+Ref: Event.userId - User.id
+
+Ref: Ticket.eventId > Event.id
+
+Ref: WaitlistEntry.eventId > Event.id
+
+Ref: WaitlistEntry.customerId > Customer.id
