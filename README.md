@@ -51,3 +51,11 @@
 
 - Name
 - Passwort
+
+
+## Generate dbml schma for visualization
+```bash
+npx prisma generate
+```
+Copy content of /prisma/dbml/schema.dbml to:
+https://dbdiagram.io
