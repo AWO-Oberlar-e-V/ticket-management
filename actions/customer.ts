@@ -19,3 +19,35 @@ export const createCustomerAction = async () => {
     console.log(JSON.stringify(error, null, 2));
   }
 };
+
+export const getSingleCustomerAction = async (id: string) => {
+  try {
+    const customer = await prisma.customer.findUnique({
+      where: {
+        id,
+      },
+      include: {
+        Event: true,
+      },
+    });
+
+    console.log(customer);
+    return customer;
+  } catch (error) {
+    console.log(JSON.stringify(error, null, 2));
+  }
+};
+
+export const getAllCustomersAction = async () => {
+  try {
+    const customers = await prisma.customer.findMany({
+      include: {
+        Event: true,
+      },
+    });
+
+    return customers;
+  } catch (error) {
+    console.log(JSON.stringify(error, null, 2));
+  }
+};
