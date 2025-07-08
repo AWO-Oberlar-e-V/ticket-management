@@ -1,11 +1,35 @@
 "use client";
 
-import { createCustomerAction } from "@/actions/customer";
+import {
+  createCustomerAction,
+  getAllCustomersAction,
+} from "@/actions/customer";
+import { customerColumns } from "@/components/events/columns";
+import EventsTable from "@/components/events/EventsTable";
+import { Customer } from "@/prisma/generated";
+import { useEffect, useState } from "react";
 
 const HomePage = () => {
+  const [customers, setCustomers] = useState<Customer[]>([]);
+
+  useEffect(() => {
+    const fetchCustomers = async () => {
+      const customers = await getAllCustomersAction();
+
+      if (!customers) return;
+
+      setCustomers(customers);
+    };
+
+    fetchCustomers();
+  }, []);
+
   return (
-    <div>
-      <button onClick={createCustomerAction}>Create Customer</button>
+    <div className="mx-auto container">
+      <button className="button" onClick={createCustomerAction}>
+        Kunde erstellen
+      </button>
+      <EventsTable columns={customerColumns} data={customers} />
     </div>
   );
 };
