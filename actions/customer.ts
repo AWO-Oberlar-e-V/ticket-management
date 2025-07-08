@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 
 export const createCustomerAction = async () => {
   try {
-    const customer = await prisma.customer.create({
+    await prisma.customer.create({
       data: {
         first_name: "Mert",
         last_name: "Lehmann",
@@ -14,7 +14,6 @@ export const createCustomerAction = async () => {
         is_member: true,
       },
     });
-    console.log(customer);
   } catch (error) {
     console.log(JSON.stringify(error, null, 2));
   }
@@ -31,7 +30,6 @@ export const getSingleCustomerAction = async (id: string) => {
       },
     });
 
-    console.log(customer);
     return customer;
   } catch (error) {
     console.log(JSON.stringify(error, null, 2));
