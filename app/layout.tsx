@@ -1,6 +1,3 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
 import {
   ClerkProvider,
   SignedIn,
@@ -8,6 +5,10 @@ import {
   SignInButton,
   UserButton,
 } from "@clerk/nextjs";
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
+import Header from "@/components/Header";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -35,17 +36,10 @@ export default function RootLayout({
         <body
           className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         >
-          <SignedOut>
-            <SignInButton mode="modal" />
-          </SignedOut>
-          <SignedIn>
-            <div>
-              <header>
-                <UserButton />
-              </header>
-              <main>{children}</main>
-            </div>
-          </SignedIn>
+          <Header />
+          <main className="flex flex-col min-h-dvh px-4 py-12 sm:px-6 lg:px-8">
+            {children}
+          </main>
         </body>
       </html>
     </ClerkProvider>

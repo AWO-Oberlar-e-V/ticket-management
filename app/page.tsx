@@ -26,7 +26,10 @@ const HomePage = () => {
 
   return (
     <div className="mx-auto container">
-      <button className="button" onClick={createCustomerAction}>
+      <button
+        className="button mb-8 ml-auto block"
+        onClick={createCustomerAction}
+      >
         Kunde erstellen
       </button>
       <EventsTable columns={customerColumns} data={customers} />
