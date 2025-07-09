@@ -1,6 +1,7 @@
 "use server";
 
 import prisma from "@/lib/prisma";
+import { Customer } from "@/prisma/generated";
 
 export const createCustomerAction = async () => {
   try {
@@ -45,6 +46,31 @@ export const getAllCustomersAction = async () => {
     });
 
     return customers;
+  } catch (error) {
+    console.log(JSON.stringify(error, null, 2));
+  }
+};
+
+export const updateCustomerAction = async (id: string, data: Customer) => {
+  try {
+    await prisma.customer.update({
+      where: {
+        id,
+      },
+      data,
+    });
+  } catch (error) {
+    console.log(JSON.stringify(error, null, 2));
+  }
+};
+
+export const deleteCustomerAction = async (id: string) => {
+  try {
+    await prisma.customer.delete({
+      where: {
+        id,
+      },
+    });
   } catch (error) {
     console.log(JSON.stringify(error, null, 2));
   }
