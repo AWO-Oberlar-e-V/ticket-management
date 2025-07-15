@@ -2,17 +2,26 @@
 
 import prisma from "@/lib/prisma";
 import { Customer } from "@/prisma/generated";
+import { createCustomerSchema } from "@/schemas/customer";
+import z from "zod";
 
-export const createCustomerAction = async () => {
+export const createCustomerAction = async ({
+  first_name,
+  last_name,
+  telephone,
+  emergency_contact,
+  mobility_aid,
+  is_member,
+}: z.infer<typeof createCustomerSchema>) => {
   try {
     await prisma.customer.create({
       data: {
-        first_name: "Mert",
-        last_name: "Lehmann",
-        telephone: "+49-1387-24254744",
-        emergency_contact: "+49-1387-24254744",
-        mobility_aid: "none",
-        is_member: true,
+        first_name,
+        last_name,
+        telephone,
+        emergency_contact,
+        mobility_aid,
+        is_member,
       },
     });
   } catch (error) {
@@ -39,11 +48,7 @@ export const getSingleCustomerAction = async (id: string) => {
 
 export const getAllCustomersAction = async () => {
   try {
-    const customers = await prisma.customer.findMany({
-      include: {
-        Event: true,
-      },
-    });
+    const customers = await prisma.customer.findMany();
 
     return customers;
   } catch (error) {

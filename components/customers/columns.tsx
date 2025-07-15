@@ -1,6 +1,17 @@
+"use client";
+
 import { Customer } from "@/prisma/generated";
 import { formatPhoneNumber } from "@/utils/formatPhoneNumber";
 import { ColumnDef } from "@tanstack/react-table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
+import { Button } from "../ui/button";
+import { MoreHorizontal } from "lucide-react";
+import { deleteCustomerAction } from "@/actions/customer";
 
 export const customerColumns: ColumnDef<Customer>[] = [
   {
@@ -47,6 +58,28 @@ export const customerColumns: ColumnDef<Customer>[] = [
     cell: ({ row }) => {
       const isMember: boolean = row.getValue("is_member");
       return isMember ? "✅" : "❌";
+    },
+  },
+  {
+    id: "actions",
+    enableHiding: false,
+    cell: ({ row }) => {
+      const customer = row.original;
+
+      return (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="h-8 w-8">
+              <MoreHorizontal />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem onClick={() => deleteCustomerAction(customer.id)}>
+              Löschen
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      );
     },
   },
 ];

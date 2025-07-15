@@ -13,22 +13,28 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "../ui/table";
+} from "@/components/ui/table";
+import { usePathname, useRouter } from "next/navigation";
+import { Customer, Event } from "@/prisma/generated";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
 }
 
-const EventsTable = <TData, TValue>({
+const DataTable = <TData, TValue>({
   columns,
   data,
 }: DataTableProps<TData, TValue>) => {
+  const router = useRouter();
+  const pathName = usePathname();
+
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
+
   return (
     <div className="rounded-md border">
       <Table>
@@ -58,6 +64,13 @@ const EventsTable = <TData, TValue>({
               <TableRow
                 key={row.id}
                 data-state={row.getIsSelected() && "selected"}
+                onClick={() => {
+                  if (pathName === "/events") {
+                    router.push(`/events/${(row.original as Event).id}`);
+                  } else if (pathName === "/customers") {
+                    router.push(`/customers/${(row.original as Customer).id}`);
+                  }
+                }}
               >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell key={cell.id}>
@@ -69,7 +82,7 @@ const EventsTable = <TData, TValue>({
           ) : (
             <TableRow>
               <TableCell colSpan={columns.length} className="h-24 text-center">
-                No results.
+                {"Keine Daten"}
               </TableCell>
             </TableRow>
           )}
@@ -79,4 +92,4 @@ const EventsTable = <TData, TValue>({
   );
 };
 
-export default EventsTable;
+export default DataTable;
