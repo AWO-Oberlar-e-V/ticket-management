@@ -11,11 +11,11 @@ import { createTicketSchema } from "@/schemas/ticket";
 import { createTicketAction } from "@/actions/ticket";
 import { useForm } from "react-hook-form";
 
-const CreateTicketForm = () => {
+const CreateTicketForm = ({ eventId }: { eventId: string }) => {
   const form = useForm<z.infer<typeof createTicketSchema>>({
     resolver: zodResolver(createTicketSchema),
     defaultValues: {
-      eventId: "",
+      eventId,
       price: 0,
       type: "",
     },
@@ -34,7 +34,7 @@ const CreateTicketForm = () => {
           className="flex flex-col gap-4"
         >
           <FormInput name="type" label="Ticket-Typ" placeholder="" />
-          <FormInput name="price" label="Preis" placeholder="" />
+          <FormInput type="number" name="price" label="Preis" placeholder="" />
           <div className="flex gap-4">
             <DialogClose asChild>
               <Button variant="outline" className="flex-1">
