@@ -1,3 +1,6 @@
+import CreateTicketForm from "@/components/forms/createTicketForm";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import prisma from "@/lib/prisma";
 import { CalendarFold, Clock, House } from "lucide-react";
 
@@ -47,13 +50,21 @@ export default async function Page({
       {/* Right Side */}
       <div className="border border-border rounded-md p-4 shadow-sm">
         <h1 className="text-2xl font-bold">Tickets</h1>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button className="block ml-auto">Neues Ticket erstellen</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <CreateTicketForm />
+          </DialogContent>
+        </Dialog>
         {event.tickets.map((ticket) => {
           return (
             <div key={ticket.id} className="flex items-center gap-2">
               <span>
                 <House className="size-4" />
               </span>
-              {ticket.title}
+              {ticket.type}
             </div>
           );
         })}
