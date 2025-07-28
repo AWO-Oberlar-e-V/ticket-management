@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import FormInput from "../fields/Input";
 import { Button } from "@/components/ui/button";
 import { createTicketSchema } from "@/schemas/ticket";
-import { createTicketAction } from "@/actions/ticket";
+import { createTicketTypeAction } from "@/actions/ticket";
 import { useForm } from "react-hook-form";
 
 const CreateTicketForm = ({ eventId }: { eventId: string }) => {
@@ -16,24 +16,24 @@ const CreateTicketForm = ({ eventId }: { eventId: string }) => {
     resolver: zodResolver(createTicketSchema),
     defaultValues: {
       eventId,
+      title: "",
       price: 0,
-      type: "",
     },
   });
 
   const onSubmit = async (values: z.infer<typeof createTicketSchema>) => {
-    await createTicketAction(values);
+    await createTicketTypeAction(values);
   };
 
   return (
     <>
-      <DialogTitle>Ticket erstellen</DialogTitle>
+      <DialogTitle>Tickettypen erstellen</DialogTitle>
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col gap-4"
         >
-          <FormInput name="type" label="Ticket-Typ" placeholder="" />
+          <FormInput name="title" label="Ticket-Typ" placeholder="" />
           <FormInput type="number" name="price" label="Preis" placeholder="" />
           <div className="flex gap-4">
             <DialogClose asChild>

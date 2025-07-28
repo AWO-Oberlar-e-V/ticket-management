@@ -28,7 +28,8 @@ model Customer {
   is_member         Boolean
   Event             Event?          @relation(fields: [eventId], references: [id])
   eventId           String?
-  WaitlistEntry     WaitlistEntry[]
+  waitlistEntry     WaitlistEntry[]
+  tickets           Ticket[]
 }
 
 model Event {
@@ -41,19 +42,29 @@ model Event {
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
   customers     Customer[]
-  tickets       Ticket[]
-  WaitlistEntry WaitlistEntry[]
+  ticketTypes   TicketType[]
+  waitlistEntry WaitlistEntry[]
+}
+
+model TicketType {
+  id        String   @id @default(uuid())
+  title     String
+  event     Event    @relation(fields: [eventId], references: [id])
+  eventId   String
+  price     Int
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  tickets   Ticket[]
 }
 
 model Ticket {
-  id        String       @id @default(uuid())
-  event     Event        @relation(fields: [eventId], references: [id])
-  eventId   String
-  price     Int
-  type      String
-  status    TicketStatus @default(available)
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @default(now())
+  id         String       @id @default(uuid())
+  type       TicketType   @relation(fields: [typeId], references: [id])
+  typeId     String
+  status     TicketStatus
+  customer   Customer     @relation(fields: [customerId], references: [id])
+  customerId String
 }
 
 enum MobilityAid {

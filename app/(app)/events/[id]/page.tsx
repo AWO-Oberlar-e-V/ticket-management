@@ -1,17 +1,9 @@
+import TicketTypes from "@/components/events/TicketTypes";
 import CreateTicketForm from "@/components/forms/createTicketForm";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import prisma from "@/lib/prisma";
-import {
-  CalendarFold,
-  Clock,
-  Edit,
-  Euro,
-  House,
-  Minus,
-  Plus,
-  Tag,
-} from "lucide-react";
+import { CalendarFold, Clock, House } from "lucide-react";
 
 export default async function Page({
   params,
@@ -24,13 +16,12 @@ export default async function Page({
       id,
     },
     include: {
-      tickets: true,
+      ticketTypes: true,
     },
   });
   if (!event) {
     return <div>Event konnte nicht gefunden werden</div>;
   }
-
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
       {/* Left Side */}
@@ -55,7 +46,6 @@ export default async function Page({
           {event.time}
         </p>
       </div>
-
       {/* Right Side */}
       <div className="border border-border rounded-md p-4 shadow-sm">
         <h1 className="text-2xl font-bold">Tickets</h1>
@@ -67,30 +57,7 @@ export default async function Page({
             <CreateTicketForm eventId={event.id} />
           </DialogContent>
         </Dialog>
-        {event.tickets.map((ticket) => {
-          return (
-            <div
-              key={ticket.id}
-              className="mt-4 flex items-center gap-2 border border-border rounded-md p-4"
-            >
-              <h2>{ticket.type}</h2>
-              <p className="flex gap-1 items-center">
-                <span>
-                  <Euro className="size-4" />
-                </span>
-                {ticket.price}
-              </p>
-              <div className="ml-auto flex gap-2">
-                <Button variant="outline" className="flex-1">
-                  <Edit className="size-4" />
-                </Button>
-                <Button variant="outline" className="flex-1">
-                  <Plus className="size-4" />
-                </Button>
-              </div>
-            </div>
-          );
-        })}
+        <TicketTypes types={event.ticketTypes} />
       </div>
     </div>
   );
