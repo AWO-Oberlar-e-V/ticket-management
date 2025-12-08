@@ -74,7 +74,7 @@ const columns: ColumnDef<Customer>[] = [
 			);
 		},
 		cell: ({ row }) => (
-			<Link href={`/customers/${row.original.id}`} className="font-medium hover:underline">
+			<Link href={`/kunden/${row.original.id}`} className="font-medium hover:underline">
 				{row.original.firstName} {row.original.lastName}
 			</Link>
 		),

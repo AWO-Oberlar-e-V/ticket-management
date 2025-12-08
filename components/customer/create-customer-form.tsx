@@ -30,7 +30,6 @@ export default function CreateCustomerForm({ onSuccessAction: setOpen }: { onSuc
 	const onSubmit = async (data: z.infer<typeof createCustomerSchema>) => {
 		setIsSubmitting(true);
 
-		console.log(data);
 		const result = await createCustomer(data);
 
 		if (result.success) {

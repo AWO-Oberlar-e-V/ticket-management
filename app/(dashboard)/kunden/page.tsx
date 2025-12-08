@@ -4,7 +4,14 @@ import { CustomersTable } from "@/components/customer/customers-table";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default async function CustomersPage() {
-	const customers = await getCustomers();
+	let customers: Awaited<ReturnType<typeof getCustomers>>;
+	try {
+		customers = await getCustomers();
+	} catch (error) {
+		// Log error and show fallback UI or re-throw for error boundary
+		console.error("Fehler beim Laden der Kunden:", error);
+		customers = [];
+	}
 
 	return (
 		<div className="space-y-6">

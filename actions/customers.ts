@@ -11,7 +11,6 @@ export const getCustomers = async () => {
 };
 
 export const createCustomer = async (data: z.infer<typeof createCustomerSchema>) => {
-	console.log("Creating customer with data:", data);
 	try {
 		const validatedData = createCustomerSchema.parse(data);
 		const newCustomer = await prisma.customer.create({
