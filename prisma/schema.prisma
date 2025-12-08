@@ -1,6 +1,6 @@
 generator client {
   provider = "prisma-client-js"
-  output   = "./generated/"
+  output   = "../lib/generated/prisma"
 }
 
 datasource db {
@@ -8,17 +8,81 @@ datasource db {
 }
 
 model Customer {
-  id          String       @id @default(cuid())
-  firstName   String
-  lastName    String
-  email       String       @unique
-  phone       String
-  isMember    Boolean      @default(false)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  mobilityAid mobility_aid @default(NONE)
+  id           String        @id @default(cuid())
+  firstName    String
+  lastName     String
+  email        String        @unique
+  phone        String
+  isMember     Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  mobilityAid  mobility_aid  @default(NONE)
+  tickets      Ticket[]
+  waitingLists WaitingList[]
 
   @@map("customers")
+}
+
+model Event {
+  id           String        @id @default(cuid())
+  title        String
+  description  String
+  date         DateTime
+  time         String
+  location     String
+  totalTickets Int
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  ticketTypes  TicketType[]
+  tickets      Ticket[]
+  waitingLists WaitingList[]
+
+  @@map("events")
+}
+
+model Ticket {
+  id           String     @id @default(cuid())
+  customerId   String
+  eventId      String
+  ticketTypeId String
+  quantity     Int        @default(1)
+  totalPrice   Decimal    @db.Decimal(10, 2)
+  status       String     @default("active")
+  purchaseDate DateTime   @default(now())
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  customer     Customer   @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  event        Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticketType   TicketType @relation(fields: [ticketTypeId], references: [id], onDelete: Cascade)
+
+  @@map("tickets")
+}
+
+model TicketType {
+  id      String   @id @default(cuid())
+  name    String
+  price   Decimal  @db.Decimal(10, 2)
+  eventId String
+  event   Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  tickets Ticket[]
+
+  @@map("ticket_types")
+}
+
+model WaitingList {
+  id               String    @id @default(cuid())
+  customerId       String
+  eventId          String
+  requestedTickets Int       @default(1)
+  status           String    @default("waiting")
+  notifiedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  customer         Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  event            Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([customerId, eventId])
+  @@map("waiting_lists")
 }
 
 enum mobility_aid {
