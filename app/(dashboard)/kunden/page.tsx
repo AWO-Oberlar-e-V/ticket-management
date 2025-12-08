@@ -1,3 +1,30 @@
-export default function KundenRoute() {
-	return <div>Kunden</div>;
+import { getCustomers } from "@/actions/customers";
+import { CreateCustomerDialog } from "@/components/customer/customer-dialog";
+import { CustomersTable } from "@/components/customer/customers-table";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+export default async function CustomersPage() {
+	const customers = await getCustomers();
+
+	return (
+		<div className="space-y-6">
+			<div className="flex items-center justify-between">
+				<div>
+					<h1 className="text-3xl font-bold tracking-tight">Kunden</h1>
+					<p className="text-muted-foreground">Verwalten Sie Ihre Kundendaten</p>
+				</div>
+				<CreateCustomerDialog />
+			</div>
+
+			<Card>
+				<CardHeader>
+					<CardTitle>Kundenliste</CardTitle>
+					<CardDescription>Eine Übersicht aller registrierten Kunden</CardDescription>
+				</CardHeader>
+				<CardContent>
+					<CustomersTable data={customers} />
+				</CardContent>
+			</Card>
+		</div>
+	);
 }
