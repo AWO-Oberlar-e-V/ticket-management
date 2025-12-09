@@ -12,13 +12,14 @@ import {
 	useReactTable,
 	type VisibilityState,
 } from "@tanstack/react-table";
-import { ArrowUpDown, ChevronDown, MoreHorizontal, Trash2 } from "lucide-react";
+import { ArrowUpDown, ChevronDown, Edit, MoreHorizontal, Trash2 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
 import { deleteCustomer, deleteSelectedCustomers } from "@/actions/customers";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
 	DropdownMenu,
 	DropdownMenuCheckboxItem,
@@ -30,17 +31,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import type { Customer } from "@/lib/generated/prisma";
 import { DeleteConfirmationDialog } from "../delete-confirmation-dialog";
-
-type Customer = {
-	id: string;
-	firstName: string;
-	lastName: string;
-	email: string;
-	phone: string;
-	isMember: boolean;
-	createdAt: Date;
-};
+import { CustomerForm } from "./create-customer-form";
 
 const columns: ColumnDef<Customer>[] = [
 	{
@@ -123,6 +116,7 @@ const columns: ColumnDef<Customer>[] = [
 		cell: function ActionsCell({ row }) {
 			const customer = row.original;
 			const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
+			const [editDialogOpen, setEditDialogOpen] = React.useState(false);
 
 			const handleDelete = async () => {
 				const result = await deleteCustomer(customer.id);
@@ -136,28 +130,37 @@ const columns: ColumnDef<Customer>[] = [
 
 			return (
 				<>
-					<DropdownMenu>
-						<DropdownMenuTrigger asChild>
-							<Button variant="ghost" className="h-8 w-8 p-0">
-								<span className="sr-only">Menü öffnen</span>
-								<MoreHorizontal className="h-4 w-4" />
-							</Button>
-						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end">
-							<DropdownMenuLabel>Aktionen</DropdownMenuLabel>
-							<DropdownMenuItem onClick={() => navigator.clipboard.writeText(customer.email)}>
-								E-Mail kopieren
-							</DropdownMenuItem>
-							<DropdownMenuSeparator />
-							<DropdownMenuItem
-								className="text-destructive focus:text-destructive"
-								onClick={() => setDeleteDialogOpen(true)}
-							>
-								<Trash2 className="mr-2 h-4 w-4" />
-								Löschen
-							</DropdownMenuItem>
-						</DropdownMenuContent>
-					</DropdownMenu>
+					<Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+						<DropdownMenu>
+							<DropdownMenuTrigger asChild>
+								<Button variant="ghost" className="h-8 w-8 p-0">
+									<span className="sr-only">Menü öffnen</span>
+									<MoreHorizontal className="h-4 w-4" />
+								</Button>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="end">
+								<DropdownMenuLabel>Aktionen</DropdownMenuLabel>
+								<DropdownMenuItem onClick={() => navigator.clipboard.writeText(customer.email)}>
+									E-Mail kopieren
+								</DropdownMenuItem>
+								<DropdownMenuSeparator />
+								<DialogTrigger asChild>
+									<DropdownMenuItem>
+										<Edit className="mr-2 h-4 w-4" />
+										Bearbeiten
+									</DropdownMenuItem>
+								</DialogTrigger>
+								<DropdownMenuItem
+									className="text-destructive focus:text-destructive"
+									onClick={() => setDeleteDialogOpen(true)}
+								>
+									<Trash2 className="mr-2 h-4 w-4" />
+									Löschen
+								</DropdownMenuItem>
+							</DropdownMenuContent>
+						</DropdownMenu>
+						<CustomerForm customer={customer} onSuccessAction={setEditDialogOpen} />
+					</Dialog>
 
 					<DeleteConfirmationDialog
 						open={deleteDialogOpen}

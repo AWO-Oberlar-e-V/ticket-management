@@ -10,6 +10,21 @@ export const getCustomers = async () => {
 	return customers;
 };
 
+export const getCustomerById = async (customerId: string) => {
+	const customer = await prisma.customer.findUnique({
+		where: { id: customerId },
+		include: {
+			tickets: {
+				include: {
+					event: true,
+					ticketType: true,
+				},
+			},
+		},
+	});
+	return customer;
+};
+
 export const createCustomer = async (data: z.infer<typeof createCustomerSchema>) => {
 	try {
 		const validatedData = createCustomerSchema.parse(data);
@@ -21,6 +36,21 @@ export const createCustomer = async (data: z.infer<typeof createCustomerSchema>)
 	} catch (error) {
 		console.error("Error creating customer:", error);
 		return { success: false, error: "Failed to create customer." };
+	}
+};
+
+export const updateCustomer = async (customerId: string, data: z.infer<typeof createCustomerSchema>) => {
+	try {
+		const validatedData = createCustomerSchema.parse(data);
+		const updatedCustomer = await prisma.customer.update({
+			where: { id: customerId },
+			data: validatedData,
+		});
+		revalidatePath("/kunden");
+		return { success: true, customer: updatedCustomer };
+	} catch (error) {
+		console.error("Error updating customer:", error);
+		return { success: false, error: "Failed to update customer." };
 	}
 };
 

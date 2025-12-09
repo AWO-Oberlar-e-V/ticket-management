@@ -5,18 +5,35 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type * as z from "zod";
-import { createCustomer } from "@/actions/customers";
+import { createCustomer, updateCustomer } from "@/actions/customers";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
+import type { Customer } from "@/lib/generated/prisma";
 import { createCustomerSchema } from "@/lib/schemas";
 import { FormField } from "../form-field";
 
-export default function CreateCustomerForm({ onSuccessAction: setOpen }: { onSuccessAction: (open: boolean) => void }) {
+export function CustomerForm({
+	onSuccessAction: setOpen,
+	customer,
+}: {
+	onSuccessAction?: (open: boolean) => void;
+	customer?: Customer;
+}) {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	const form = useForm<z.infer<typeof createCustomerSchema>>({
 		resolver: zodResolver(createCustomerSchema),
+		values: customer
+			? {
+					firstName: customer.firstName,
+					lastName: customer.lastName,
+					email: customer.email,
+					phone: customer.phone,
+					isMember: customer.isMember,
+					mobilityAid: customer.mobilityAid,
+				}
+			: undefined,
 		defaultValues: {
 			firstName: "",
 			lastName: "",
@@ -30,11 +47,11 @@ export default function CreateCustomerForm({ onSuccessAction: setOpen }: { onSuc
 	const onSubmit = async (data: z.infer<typeof createCustomerSchema>) => {
 		setIsSubmitting(true);
 
-		const result = await createCustomer(data);
+		const result = !customer ? await createCustomer(data) : await updateCustomer(customer.id, data);
 
 		if (result.success) {
-			toast.success("Kunde erfolgreich erstellt!");
-			setOpen(false);
+			toast.success(customer ? "Kunde erfolgreich aktualisiert!" : "Kunde erfolgreich erstellt!");
+			setOpen?.(false);
 			form.reset();
 		} else {
 			toast.error(result.error || "Ein Fehler ist aufgetreten");

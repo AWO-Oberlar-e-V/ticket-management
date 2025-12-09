@@ -1,0 +1,177 @@
+import { ArrowLeft, Badge, CalendarIcon, EuroIcon, Mail, Phone, User } from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getCustomerById } from "@/actions/customers";
+import { CustomerForm } from "@/components/customer/create-customer-form";
+import { CustomerDialog } from "@/components/customer/customer-dialog";
+import { DeleteCustomerButton } from "@/components/customer/delete-customer-button";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { formatCurrency, formatDate } from "@/lib/utils";
+
+interface CustomerPageProps {
+	params: Promise<{
+		id: string;
+	}>;
+}
+
+export default async function CustomerPage({ params }: CustomerPageProps) {
+	const { id } = await params;
+	const customer = await getCustomerById(id);
+
+	if (!customer) {
+		notFound();
+	}
+
+	const nonRefundedTickets = customer.tickets.filter((ticket) => ticket.status !== "refunded");
+	const totalSpent = nonRefundedTickets.reduce((sum, ticket) => sum + Number(ticket.totalPrice), 0);
+	const totalTickets = nonRefundedTickets.reduce((sum, ticket) => sum + ticket.quantity, 0);
+	const activeTickets = customer.tickets.filter((ticket) => ticket.status === "active");
+
+	return (
+		<div className="space-y-6">
+			<div>
+				<Link href="/kunden">
+					<Button variant="ghost" className="mb-4">
+						<ArrowLeft className="mr-2 h-4 w-4" />
+						Zurück zur Übersicht
+					</Button>
+				</Link>
+				<div className="flex items-center justify-between">
+					<div>
+						<h1 className="text-3xl font-bold tracking-tight">
+							{customer.firstName} {customer.lastName}
+						</h1>
+						<div className="flex items-center gap-4 mt-2 text-muted-foreground">
+							<div className="flex items-center gap-1">
+								<Mail className="h-4 w-4" />
+								{customer.email}
+							</div>
+							<div className="flex items-center gap-1">
+								<Phone className="h-4 w-4" />
+								{customer.phone}
+							</div>
+						</div>
+					</div>
+					{customer.isMember && (
+						<div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-primary">
+							<Badge className="h-5 w-5" />
+							<span className="font-medium">Mitglied</span>
+						</div>
+					)}
+					<div className="flex gap-2">
+						<CustomerDialog icon={<User />} title="Kundendaten bearbeiten">
+							<CustomerForm customer={customer} />
+						</CustomerDialog>
+						<DeleteCustomerButton
+							customerId={customer.id}
+							customerName={`${customer.firstName} ${customer.lastName}`}
+						/>
+					</div>
+				</div>
+			</div>
+
+			<div className="grid gap-6 md:grid-cols-3">
+				<Card>
+					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+						<CardTitle className="text-sm font-medium">Gekaufte Tickets</CardTitle>
+						<User className="h-4 w-4 text-muted-foreground" />
+					</CardHeader>
+					<CardContent>
+						<div className="text-2xl font-bold">{totalTickets}</div>
+						<p className="text-xs text-muted-foreground">{activeTickets.length} aktiv</p>
+					</CardContent>
+				</Card>
+
+				<Card>
+					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+						<CardTitle className="text-sm font-medium">Gesamtausgaben</CardTitle>
+						<EuroIcon className="h-4 w-4 text-muted-foreground" />
+					</CardHeader>
+					<CardContent>
+						<div className="text-2xl font-bold">{formatCurrency(totalSpent)}</div>
+						<p className="text-xs text-muted-foreground">
+							Durchschnitt: {formatCurrency(totalTickets > 0 ? totalSpent / totalTickets : 0)}
+							/Ticket
+						</p>
+					</CardContent>
+				</Card>
+
+				<Card>
+					<CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+						<CardTitle className="text-sm font-medium">Veranstaltungen besucht</CardTitle>
+						<CalendarIcon className="h-4 w-4 text-muted-foreground" />
+					</CardHeader>
+					<CardContent>
+						<div className="text-2xl font-bold">{new Set(customer.tickets.map((t) => t.eventId)).size}</div>
+						<p className="text-xs text-muted-foreground">Kunde seit {formatDate(customer.createdAt)}</p>
+					</CardContent>
+				</Card>
+			</div>
+
+			<Card>
+				<CardHeader>
+					<CardTitle>Ticket-Historie</CardTitle>
+					<CardDescription>Alle Ticket-Käufe von diesem Kunden ({customer.tickets.length} Käufe)</CardDescription>
+				</CardHeader>
+				<CardContent>
+					{customer.tickets.length === 0 ? (
+						<div className="text-center py-8 text-muted-foreground">Noch keine Tickets gekauft</div>
+					) : (
+						<Table>
+							<TableHeader>
+								<TableRow>
+									<TableHead>Veranstaltung</TableHead>
+									<TableHead>Datum</TableHead>
+									<TableHead>Ticket-Typ</TableHead>
+									<TableHead>Anzahl</TableHead>
+									<TableHead>Gesamtpreis</TableHead>
+									<TableHead>Status</TableHead>
+									<TableHead>Kaufdatum</TableHead>
+								</TableRow>
+							</TableHeader>
+							<TableBody>
+								{customer.tickets.map((ticket) => (
+									<TableRow key={ticket.id}>
+										<TableCell>
+											<Link href={`/events/${ticket.eventId}`} className="font-medium hover:underline">
+												{ticket.event.title}
+											</Link>
+											<div className="text-sm text-muted-foreground">{ticket.event.location}</div>
+										</TableCell>
+										<TableCell>
+											<div>{formatDate(ticket.event.date)}</div>
+											<div className="text-sm text-muted-foreground">{ticket.event.time}</div>
+										</TableCell>
+										<TableCell>{ticket.ticketType.name}</TableCell>
+										<TableCell>{ticket.quantity}</TableCell>
+										<TableCell>{formatCurrency(Number(ticket.totalPrice))}</TableCell>
+										<TableCell>
+											<span
+												className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${
+													ticket.status === "active"
+														? "bg-green-50 text-green-700"
+														: ticket.status === "cancelled"
+															? "bg-red-50 text-red-700"
+															: "bg-yellow-50 text-yellow-700"
+												}`}
+											>
+												{ticket.status === "active"
+													? "Aktiv"
+													: ticket.status === "cancelled"
+														? "Storniert"
+														: "Erstattet"}
+											</span>
+										</TableCell>
+										<TableCell>{formatDate(ticket.purchaseDate)}</TableCell>
+									</TableRow>
+								))}
+							</TableBody>
+						</Table>
+					)}
+				</CardContent>
+			</Card>
+		</div>
+	);
+}
