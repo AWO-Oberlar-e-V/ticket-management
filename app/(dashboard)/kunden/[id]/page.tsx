@@ -105,7 +105,7 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
 					</CardHeader>
 					<CardContent>
 						<div className="text-2xl font-bold">{new Set(customer.tickets.map((t) => t.eventId)).size}</div>
-						<p className="text-xs text-muted-foreground">Kunde seit {formatDate(customer.createdAt)}</p>
+						<p className="text-xs text-muted-foreground">Kunde seit {formatDate(customer.createdAt)} Uhr</p>
 					</CardContent>
 				</Card>
 			</div>
