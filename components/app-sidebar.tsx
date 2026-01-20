@@ -37,7 +37,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 			<SidebarHeader>
 				<SidebarMenuButton>
 					<Logo />
-					Awo Oberlar
+					AWO Oberlar
 				</SidebarMenuButton>
 			</SidebarHeader>
 			<SidebarContent>

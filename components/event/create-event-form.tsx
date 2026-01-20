@@ -6,11 +6,11 @@ import { useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type * as z from "zod";
-import { createEvent } from "@/actions/events";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
+import { createEvent } from "@/lib/actions/events";
 import { createEventSchema } from "@/lib/schemas";
 import { FormField } from "../form-field";
 
@@ -25,7 +25,7 @@ export default function CreateEventForm({ onSuccessAction: setOpen }: { onSucces
 			date: "",
 			time: "",
 			location: "",
-			totalTickets: "",
+			maxTickets: "",
 			ticketTypes: [{ name: "Erwachsene", price: "" }],
 		},
 	});
@@ -81,6 +81,7 @@ export default function CreateEventForm({ onSuccessAction: setOpen }: { onSucces
 					/>
 					<FormField control={form.control} name="date" label="Datum" type="input" inputProps={{ type: "date" }} />
 					<FormField control={form.control} name="time" label="Uhrzeit" type="input" inputProps={{ type: "time" }} />
+					<FormField control={form.control} name="bus" label="Ist diese Veranstaltung eine Bustour?" type="checkbox" />
 					<FormField
 						control={form.control}
 						name="location"
@@ -90,7 +91,7 @@ export default function CreateEventForm({ onSuccessAction: setOpen }: { onSucces
 					/>
 					<FormField
 						control={form.control}
-						name="totalTickets"
+						name="maxTickets"
 						label="Gesamtanzahl Tickets"
 						type="input"
 						inputProps={{

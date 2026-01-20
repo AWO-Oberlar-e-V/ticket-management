@@ -6,7 +6,20 @@ import { createCustomerSchema } from "@/lib/schemas";
 import prisma from "@/prisma/client";
 
 export const getCustomers = async () => {
-	const customers = await prisma.customer.findMany();
+	const customers = await prisma.customer.findMany({
+		include: {
+			tickets: {
+				include: {
+					event: true,
+				},
+			},
+			waitingLists: {
+				include: {
+					event: true,
+				},
+			},
+		},
+	});
 	return customers;
 };
 

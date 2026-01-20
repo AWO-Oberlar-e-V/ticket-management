@@ -8,17 +8,17 @@ datasource db {
 }
 
 model Customer {
-  id           String        @id @default(cuid())
-  firstName    String
-  lastName     String
-  email        String        @unique
-  phone        String
-  isMember     Boolean       @default(false)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  mobilityAid  mobility_aid  @default(NONE)
-  tickets      Ticket[]
-  waitingLists WaitingList[]
+  id               String        @id @default(cuid())
+  firstName        String
+  lastName         String
+  phone            String
+  isMember         Boolean       @default(false)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  mobilityAid      mobility_aid  @default(NONE)
+  tickets          Ticket[]
+  emergencyContact String
+  waitingLists     WaitingList[]
 
   @@map("customers")
 }
@@ -30,11 +30,12 @@ model Event {
   date         DateTime
   time         String
   location     String
-  totalTickets Int
+  maxTickets   Int
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   ticketTypes  TicketType[]
   tickets      Ticket[]
+  bus          Boolean       @default(false)
   waitingLists WaitingList[]
 
   @@map("events")
@@ -46,7 +47,7 @@ model Ticket {
   eventId      String
   ticketTypeId String
   quantity     Int        @default(1)
-  totalPrice   Decimal    @db.Decimal(10, 2)
+  totalPrice   Int
   status       String     @default("active")
   purchaseDate DateTime   @default(now())
   createdAt    DateTime   @default(now())
@@ -61,9 +62,10 @@ model Ticket {
 model TicketType {
   id      String   @id @default(cuid())
   name    String
-  price   Decimal  @db.Decimal(10, 2)
+  price   Int
   eventId String
   event   Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  order   Int      @default(0)
   tickets Ticket[]
 
   @@map("ticket_types")

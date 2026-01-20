@@ -1,13 +1,13 @@
-import { ArrowLeft, Badge, CalendarIcon, EuroIcon, Mail, Phone, User } from "lucide-react";
+import { ArrowLeft, Badge, CalendarIcon, EuroIcon, Phone, User } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCustomerById } from "@/actions/customers";
-import { CustomerForm } from "@/components/customer/create-customer-form";
 import { CustomerDialog } from "@/components/customer/customer-dialog";
+import { CustomerForm } from "@/components/customer/customer-form";
 import { DeleteCustomerButton } from "@/components/customer/delete-customer-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { getCustomerById } from "@/lib/actions/customers";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
 interface CustomerPageProps {
@@ -26,7 +26,7 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
 
 	const nonRefundedTickets = customer.tickets.filter((ticket) => ticket.status !== "refunded");
 	const totalSpent = nonRefundedTickets.reduce((sum, ticket) => sum + Number(ticket.totalPrice), 0);
-	const totalTickets = nonRefundedTickets.reduce((sum, ticket) => sum + ticket.quantity, 0);
+	const maxTickets = nonRefundedTickets.reduce((sum, ticket) => sum + ticket.quantity, 0);
 	const activeTickets = customer.tickets.filter((ticket) => ticket.status === "active");
 
 	return (
@@ -44,10 +44,6 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
 							{customer.firstName} {customer.lastName}
 						</h1>
 						<div className="flex items-center gap-4 mt-2 text-muted-foreground">
-							<div className="flex items-center gap-1">
-								<Mail className="h-4 w-4" />
-								{customer.email}
-							</div>
 							<div className="flex items-center gap-1">
 								<Phone className="h-4 w-4" />
 								{customer.phone}
@@ -79,7 +75,7 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
 						<User className="h-4 w-4 text-muted-foreground" />
 					</CardHeader>
 					<CardContent>
-						<div className="text-2xl font-bold">{totalTickets}</div>
+						<div className="text-2xl font-bold">{maxTickets}</div>
 						<p className="text-xs text-muted-foreground">{activeTickets.length} aktiv</p>
 					</CardContent>
 				</Card>
@@ -92,7 +88,7 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
 					<CardContent>
 						<div className="text-2xl font-bold">{formatCurrency(totalSpent)}</div>
 						<p className="text-xs text-muted-foreground">
-							Durchschnitt: {formatCurrency(totalTickets > 0 ? totalSpent / totalTickets : 0)}
+							Durchschnitt: {formatCurrency(maxTickets > 0 ? totalSpent / maxTickets : 0)}
 							/Ticket
 						</p>
 					</CardContent>
