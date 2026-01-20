@@ -4,8 +4,8 @@ import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { deleteCustomer } from "@/actions/customers";
 import { Button } from "@/components/ui/button";
+import { deleteCustomer } from "@/lib/actions/customers";
 import { DeleteConfirmationDialog } from "../delete-confirmation-dialog";
 
 interface DeleteCustomerButtonProps {

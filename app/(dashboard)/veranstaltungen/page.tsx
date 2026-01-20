@@ -1,6 +1,6 @@
-import { getEvents } from "@/actions/events";
 import { EventsTable } from "@/components/event/events-table";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { getEvents } from "@/lib/actions/events";
 import { EventDialog } from "../../../components/event/event-dialog";
 
 export default async function EventsPage() {

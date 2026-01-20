@@ -16,7 +16,6 @@ import { ArrowUpDown, ChevronDown, MoreHorizontal, Trash2 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
-import { deleteEvent, deleteSelectedEvents } from "@/actions/events";
 import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -31,6 +30,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { deleteEvent, deleteSelectedEvents } from "@/lib/actions/events";
 
 type Event = {
 	id: string;
@@ -39,7 +39,7 @@ type Event = {
 	date: Date;
 	time: string;
 	location: string;
-	totalTickets: number;
+	maxTickets: number;
 	ticketTypes: Array<{
 		id: string;
 		name: string;
@@ -117,9 +117,9 @@ const columns: ColumnDef<Event>[] = [
 		cell: ({ row }) => <div>{row.getValue("location")}</div>,
 	},
 	{
-		accessorKey: "totalTickets",
+		accessorKey: "maxTickets",
 		header: "Tickets",
-		cell: ({ row }) => <div className="text-center">{row.getValue("totalTickets")}</div>,
+		cell: ({ row }) => <div className="text-center">{row.getValue("maxTickets")}</div>,
 	},
 	{
 		accessorKey: "ticketTypes",

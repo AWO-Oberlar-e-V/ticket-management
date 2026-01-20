@@ -26,11 +26,34 @@ export const createEventSchema = z.object({
 	date: z.iso.date("Ungültiges Datum"),
 	time: z.iso.time("Ungültige Uhrzeit"),
 	location: z.string().min(1, "Ort ist erforderlich"),
-	totalTickets: z
+	maxTickets: z
 		.string()
 		.min(1, "Gesamtanzahl der Tickets ist erforderlich")
 		.refine((val) => !Number.isNaN(Number(val)) && Number(val) > 0, {
 			message: "Muss eine positive Zahl sein",
 		}),
 	ticketTypes: z.array(ticketTypeSchema).min(1, "Mindestens ein Tickettyp ist erforderlich"),
+});
+
+export const createTicketSchema = z.object({
+	eventId: z.string().min(1, "Event-ID ist erforderlich"),
+	title: z.string().min(1, "Ticket-Typ ist erforderlich"),
+	price: z
+		.string()
+		.min(1, "Preis ist erforderlich")
+		.refine((val) => !Number.isNaN(Number(val)) && Number(val) >= 0, {
+			message: "Muss eine gültige Zahl sein",
+		}),
+});
+
+export const updateTicketSchema = z.object({
+	id: z.string().min(1, "Ticket-ID ist erforderlich"),
+	eventId: z.string().min(1, "Event-ID ist erforderlich"),
+	title: z.string().min(1, "Ticket-Typ ist erforderlich"),
+	price: z
+		.string()
+		.min(1, "Preis ist erforderlich")
+		.refine((val) => !Number.isNaN(Number(val)) && Number(val) >= 0, {
+			message: "Muss eine gültige Zahl sein",
+		}),
 });

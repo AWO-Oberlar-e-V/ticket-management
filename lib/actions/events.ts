@@ -5,6 +5,28 @@ import type * as z from "zod";
 import { createEventSchema } from "@/lib/schemas";
 import prisma from "@/prisma/client";
 
+export const getEventById = async (eventId: string) => {
+	const event = await prisma.event.findUnique({
+		where: { id: eventId },
+		include: {
+			ticketTypes: true,
+		},
+	});
+	if (!event) {
+		return null;
+	}
+	return {
+		...event,
+		ticketTypes: event.ticketTypes.map((ticketType) => ({
+			id: ticketType.id,
+			name: ticketType.name,
+			price: ticketType.price.valueOf(),
+			eventId: ticketType.eventId,
+			order: ticketType.order,
+		})),
+	};
+};
+
 export const getEvents = async () => {
 	const events = await prisma.event.findMany({
 		include: {
@@ -16,7 +38,7 @@ export const getEvents = async () => {
 		ticketTypes: event.ticketTypes.map((ticketType) => ({
 			id: ticketType.id,
 			name: ticketType.name,
-			price: ticketType.price.toNumber(),
+			price: ticketType.price.valueOf(),
 		})),
 	}));
 };
@@ -32,7 +54,7 @@ export const createEvent = async (data: z.infer<typeof createEventSchema>) => {
 				date: new Date(validatedData.date),
 				time: validatedData.time,
 				location: validatedData.location,
-				totalTickets: Number(validatedData.totalTickets),
+				maxTickets: Number(validatedData.maxTickets),
 				ticketTypes: {
 					create: validatedData.ticketTypes.map((ticketType) => ({
 						name: ticketType.name,

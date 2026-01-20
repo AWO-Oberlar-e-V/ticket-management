@@ -1,14 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type * as z from "zod";
-import { createCustomer, updateCustomer } from "@/actions/customers";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
+import { createCustomer, updateCustomer } from "@/lib/actions/customers";
 import type { Customer } from "@/lib/generated/prisma";
 import { createCustomerSchema } from "@/lib/schemas";
 import { FormField } from "../form-field";
@@ -20,6 +20,9 @@ export function CustomerForm({
 	onSuccessAction?: (open: boolean) => void;
 	customer?: Customer;
 }) {
+	const setOpenRef = useRef(setOpen);
+	setOpenRef.current = setOpen;
+
 	const [isSubmitting, setIsSubmitting] = useState(false);
 
 	const form = useForm<z.infer<typeof createCustomerSchema>>({
@@ -51,7 +54,7 @@ export function CustomerForm({
 
 		if (result.success) {
 			toast.success(customer ? "Kunde erfolgreich aktualisiert!" : "Kunde erfolgreich erstellt!");
-			setOpen?.(false);
+			setOpenRef.current?.(false);
 			form.reset();
 		} else {
 			toast.error(result.error || "Ein Fehler ist aufgetreten");

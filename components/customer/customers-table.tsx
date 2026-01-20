@@ -16,7 +16,6 @@ import { ArrowUpDown, ChevronDown, Edit, MoreHorizontal, Trash2 } from "lucide-r
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
-import { deleteCustomer, deleteSelectedCustomers } from "@/actions/customers";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
@@ -31,6 +30,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { deleteCustomer, deleteSelectedCustomers } from "@/lib/actions/customers";
 import type { Customer } from "@/lib/generated/prisma";
 import { DeleteConfirmationDialog } from "../delete-confirmation-dialog";
 import { CustomerForm } from "./create-customer-form";

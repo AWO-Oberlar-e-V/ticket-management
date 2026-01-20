@@ -1,9 +1,10 @@
 import { Plus } from "lucide-react";
-import { getCustomers } from "@/actions/customers";
+
 import { CustomerForm } from "@/components/customer/create-customer-form";
 import { CustomerDialog } from "@/components/customer/customer-dialog";
 import { CustomersTable } from "@/components/customer/customers-table";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { getCustomers } from "@/lib/actions/customers";
 
 export default async function CustomersPage() {
 	let customers: Awaited<ReturnType<typeof getCustomers>>;
