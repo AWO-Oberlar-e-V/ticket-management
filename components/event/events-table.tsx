@@ -45,6 +45,7 @@ type Event = {
 		name: string;
 		price: number;
 	}>;
+	soldTickets: number;
 };
 
 const columns: ColumnDef<Event>[] = [
@@ -119,7 +120,7 @@ const columns: ColumnDef<Event>[] = [
 	{
 		accessorKey: "maxTickets",
 		header: "Tickets",
-		cell: ({ row }) => <div className="text-center">{row.getValue("maxTickets")}</div>,
+		cell: ({ row }) => <div className="text-center">{row.original.soldTickets}/{row.getValue("maxTickets")}</div>,
 	},
 	{
 		accessorKey: "ticketTypes",

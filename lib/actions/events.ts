@@ -31,10 +31,16 @@ export const getEvents = async () => {
 	const events = await prisma.event.findMany({
 		include: {
 			ticketTypes: true,
+			tickets: {
+				select: {
+					quantity: true,
+				},
+			},
 		},
 	});
 	return events.map((event) => ({
 		...event,
+		soldTickets: event.tickets.reduce((sum, ticket) => sum + ticket.quantity, 0),
 		ticketTypes: event.ticketTypes.map((ticketType) => ({
 			id: ticketType.id,
 			name: ticketType.name,
