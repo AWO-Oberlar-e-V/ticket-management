@@ -131,7 +131,7 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
 								{customer.tickets.map((ticket) => (
 									<TableRow key={ticket.id}>
 										<TableCell>
-											<Link href={`/events/${ticket.eventId}`} className="font-medium hover:underline">
+											<Link href={`/veranstaltungen/${ticket.eventId}`} className="font-medium hover:underline">
 												{ticket.event.title}
 											</Link>
 											<div className="text-sm text-muted-foreground">{ticket.event.location}</div>
