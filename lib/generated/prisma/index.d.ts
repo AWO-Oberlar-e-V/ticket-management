@@ -38,6 +38,16 @@ export type TicketType = $Result.DefaultSelection<Prisma.$TicketTypePayload>
  * 
  */
 export type WaitingList = $Result.DefaultSelection<Prisma.$WaitingListPayload>
+/**
+ * Model WaitingListTicketType
+ * 
+ */
+export type WaitingListTicketType = $Result.DefaultSelection<Prisma.$WaitingListTicketTypePayload>
+/**
+ * Model RefundedTicket
+ * 
+ */
+export type RefundedTicket = $Result.DefaultSelection<Prisma.$RefundedTicketPayload>
 
 /**
  * Enums
@@ -224,6 +234,26 @@ export class PrismaClient<
     * ```
     */
   get waitingList(): Prisma.WaitingListDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.waitingListTicketType`: Exposes CRUD operations for the **WaitingListTicketType** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more WaitingListTicketTypes
+    * const waitingListTicketTypes = await prisma.waitingListTicketType.findMany()
+    * ```
+    */
+  get waitingListTicketType(): Prisma.WaitingListTicketTypeDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.refundedTicket`: Exposes CRUD operations for the **RefundedTicket** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more RefundedTickets
+    * const refundedTickets = await prisma.refundedTicket.findMany()
+    * ```
+    */
+  get refundedTicket(): Prisma.RefundedTicketDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -662,7 +692,9 @@ export namespace Prisma {
     Event: 'Event',
     Ticket: 'Ticket',
     TicketType: 'TicketType',
-    WaitingList: 'WaitingList'
+    WaitingList: 'WaitingList',
+    WaitingListTicketType: 'WaitingListTicketType',
+    RefundedTicket: 'RefundedTicket'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -678,7 +710,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "customer" | "event" | "ticket" | "ticketType" | "waitingList"
+      modelProps: "customer" | "event" | "ticket" | "ticketType" | "waitingList" | "waitingListTicketType" | "refundedTicket"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1052,6 +1084,154 @@ export namespace Prisma {
           }
         }
       }
+      WaitingListTicketType: {
+        payload: Prisma.$WaitingListTicketTypePayload<ExtArgs>
+        fields: Prisma.WaitingListTicketTypeFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.WaitingListTicketTypeFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WaitingListTicketTypePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.WaitingListTicketTypeFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WaitingListTicketTypePayload>
+          }
+          findFirst: {
+            args: Prisma.WaitingListTicketTypeFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WaitingListTicketTypePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.WaitingListTicketTypeFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WaitingListTicketTypePayload>
+          }
+          findMany: {
+            args: Prisma.WaitingListTicketTypeFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WaitingListTicketTypePayload>[]
+          }
+          create: {
+            args: Prisma.WaitingListTicketTypeCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WaitingListTicketTypePayload>
+          }
+          createMany: {
+            args: Prisma.WaitingListTicketTypeCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.WaitingListTicketTypeCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WaitingListTicketTypePayload>[]
+          }
+          delete: {
+            args: Prisma.WaitingListTicketTypeDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WaitingListTicketTypePayload>
+          }
+          update: {
+            args: Prisma.WaitingListTicketTypeUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WaitingListTicketTypePayload>
+          }
+          deleteMany: {
+            args: Prisma.WaitingListTicketTypeDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.WaitingListTicketTypeUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.WaitingListTicketTypeUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WaitingListTicketTypePayload>[]
+          }
+          upsert: {
+            args: Prisma.WaitingListTicketTypeUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$WaitingListTicketTypePayload>
+          }
+          aggregate: {
+            args: Prisma.WaitingListTicketTypeAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateWaitingListTicketType>
+          }
+          groupBy: {
+            args: Prisma.WaitingListTicketTypeGroupByArgs<ExtArgs>
+            result: $Utils.Optional<WaitingListTicketTypeGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.WaitingListTicketTypeCountArgs<ExtArgs>
+            result: $Utils.Optional<WaitingListTicketTypeCountAggregateOutputType> | number
+          }
+        }
+      }
+      RefundedTicket: {
+        payload: Prisma.$RefundedTicketPayload<ExtArgs>
+        fields: Prisma.RefundedTicketFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.RefundedTicketFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefundedTicketPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.RefundedTicketFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefundedTicketPayload>
+          }
+          findFirst: {
+            args: Prisma.RefundedTicketFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefundedTicketPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.RefundedTicketFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefundedTicketPayload>
+          }
+          findMany: {
+            args: Prisma.RefundedTicketFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefundedTicketPayload>[]
+          }
+          create: {
+            args: Prisma.RefundedTicketCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefundedTicketPayload>
+          }
+          createMany: {
+            args: Prisma.RefundedTicketCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.RefundedTicketCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefundedTicketPayload>[]
+          }
+          delete: {
+            args: Prisma.RefundedTicketDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefundedTicketPayload>
+          }
+          update: {
+            args: Prisma.RefundedTicketUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefundedTicketPayload>
+          }
+          deleteMany: {
+            args: Prisma.RefundedTicketDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.RefundedTicketUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.RefundedTicketUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefundedTicketPayload>[]
+          }
+          upsert: {
+            args: Prisma.RefundedTicketUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RefundedTicketPayload>
+          }
+          aggregate: {
+            args: Prisma.RefundedTicketAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateRefundedTicket>
+          }
+          groupBy: {
+            args: Prisma.RefundedTicketGroupByArgs<ExtArgs>
+            result: $Utils.Optional<RefundedTicketGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.RefundedTicketCountArgs<ExtArgs>
+            result: $Utils.Optional<RefundedTicketCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1165,6 +1345,8 @@ export namespace Prisma {
     ticket?: TicketOmit
     ticketType?: TicketTypeOmit
     waitingList?: WaitingListOmit
+    waitingListTicketType?: WaitingListTicketTypeOmit
+    refundedTicket?: RefundedTicketOmit
   }
 
   /* Types for Logging */
@@ -1247,11 +1429,13 @@ export namespace Prisma {
   export type CustomerCountOutputType = {
     tickets: number
     waitingLists: number
+    refundedTickets: number
   }
 
   export type CustomerCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     tickets?: boolean | CustomerCountOutputTypeCountTicketsArgs
     waitingLists?: boolean | CustomerCountOutputTypeCountWaitingListsArgs
+    refundedTickets?: boolean | CustomerCountOutputTypeCountRefundedTicketsArgs
   }
 
   // Custom InputTypes
@@ -1279,6 +1463,13 @@ export namespace Prisma {
     where?: WaitingListWhereInput
   }
 
+  /**
+   * CustomerCountOutputType without action
+   */
+  export type CustomerCountOutputTypeCountRefundedTicketsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RefundedTicketWhereInput
+  }
+
 
   /**
    * Count Type EventCountOutputType
@@ -1288,12 +1479,14 @@ export namespace Prisma {
     ticketTypes: number
     tickets: number
     waitingLists: number
+    refundedTickets: number
   }
 
   export type EventCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     ticketTypes?: boolean | EventCountOutputTypeCountTicketTypesArgs
     tickets?: boolean | EventCountOutputTypeCountTicketsArgs
     waitingLists?: boolean | EventCountOutputTypeCountWaitingListsArgs
+    refundedTickets?: boolean | EventCountOutputTypeCountRefundedTicketsArgs
   }
 
   // Custom InputTypes
@@ -1328,6 +1521,13 @@ export namespace Prisma {
     where?: WaitingListWhereInput
   }
 
+  /**
+   * EventCountOutputType without action
+   */
+  export type EventCountOutputTypeCountRefundedTicketsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RefundedTicketWhereInput
+  }
+
 
   /**
    * Count Type TicketTypeCountOutputType
@@ -1335,10 +1535,14 @@ export namespace Prisma {
 
   export type TicketTypeCountOutputType = {
     tickets: number
+    refundedTickets: number
+    waitingListTicketTypes: number
   }
 
   export type TicketTypeCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     tickets?: boolean | TicketTypeCountOutputTypeCountTicketsArgs
+    refundedTickets?: boolean | TicketTypeCountOutputTypeCountRefundedTicketsArgs
+    waitingListTicketTypes?: boolean | TicketTypeCountOutputTypeCountWaitingListTicketTypesArgs
   }
 
   // Custom InputTypes
@@ -1357,6 +1561,51 @@ export namespace Prisma {
    */
   export type TicketTypeCountOutputTypeCountTicketsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: TicketWhereInput
+  }
+
+  /**
+   * TicketTypeCountOutputType without action
+   */
+  export type TicketTypeCountOutputTypeCountRefundedTicketsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RefundedTicketWhereInput
+  }
+
+  /**
+   * TicketTypeCountOutputType without action
+   */
+  export type TicketTypeCountOutputTypeCountWaitingListTicketTypesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WaitingListTicketTypeWhereInput
+  }
+
+
+  /**
+   * Count Type WaitingListCountOutputType
+   */
+
+  export type WaitingListCountOutputType = {
+    waitingListTicketTypes: number
+  }
+
+  export type WaitingListCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    waitingListTicketTypes?: boolean | WaitingListCountOutputTypeCountWaitingListTicketTypesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * WaitingListCountOutputType without action
+   */
+  export type WaitingListCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WaitingListCountOutputType
+     */
+    select?: WaitingListCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * WaitingListCountOutputType without action
+   */
+  export type WaitingListCountOutputTypeCountWaitingListTicketTypesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WaitingListTicketTypeWhereInput
   }
 
 
@@ -1378,36 +1627,39 @@ export namespace Prisma {
     id: string | null
     firstName: string | null
     lastName: string | null
-    email: string | null
     phone: string | null
+    email: string | null
     isMember: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
     mobilityAid: $Enums.mobility_aid | null
+    emergencyContact: string | null
   }
 
   export type CustomerMaxAggregateOutputType = {
     id: string | null
     firstName: string | null
     lastName: string | null
-    email: string | null
     phone: string | null
+    email: string | null
     isMember: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
     mobilityAid: $Enums.mobility_aid | null
+    emergencyContact: string | null
   }
 
   export type CustomerCountAggregateOutputType = {
     id: number
     firstName: number
     lastName: number
-    email: number
     phone: number
+    email: number
     isMember: number
     createdAt: number
     updatedAt: number
     mobilityAid: number
+    emergencyContact: number
     _all: number
   }
 
@@ -1416,36 +1668,39 @@ export namespace Prisma {
     id?: true
     firstName?: true
     lastName?: true
-    email?: true
     phone?: true
+    email?: true
     isMember?: true
     createdAt?: true
     updatedAt?: true
     mobilityAid?: true
+    emergencyContact?: true
   }
 
   export type CustomerMaxAggregateInputType = {
     id?: true
     firstName?: true
     lastName?: true
-    email?: true
     phone?: true
+    email?: true
     isMember?: true
     createdAt?: true
     updatedAt?: true
     mobilityAid?: true
+    emergencyContact?: true
   }
 
   export type CustomerCountAggregateInputType = {
     id?: true
     firstName?: true
     lastName?: true
-    email?: true
     phone?: true
+    email?: true
     isMember?: true
     createdAt?: true
     updatedAt?: true
     mobilityAid?: true
+    emergencyContact?: true
     _all?: true
   }
 
@@ -1525,12 +1780,13 @@ export namespace Prisma {
     id: string
     firstName: string
     lastName: string
-    email: string
     phone: string
+    email: string
     isMember: boolean
     createdAt: Date
     updatedAt: Date
     mobilityAid: $Enums.mobility_aid
+    emergencyContact: string
     _count: CustomerCountAggregateOutputType | null
     _min: CustomerMinAggregateOutputType | null
     _max: CustomerMaxAggregateOutputType | null
@@ -1554,14 +1810,16 @@ export namespace Prisma {
     id?: boolean
     firstName?: boolean
     lastName?: boolean
-    email?: boolean
     phone?: boolean
+    email?: boolean
     isMember?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     mobilityAid?: boolean
+    emergencyContact?: boolean
     tickets?: boolean | Customer$ticketsArgs<ExtArgs>
     waitingLists?: boolean | Customer$waitingListsArgs<ExtArgs>
+    refundedTickets?: boolean | Customer$refundedTicketsArgs<ExtArgs>
     _count?: boolean | CustomerCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["customer"]>
 
@@ -1569,42 +1827,46 @@ export namespace Prisma {
     id?: boolean
     firstName?: boolean
     lastName?: boolean
-    email?: boolean
     phone?: boolean
+    email?: boolean
     isMember?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     mobilityAid?: boolean
+    emergencyContact?: boolean
   }, ExtArgs["result"]["customer"]>
 
   export type CustomerSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     firstName?: boolean
     lastName?: boolean
-    email?: boolean
     phone?: boolean
+    email?: boolean
     isMember?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     mobilityAid?: boolean
+    emergencyContact?: boolean
   }, ExtArgs["result"]["customer"]>
 
   export type CustomerSelectScalar = {
     id?: boolean
     firstName?: boolean
     lastName?: boolean
-    email?: boolean
     phone?: boolean
+    email?: boolean
     isMember?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     mobilityAid?: boolean
+    emergencyContact?: boolean
   }
 
-  export type CustomerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "firstName" | "lastName" | "email" | "phone" | "isMember" | "createdAt" | "updatedAt" | "mobilityAid", ExtArgs["result"]["customer"]>
+  export type CustomerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "firstName" | "lastName" | "phone" | "email" | "isMember" | "createdAt" | "updatedAt" | "mobilityAid" | "emergencyContact", ExtArgs["result"]["customer"]>
   export type CustomerInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     tickets?: boolean | Customer$ticketsArgs<ExtArgs>
     waitingLists?: boolean | Customer$waitingListsArgs<ExtArgs>
+    refundedTickets?: boolean | Customer$refundedTicketsArgs<ExtArgs>
     _count?: boolean | CustomerCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type CustomerIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -1615,17 +1877,19 @@ export namespace Prisma {
     objects: {
       tickets: Prisma.$TicketPayload<ExtArgs>[]
       waitingLists: Prisma.$WaitingListPayload<ExtArgs>[]
+      refundedTickets: Prisma.$RefundedTicketPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       firstName: string
       lastName: string
-      email: string
       phone: string
+      email: string
       isMember: boolean
       createdAt: Date
       updatedAt: Date
       mobilityAid: $Enums.mobility_aid
+      emergencyContact: string
     }, ExtArgs["result"]["customer"]>
     composites: {}
   }
@@ -2022,6 +2286,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     tickets<T extends Customer$ticketsArgs<ExtArgs> = {}>(args?: Subset<T, Customer$ticketsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     waitingLists<T extends Customer$waitingListsArgs<ExtArgs> = {}>(args?: Subset<T, Customer$waitingListsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WaitingListPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    refundedTickets<T extends Customer$refundedTicketsArgs<ExtArgs> = {}>(args?: Subset<T, Customer$refundedTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RefundedTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2054,12 +2319,13 @@ export namespace Prisma {
     readonly id: FieldRef<"Customer", 'String'>
     readonly firstName: FieldRef<"Customer", 'String'>
     readonly lastName: FieldRef<"Customer", 'String'>
-    readonly email: FieldRef<"Customer", 'String'>
     readonly phone: FieldRef<"Customer", 'String'>
+    readonly email: FieldRef<"Customer", 'String'>
     readonly isMember: FieldRef<"Customer", 'Boolean'>
     readonly createdAt: FieldRef<"Customer", 'DateTime'>
     readonly updatedAt: FieldRef<"Customer", 'DateTime'>
     readonly mobilityAid: FieldRef<"Customer", 'mobility_aid'>
+    readonly emergencyContact: FieldRef<"Customer", 'String'>
   }
     
 
@@ -2496,6 +2762,30 @@ export namespace Prisma {
   }
 
   /**
+   * Customer.refundedTickets
+   */
+  export type Customer$refundedTicketsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefundedTicket
+     */
+    select?: RefundedTicketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefundedTicket
+     */
+    omit?: RefundedTicketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefundedTicketInclude<ExtArgs> | null
+    where?: RefundedTicketWhereInput
+    orderBy?: RefundedTicketOrderByWithRelationInput | RefundedTicketOrderByWithRelationInput[]
+    cursor?: RefundedTicketWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: RefundedTicketScalarFieldEnum | RefundedTicketScalarFieldEnum[]
+  }
+
+  /**
    * Customer without action
    */
   export type CustomerDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2544,6 +2834,7 @@ export namespace Prisma {
     maxTickets: number | null
     createdAt: Date | null
     updatedAt: Date | null
+    bus: boolean | null
   }
 
   export type EventMaxAggregateOutputType = {
@@ -2556,6 +2847,7 @@ export namespace Prisma {
     maxTickets: number | null
     createdAt: Date | null
     updatedAt: Date | null
+    bus: boolean | null
   }
 
   export type EventCountAggregateOutputType = {
@@ -2568,6 +2860,7 @@ export namespace Prisma {
     maxTickets: number
     createdAt: number
     updatedAt: number
+    bus: number
     _all: number
   }
 
@@ -2590,6 +2883,7 @@ export namespace Prisma {
     maxTickets?: true
     createdAt?: true
     updatedAt?: true
+    bus?: true
   }
 
   export type EventMaxAggregateInputType = {
@@ -2602,6 +2896,7 @@ export namespace Prisma {
     maxTickets?: true
     createdAt?: true
     updatedAt?: true
+    bus?: true
   }
 
   export type EventCountAggregateInputType = {
@@ -2614,6 +2909,7 @@ export namespace Prisma {
     maxTickets?: true
     createdAt?: true
     updatedAt?: true
+    bus?: true
     _all?: true
   }
 
@@ -2713,6 +3009,7 @@ export namespace Prisma {
     maxTickets: number
     createdAt: Date
     updatedAt: Date
+    bus: boolean
     _count: EventCountAggregateOutputType | null
     _avg: EventAvgAggregateOutputType | null
     _sum: EventSumAggregateOutputType | null
@@ -2744,9 +3041,11 @@ export namespace Prisma {
     maxTickets?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    bus?: boolean
     ticketTypes?: boolean | Event$ticketTypesArgs<ExtArgs>
     tickets?: boolean | Event$ticketsArgs<ExtArgs>
     waitingLists?: boolean | Event$waitingListsArgs<ExtArgs>
+    refundedTickets?: boolean | Event$refundedTicketsArgs<ExtArgs>
     _count?: boolean | EventCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["event"]>
 
@@ -2760,6 +3059,7 @@ export namespace Prisma {
     maxTickets?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    bus?: boolean
   }, ExtArgs["result"]["event"]>
 
   export type EventSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -2772,6 +3072,7 @@ export namespace Prisma {
     maxTickets?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    bus?: boolean
   }, ExtArgs["result"]["event"]>
 
   export type EventSelectScalar = {
@@ -2784,13 +3085,15 @@ export namespace Prisma {
     maxTickets?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    bus?: boolean
   }
 
-  export type EventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "description" | "date" | "time" | "location" | "maxTickets" | "createdAt" | "updatedAt", ExtArgs["result"]["event"]>
+  export type EventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "description" | "date" | "time" | "location" | "maxTickets" | "createdAt" | "updatedAt" | "bus", ExtArgs["result"]["event"]>
   export type EventInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     ticketTypes?: boolean | Event$ticketTypesArgs<ExtArgs>
     tickets?: boolean | Event$ticketsArgs<ExtArgs>
     waitingLists?: boolean | Event$waitingListsArgs<ExtArgs>
+    refundedTickets?: boolean | Event$refundedTicketsArgs<ExtArgs>
     _count?: boolean | EventCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type EventIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -2802,6 +3105,7 @@ export namespace Prisma {
       ticketTypes: Prisma.$TicketTypePayload<ExtArgs>[]
       tickets: Prisma.$TicketPayload<ExtArgs>[]
       waitingLists: Prisma.$WaitingListPayload<ExtArgs>[]
+      refundedTickets: Prisma.$RefundedTicketPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -2813,6 +3117,7 @@ export namespace Prisma {
       maxTickets: number
       createdAt: Date
       updatedAt: Date
+      bus: boolean
     }, ExtArgs["result"]["event"]>
     composites: {}
   }
@@ -3210,6 +3515,7 @@ export namespace Prisma {
     ticketTypes<T extends Event$ticketTypesArgs<ExtArgs> = {}>(args?: Subset<T, Event$ticketTypesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketTypePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     tickets<T extends Event$ticketsArgs<ExtArgs> = {}>(args?: Subset<T, Event$ticketsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     waitingLists<T extends Event$waitingListsArgs<ExtArgs> = {}>(args?: Subset<T, Event$waitingListsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WaitingListPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    refundedTickets<T extends Event$refundedTicketsArgs<ExtArgs> = {}>(args?: Subset<T, Event$refundedTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RefundedTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3248,6 +3554,7 @@ export namespace Prisma {
     readonly maxTickets: FieldRef<"Event", 'Int'>
     readonly createdAt: FieldRef<"Event", 'DateTime'>
     readonly updatedAt: FieldRef<"Event", 'DateTime'>
+    readonly bus: FieldRef<"Event", 'Boolean'>
   }
     
 
@@ -3708,6 +4015,30 @@ export namespace Prisma {
   }
 
   /**
+   * Event.refundedTickets
+   */
+  export type Event$refundedTicketsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefundedTicket
+     */
+    select?: RefundedTicketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefundedTicket
+     */
+    omit?: RefundedTicketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefundedTicketInclude<ExtArgs> | null
+    where?: RefundedTicketWhereInput
+    orderBy?: RefundedTicketOrderByWithRelationInput | RefundedTicketOrderByWithRelationInput[]
+    cursor?: RefundedTicketWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: RefundedTicketScalarFieldEnum | RefundedTicketScalarFieldEnum[]
+  }
+
+  /**
    * Event without action
    */
   export type EventDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3740,12 +4071,12 @@ export namespace Prisma {
 
   export type TicketAvgAggregateOutputType = {
     quantity: number | null
-    totalPrice: Decimal | null
+    totalPrice: number | null
   }
 
   export type TicketSumAggregateOutputType = {
     quantity: number | null
-    totalPrice: Decimal | null
+    totalPrice: number | null
   }
 
   export type TicketMinAggregateOutputType = {
@@ -3754,8 +4085,9 @@ export namespace Prisma {
     eventId: string | null
     ticketTypeId: string | null
     quantity: number | null
-    totalPrice: Decimal | null
+    totalPrice: number | null
     status: string | null
+    soldBy: string | null
     purchaseDate: Date | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -3767,8 +4099,9 @@ export namespace Prisma {
     eventId: string | null
     ticketTypeId: string | null
     quantity: number | null
-    totalPrice: Decimal | null
+    totalPrice: number | null
     status: string | null
+    soldBy: string | null
     purchaseDate: Date | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -3782,6 +4115,7 @@ export namespace Prisma {
     quantity: number
     totalPrice: number
     status: number
+    soldBy: number
     purchaseDate: number
     createdAt: number
     updatedAt: number
@@ -3807,6 +4141,7 @@ export namespace Prisma {
     quantity?: true
     totalPrice?: true
     status?: true
+    soldBy?: true
     purchaseDate?: true
     createdAt?: true
     updatedAt?: true
@@ -3820,6 +4155,7 @@ export namespace Prisma {
     quantity?: true
     totalPrice?: true
     status?: true
+    soldBy?: true
     purchaseDate?: true
     createdAt?: true
     updatedAt?: true
@@ -3833,6 +4169,7 @@ export namespace Prisma {
     quantity?: true
     totalPrice?: true
     status?: true
+    soldBy?: true
     purchaseDate?: true
     createdAt?: true
     updatedAt?: true
@@ -3931,8 +4268,9 @@ export namespace Prisma {
     eventId: string
     ticketTypeId: string
     quantity: number
-    totalPrice: Decimal
+    totalPrice: number
     status: string
+    soldBy: string | null
     purchaseDate: Date
     createdAt: Date
     updatedAt: Date
@@ -3965,6 +4303,7 @@ export namespace Prisma {
     quantity?: boolean
     totalPrice?: boolean
     status?: boolean
+    soldBy?: boolean
     purchaseDate?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -3981,6 +4320,7 @@ export namespace Prisma {
     quantity?: boolean
     totalPrice?: boolean
     status?: boolean
+    soldBy?: boolean
     purchaseDate?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -3997,6 +4337,7 @@ export namespace Prisma {
     quantity?: boolean
     totalPrice?: boolean
     status?: boolean
+    soldBy?: boolean
     purchaseDate?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -4013,12 +4354,13 @@ export namespace Prisma {
     quantity?: boolean
     totalPrice?: boolean
     status?: boolean
+    soldBy?: boolean
     purchaseDate?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type TicketOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "customerId" | "eventId" | "ticketTypeId" | "quantity" | "totalPrice" | "status" | "purchaseDate" | "createdAt" | "updatedAt", ExtArgs["result"]["ticket"]>
+  export type TicketOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "customerId" | "eventId" | "ticketTypeId" | "quantity" | "totalPrice" | "status" | "soldBy" | "purchaseDate" | "createdAt" | "updatedAt", ExtArgs["result"]["ticket"]>
   export type TicketInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     customer?: boolean | CustomerDefaultArgs<ExtArgs>
     event?: boolean | EventDefaultArgs<ExtArgs>
@@ -4048,8 +4390,9 @@ export namespace Prisma {
       eventId: string
       ticketTypeId: string
       quantity: number
-      totalPrice: Prisma.Decimal
+      totalPrice: number
       status: string
+      soldBy: string | null
       purchaseDate: Date
       createdAt: Date
       updatedAt: Date
@@ -4484,8 +4827,9 @@ export namespace Prisma {
     readonly eventId: FieldRef<"Ticket", 'String'>
     readonly ticketTypeId: FieldRef<"Ticket", 'String'>
     readonly quantity: FieldRef<"Ticket", 'Int'>
-    readonly totalPrice: FieldRef<"Ticket", 'Decimal'>
+    readonly totalPrice: FieldRef<"Ticket", 'Int'>
     readonly status: FieldRef<"Ticket", 'String'>
+    readonly soldBy: FieldRef<"Ticket", 'String'>
     readonly purchaseDate: FieldRef<"Ticket", 'DateTime'>
     readonly createdAt: FieldRef<"Ticket", 'DateTime'>
     readonly updatedAt: FieldRef<"Ticket", 'DateTime'>
@@ -5107,6 +5451,8 @@ export namespace Prisma {
     order?: boolean
     event?: boolean | EventDefaultArgs<ExtArgs>
     tickets?: boolean | TicketType$ticketsArgs<ExtArgs>
+    refundedTickets?: boolean | TicketType$refundedTicketsArgs<ExtArgs>
+    waitingListTicketTypes?: boolean | TicketType$waitingListTicketTypesArgs<ExtArgs>
     _count?: boolean | TicketTypeCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["ticketType"]>
 
@@ -5140,6 +5486,8 @@ export namespace Prisma {
   export type TicketTypeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     event?: boolean | EventDefaultArgs<ExtArgs>
     tickets?: boolean | TicketType$ticketsArgs<ExtArgs>
+    refundedTickets?: boolean | TicketType$refundedTicketsArgs<ExtArgs>
+    waitingListTicketTypes?: boolean | TicketType$waitingListTicketTypesArgs<ExtArgs>
     _count?: boolean | TicketTypeCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type TicketTypeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -5154,6 +5502,8 @@ export namespace Prisma {
     objects: {
       event: Prisma.$EventPayload<ExtArgs>
       tickets: Prisma.$TicketPayload<ExtArgs>[]
+      refundedTickets: Prisma.$RefundedTicketPayload<ExtArgs>[]
+      waitingListTicketTypes: Prisma.$WaitingListTicketTypePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -5557,6 +5907,8 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     event<T extends EventDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EventDefaultArgs<ExtArgs>>): Prisma__EventClient<$Result.GetResult<Prisma.$EventPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     tickets<T extends TicketType$ticketsArgs<ExtArgs> = {}>(args?: Subset<T, TicketType$ticketsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    refundedTickets<T extends TicketType$refundedTicketsArgs<ExtArgs> = {}>(args?: Subset<T, TicketType$refundedTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RefundedTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    waitingListTicketTypes<T extends TicketType$waitingListTicketTypesArgs<ExtArgs> = {}>(args?: Subset<T, TicketType$waitingListTicketTypesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WaitingListTicketTypePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6011,6 +6363,54 @@ export namespace Prisma {
   }
 
   /**
+   * TicketType.refundedTickets
+   */
+  export type TicketType$refundedTicketsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefundedTicket
+     */
+    select?: RefundedTicketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefundedTicket
+     */
+    omit?: RefundedTicketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefundedTicketInclude<ExtArgs> | null
+    where?: RefundedTicketWhereInput
+    orderBy?: RefundedTicketOrderByWithRelationInput | RefundedTicketOrderByWithRelationInput[]
+    cursor?: RefundedTicketWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: RefundedTicketScalarFieldEnum | RefundedTicketScalarFieldEnum[]
+  }
+
+  /**
+   * TicketType.waitingListTicketTypes
+   */
+  export type TicketType$waitingListTicketTypesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WaitingListTicketType
+     */
+    select?: WaitingListTicketTypeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WaitingListTicketType
+     */
+    omit?: WaitingListTicketTypeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WaitingListTicketTypeInclude<ExtArgs> | null
+    where?: WaitingListTicketTypeWhereInput
+    orderBy?: WaitingListTicketTypeOrderByWithRelationInput | WaitingListTicketTypeOrderByWithRelationInput[]
+    cursor?: WaitingListTicketTypeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WaitingListTicketTypeScalarFieldEnum | WaitingListTicketTypeScalarFieldEnum[]
+  }
+
+  /**
    * TicketType without action
    */
   export type TicketTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -6035,25 +6435,14 @@ export namespace Prisma {
 
   export type AggregateWaitingList = {
     _count: WaitingListCountAggregateOutputType | null
-    _avg: WaitingListAvgAggregateOutputType | null
-    _sum: WaitingListSumAggregateOutputType | null
     _min: WaitingListMinAggregateOutputType | null
     _max: WaitingListMaxAggregateOutputType | null
-  }
-
-  export type WaitingListAvgAggregateOutputType = {
-    requestedTickets: number | null
-  }
-
-  export type WaitingListSumAggregateOutputType = {
-    requestedTickets: number | null
   }
 
   export type WaitingListMinAggregateOutputType = {
     id: string | null
     customerId: string | null
     eventId: string | null
-    requestedTickets: number | null
     status: string | null
     notifiedAt: Date | null
     createdAt: Date | null
@@ -6064,7 +6453,6 @@ export namespace Prisma {
     id: string | null
     customerId: string | null
     eventId: string | null
-    requestedTickets: number | null
     status: string | null
     notifiedAt: Date | null
     createdAt: Date | null
@@ -6075,7 +6463,6 @@ export namespace Prisma {
     id: number
     customerId: number
     eventId: number
-    requestedTickets: number
     status: number
     notifiedAt: number
     createdAt: number
@@ -6084,19 +6471,10 @@ export namespace Prisma {
   }
 
 
-  export type WaitingListAvgAggregateInputType = {
-    requestedTickets?: true
-  }
-
-  export type WaitingListSumAggregateInputType = {
-    requestedTickets?: true
-  }
-
   export type WaitingListMinAggregateInputType = {
     id?: true
     customerId?: true
     eventId?: true
-    requestedTickets?: true
     status?: true
     notifiedAt?: true
     createdAt?: true
@@ -6107,7 +6485,6 @@ export namespace Prisma {
     id?: true
     customerId?: true
     eventId?: true
-    requestedTickets?: true
     status?: true
     notifiedAt?: true
     createdAt?: true
@@ -6118,7 +6495,6 @@ export namespace Prisma {
     id?: true
     customerId?: true
     eventId?: true
-    requestedTickets?: true
     status?: true
     notifiedAt?: true
     createdAt?: true
@@ -6164,18 +6540,6 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
-     * Select which fields to average
-    **/
-    _avg?: WaitingListAvgAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to sum
-    **/
-    _sum?: WaitingListSumAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
      * Select which fields to find the minimum value
     **/
     _min?: WaitingListMinAggregateInputType
@@ -6206,8 +6570,6 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: WaitingListCountAggregateInputType | true
-    _avg?: WaitingListAvgAggregateInputType
-    _sum?: WaitingListSumAggregateInputType
     _min?: WaitingListMinAggregateInputType
     _max?: WaitingListMaxAggregateInputType
   }
@@ -6216,14 +6578,11 @@ export namespace Prisma {
     id: string
     customerId: string
     eventId: string
-    requestedTickets: number
     status: string
     notifiedAt: Date | null
     createdAt: Date
     updatedAt: Date
     _count: WaitingListCountAggregateOutputType | null
-    _avg: WaitingListAvgAggregateOutputType | null
-    _sum: WaitingListSumAggregateOutputType | null
     _min: WaitingListMinAggregateOutputType | null
     _max: WaitingListMaxAggregateOutputType | null
   }
@@ -6246,20 +6605,20 @@ export namespace Prisma {
     id?: boolean
     customerId?: boolean
     eventId?: boolean
-    requestedTickets?: boolean
     status?: boolean
     notifiedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     customer?: boolean | CustomerDefaultArgs<ExtArgs>
     event?: boolean | EventDefaultArgs<ExtArgs>
+    waitingListTicketTypes?: boolean | WaitingList$waitingListTicketTypesArgs<ExtArgs>
+    _count?: boolean | WaitingListCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["waitingList"]>
 
   export type WaitingListSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     customerId?: boolean
     eventId?: boolean
-    requestedTickets?: boolean
     status?: boolean
     notifiedAt?: boolean
     createdAt?: boolean
@@ -6272,7 +6631,6 @@ export namespace Prisma {
     id?: boolean
     customerId?: boolean
     eventId?: boolean
-    requestedTickets?: boolean
     status?: boolean
     notifiedAt?: boolean
     createdAt?: boolean
@@ -6285,17 +6643,18 @@ export namespace Prisma {
     id?: boolean
     customerId?: boolean
     eventId?: boolean
-    requestedTickets?: boolean
     status?: boolean
     notifiedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type WaitingListOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "customerId" | "eventId" | "requestedTickets" | "status" | "notifiedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["waitingList"]>
+  export type WaitingListOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "customerId" | "eventId" | "status" | "notifiedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["waitingList"]>
   export type WaitingListInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     customer?: boolean | CustomerDefaultArgs<ExtArgs>
     event?: boolean | EventDefaultArgs<ExtArgs>
+    waitingListTicketTypes?: boolean | WaitingList$waitingListTicketTypesArgs<ExtArgs>
+    _count?: boolean | WaitingListCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type WaitingListIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     customer?: boolean | CustomerDefaultArgs<ExtArgs>
@@ -6311,12 +6670,12 @@ export namespace Prisma {
     objects: {
       customer: Prisma.$CustomerPayload<ExtArgs>
       event: Prisma.$EventPayload<ExtArgs>
+      waitingListTicketTypes: Prisma.$WaitingListTicketTypePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       customerId: string
       eventId: string
-      requestedTickets: number
       status: string
       notifiedAt: Date | null
       createdAt: Date
@@ -6717,6 +7076,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     customer<T extends CustomerDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CustomerDefaultArgs<ExtArgs>>): Prisma__CustomerClient<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     event<T extends EventDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EventDefaultArgs<ExtArgs>>): Prisma__EventClient<$Result.GetResult<Prisma.$EventPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    waitingListTicketTypes<T extends WaitingList$waitingListTicketTypesArgs<ExtArgs> = {}>(args?: Subset<T, WaitingList$waitingListTicketTypesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WaitingListTicketTypePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6749,7 +7109,6 @@ export namespace Prisma {
     readonly id: FieldRef<"WaitingList", 'String'>
     readonly customerId: FieldRef<"WaitingList", 'String'>
     readonly eventId: FieldRef<"WaitingList", 'String'>
-    readonly requestedTickets: FieldRef<"WaitingList", 'Int'>
     readonly status: FieldRef<"WaitingList", 'String'>
     readonly notifiedAt: FieldRef<"WaitingList", 'DateTime'>
     readonly createdAt: FieldRef<"WaitingList", 'DateTime'>
@@ -7150,6 +7509,30 @@ export namespace Prisma {
   }
 
   /**
+   * WaitingList.waitingListTicketTypes
+   */
+  export type WaitingList$waitingListTicketTypesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WaitingListTicketType
+     */
+    select?: WaitingListTicketTypeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WaitingListTicketType
+     */
+    omit?: WaitingListTicketTypeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WaitingListTicketTypeInclude<ExtArgs> | null
+    where?: WaitingListTicketTypeWhereInput
+    orderBy?: WaitingListTicketTypeOrderByWithRelationInput | WaitingListTicketTypeOrderByWithRelationInput[]
+    cursor?: WaitingListTicketTypeWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: WaitingListTicketTypeScalarFieldEnum | WaitingListTicketTypeScalarFieldEnum[]
+  }
+
+  /**
    * WaitingList without action
    */
   export type WaitingListDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7165,6 +7548,2266 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: WaitingListInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model WaitingListTicketType
+   */
+
+  export type AggregateWaitingListTicketType = {
+    _count: WaitingListTicketTypeCountAggregateOutputType | null
+    _avg: WaitingListTicketTypeAvgAggregateOutputType | null
+    _sum: WaitingListTicketTypeSumAggregateOutputType | null
+    _min: WaitingListTicketTypeMinAggregateOutputType | null
+    _max: WaitingListTicketTypeMaxAggregateOutputType | null
+  }
+
+  export type WaitingListTicketTypeAvgAggregateOutputType = {
+    requestedTickets: number | null
+  }
+
+  export type WaitingListTicketTypeSumAggregateOutputType = {
+    requestedTickets: number | null
+  }
+
+  export type WaitingListTicketTypeMinAggregateOutputType = {
+    id: string | null
+    waitingListId: string | null
+    ticketTypeId: string | null
+    requestedTickets: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type WaitingListTicketTypeMaxAggregateOutputType = {
+    id: string | null
+    waitingListId: string | null
+    ticketTypeId: string | null
+    requestedTickets: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type WaitingListTicketTypeCountAggregateOutputType = {
+    id: number
+    waitingListId: number
+    ticketTypeId: number
+    requestedTickets: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type WaitingListTicketTypeAvgAggregateInputType = {
+    requestedTickets?: true
+  }
+
+  export type WaitingListTicketTypeSumAggregateInputType = {
+    requestedTickets?: true
+  }
+
+  export type WaitingListTicketTypeMinAggregateInputType = {
+    id?: true
+    waitingListId?: true
+    ticketTypeId?: true
+    requestedTickets?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type WaitingListTicketTypeMaxAggregateInputType = {
+    id?: true
+    waitingListId?: true
+    ticketTypeId?: true
+    requestedTickets?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type WaitingListTicketTypeCountAggregateInputType = {
+    id?: true
+    waitingListId?: true
+    ticketTypeId?: true
+    requestedTickets?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type WaitingListTicketTypeAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WaitingListTicketType to aggregate.
+     */
+    where?: WaitingListTicketTypeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WaitingListTicketTypes to fetch.
+     */
+    orderBy?: WaitingListTicketTypeOrderByWithRelationInput | WaitingListTicketTypeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: WaitingListTicketTypeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WaitingListTicketTypes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WaitingListTicketTypes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned WaitingListTicketTypes
+    **/
+    _count?: true | WaitingListTicketTypeCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: WaitingListTicketTypeAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: WaitingListTicketTypeSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: WaitingListTicketTypeMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: WaitingListTicketTypeMaxAggregateInputType
+  }
+
+  export type GetWaitingListTicketTypeAggregateType<T extends WaitingListTicketTypeAggregateArgs> = {
+        [P in keyof T & keyof AggregateWaitingListTicketType]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateWaitingListTicketType[P]>
+      : GetScalarType<T[P], AggregateWaitingListTicketType[P]>
+  }
+
+
+
+
+  export type WaitingListTicketTypeGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: WaitingListTicketTypeWhereInput
+    orderBy?: WaitingListTicketTypeOrderByWithAggregationInput | WaitingListTicketTypeOrderByWithAggregationInput[]
+    by: WaitingListTicketTypeScalarFieldEnum[] | WaitingListTicketTypeScalarFieldEnum
+    having?: WaitingListTicketTypeScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: WaitingListTicketTypeCountAggregateInputType | true
+    _avg?: WaitingListTicketTypeAvgAggregateInputType
+    _sum?: WaitingListTicketTypeSumAggregateInputType
+    _min?: WaitingListTicketTypeMinAggregateInputType
+    _max?: WaitingListTicketTypeMaxAggregateInputType
+  }
+
+  export type WaitingListTicketTypeGroupByOutputType = {
+    id: string
+    waitingListId: string
+    ticketTypeId: string
+    requestedTickets: number
+    createdAt: Date
+    updatedAt: Date
+    _count: WaitingListTicketTypeCountAggregateOutputType | null
+    _avg: WaitingListTicketTypeAvgAggregateOutputType | null
+    _sum: WaitingListTicketTypeSumAggregateOutputType | null
+    _min: WaitingListTicketTypeMinAggregateOutputType | null
+    _max: WaitingListTicketTypeMaxAggregateOutputType | null
+  }
+
+  type GetWaitingListTicketTypeGroupByPayload<T extends WaitingListTicketTypeGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<WaitingListTicketTypeGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof WaitingListTicketTypeGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], WaitingListTicketTypeGroupByOutputType[P]>
+            : GetScalarType<T[P], WaitingListTicketTypeGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type WaitingListTicketTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    waitingListId?: boolean
+    ticketTypeId?: boolean
+    requestedTickets?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    waitingList?: boolean | WaitingListDefaultArgs<ExtArgs>
+    ticketType?: boolean | TicketTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["waitingListTicketType"]>
+
+  export type WaitingListTicketTypeSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    waitingListId?: boolean
+    ticketTypeId?: boolean
+    requestedTickets?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    waitingList?: boolean | WaitingListDefaultArgs<ExtArgs>
+    ticketType?: boolean | TicketTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["waitingListTicketType"]>
+
+  export type WaitingListTicketTypeSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    waitingListId?: boolean
+    ticketTypeId?: boolean
+    requestedTickets?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    waitingList?: boolean | WaitingListDefaultArgs<ExtArgs>
+    ticketType?: boolean | TicketTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["waitingListTicketType"]>
+
+  export type WaitingListTicketTypeSelectScalar = {
+    id?: boolean
+    waitingListId?: boolean
+    ticketTypeId?: boolean
+    requestedTickets?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type WaitingListTicketTypeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "waitingListId" | "ticketTypeId" | "requestedTickets" | "createdAt" | "updatedAt", ExtArgs["result"]["waitingListTicketType"]>
+  export type WaitingListTicketTypeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    waitingList?: boolean | WaitingListDefaultArgs<ExtArgs>
+    ticketType?: boolean | TicketTypeDefaultArgs<ExtArgs>
+  }
+  export type WaitingListTicketTypeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    waitingList?: boolean | WaitingListDefaultArgs<ExtArgs>
+    ticketType?: boolean | TicketTypeDefaultArgs<ExtArgs>
+  }
+  export type WaitingListTicketTypeIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    waitingList?: boolean | WaitingListDefaultArgs<ExtArgs>
+    ticketType?: boolean | TicketTypeDefaultArgs<ExtArgs>
+  }
+
+  export type $WaitingListTicketTypePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "WaitingListTicketType"
+    objects: {
+      waitingList: Prisma.$WaitingListPayload<ExtArgs>
+      ticketType: Prisma.$TicketTypePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      waitingListId: string
+      ticketTypeId: string
+      requestedTickets: number
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["waitingListTicketType"]>
+    composites: {}
+  }
+
+  type WaitingListTicketTypeGetPayload<S extends boolean | null | undefined | WaitingListTicketTypeDefaultArgs> = $Result.GetResult<Prisma.$WaitingListTicketTypePayload, S>
+
+  type WaitingListTicketTypeCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<WaitingListTicketTypeFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: WaitingListTicketTypeCountAggregateInputType | true
+    }
+
+  export interface WaitingListTicketTypeDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['WaitingListTicketType'], meta: { name: 'WaitingListTicketType' } }
+    /**
+     * Find zero or one WaitingListTicketType that matches the filter.
+     * @param {WaitingListTicketTypeFindUniqueArgs} args - Arguments to find a WaitingListTicketType
+     * @example
+     * // Get one WaitingListTicketType
+     * const waitingListTicketType = await prisma.waitingListTicketType.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends WaitingListTicketTypeFindUniqueArgs>(args: SelectSubset<T, WaitingListTicketTypeFindUniqueArgs<ExtArgs>>): Prisma__WaitingListTicketTypeClient<$Result.GetResult<Prisma.$WaitingListTicketTypePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one WaitingListTicketType that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {WaitingListTicketTypeFindUniqueOrThrowArgs} args - Arguments to find a WaitingListTicketType
+     * @example
+     * // Get one WaitingListTicketType
+     * const waitingListTicketType = await prisma.waitingListTicketType.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends WaitingListTicketTypeFindUniqueOrThrowArgs>(args: SelectSubset<T, WaitingListTicketTypeFindUniqueOrThrowArgs<ExtArgs>>): Prisma__WaitingListTicketTypeClient<$Result.GetResult<Prisma.$WaitingListTicketTypePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WaitingListTicketType that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WaitingListTicketTypeFindFirstArgs} args - Arguments to find a WaitingListTicketType
+     * @example
+     * // Get one WaitingListTicketType
+     * const waitingListTicketType = await prisma.waitingListTicketType.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends WaitingListTicketTypeFindFirstArgs>(args?: SelectSubset<T, WaitingListTicketTypeFindFirstArgs<ExtArgs>>): Prisma__WaitingListTicketTypeClient<$Result.GetResult<Prisma.$WaitingListTicketTypePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first WaitingListTicketType that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WaitingListTicketTypeFindFirstOrThrowArgs} args - Arguments to find a WaitingListTicketType
+     * @example
+     * // Get one WaitingListTicketType
+     * const waitingListTicketType = await prisma.waitingListTicketType.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends WaitingListTicketTypeFindFirstOrThrowArgs>(args?: SelectSubset<T, WaitingListTicketTypeFindFirstOrThrowArgs<ExtArgs>>): Prisma__WaitingListTicketTypeClient<$Result.GetResult<Prisma.$WaitingListTicketTypePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more WaitingListTicketTypes that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WaitingListTicketTypeFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all WaitingListTicketTypes
+     * const waitingListTicketTypes = await prisma.waitingListTicketType.findMany()
+     * 
+     * // Get first 10 WaitingListTicketTypes
+     * const waitingListTicketTypes = await prisma.waitingListTicketType.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const waitingListTicketTypeWithIdOnly = await prisma.waitingListTicketType.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends WaitingListTicketTypeFindManyArgs>(args?: SelectSubset<T, WaitingListTicketTypeFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WaitingListTicketTypePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a WaitingListTicketType.
+     * @param {WaitingListTicketTypeCreateArgs} args - Arguments to create a WaitingListTicketType.
+     * @example
+     * // Create one WaitingListTicketType
+     * const WaitingListTicketType = await prisma.waitingListTicketType.create({
+     *   data: {
+     *     // ... data to create a WaitingListTicketType
+     *   }
+     * })
+     * 
+     */
+    create<T extends WaitingListTicketTypeCreateArgs>(args: SelectSubset<T, WaitingListTicketTypeCreateArgs<ExtArgs>>): Prisma__WaitingListTicketTypeClient<$Result.GetResult<Prisma.$WaitingListTicketTypePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many WaitingListTicketTypes.
+     * @param {WaitingListTicketTypeCreateManyArgs} args - Arguments to create many WaitingListTicketTypes.
+     * @example
+     * // Create many WaitingListTicketTypes
+     * const waitingListTicketType = await prisma.waitingListTicketType.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends WaitingListTicketTypeCreateManyArgs>(args?: SelectSubset<T, WaitingListTicketTypeCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many WaitingListTicketTypes and returns the data saved in the database.
+     * @param {WaitingListTicketTypeCreateManyAndReturnArgs} args - Arguments to create many WaitingListTicketTypes.
+     * @example
+     * // Create many WaitingListTicketTypes
+     * const waitingListTicketType = await prisma.waitingListTicketType.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many WaitingListTicketTypes and only return the `id`
+     * const waitingListTicketTypeWithIdOnly = await prisma.waitingListTicketType.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends WaitingListTicketTypeCreateManyAndReturnArgs>(args?: SelectSubset<T, WaitingListTicketTypeCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WaitingListTicketTypePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a WaitingListTicketType.
+     * @param {WaitingListTicketTypeDeleteArgs} args - Arguments to delete one WaitingListTicketType.
+     * @example
+     * // Delete one WaitingListTicketType
+     * const WaitingListTicketType = await prisma.waitingListTicketType.delete({
+     *   where: {
+     *     // ... filter to delete one WaitingListTicketType
+     *   }
+     * })
+     * 
+     */
+    delete<T extends WaitingListTicketTypeDeleteArgs>(args: SelectSubset<T, WaitingListTicketTypeDeleteArgs<ExtArgs>>): Prisma__WaitingListTicketTypeClient<$Result.GetResult<Prisma.$WaitingListTicketTypePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one WaitingListTicketType.
+     * @param {WaitingListTicketTypeUpdateArgs} args - Arguments to update one WaitingListTicketType.
+     * @example
+     * // Update one WaitingListTicketType
+     * const waitingListTicketType = await prisma.waitingListTicketType.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends WaitingListTicketTypeUpdateArgs>(args: SelectSubset<T, WaitingListTicketTypeUpdateArgs<ExtArgs>>): Prisma__WaitingListTicketTypeClient<$Result.GetResult<Prisma.$WaitingListTicketTypePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more WaitingListTicketTypes.
+     * @param {WaitingListTicketTypeDeleteManyArgs} args - Arguments to filter WaitingListTicketTypes to delete.
+     * @example
+     * // Delete a few WaitingListTicketTypes
+     * const { count } = await prisma.waitingListTicketType.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends WaitingListTicketTypeDeleteManyArgs>(args?: SelectSubset<T, WaitingListTicketTypeDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WaitingListTicketTypes.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WaitingListTicketTypeUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many WaitingListTicketTypes
+     * const waitingListTicketType = await prisma.waitingListTicketType.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends WaitingListTicketTypeUpdateManyArgs>(args: SelectSubset<T, WaitingListTicketTypeUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more WaitingListTicketTypes and returns the data updated in the database.
+     * @param {WaitingListTicketTypeUpdateManyAndReturnArgs} args - Arguments to update many WaitingListTicketTypes.
+     * @example
+     * // Update many WaitingListTicketTypes
+     * const waitingListTicketType = await prisma.waitingListTicketType.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more WaitingListTicketTypes and only return the `id`
+     * const waitingListTicketTypeWithIdOnly = await prisma.waitingListTicketType.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends WaitingListTicketTypeUpdateManyAndReturnArgs>(args: SelectSubset<T, WaitingListTicketTypeUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WaitingListTicketTypePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one WaitingListTicketType.
+     * @param {WaitingListTicketTypeUpsertArgs} args - Arguments to update or create a WaitingListTicketType.
+     * @example
+     * // Update or create a WaitingListTicketType
+     * const waitingListTicketType = await prisma.waitingListTicketType.upsert({
+     *   create: {
+     *     // ... data to create a WaitingListTicketType
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the WaitingListTicketType we want to update
+     *   }
+     * })
+     */
+    upsert<T extends WaitingListTicketTypeUpsertArgs>(args: SelectSubset<T, WaitingListTicketTypeUpsertArgs<ExtArgs>>): Prisma__WaitingListTicketTypeClient<$Result.GetResult<Prisma.$WaitingListTicketTypePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of WaitingListTicketTypes.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WaitingListTicketTypeCountArgs} args - Arguments to filter WaitingListTicketTypes to count.
+     * @example
+     * // Count the number of WaitingListTicketTypes
+     * const count = await prisma.waitingListTicketType.count({
+     *   where: {
+     *     // ... the filter for the WaitingListTicketTypes we want to count
+     *   }
+     * })
+    **/
+    count<T extends WaitingListTicketTypeCountArgs>(
+      args?: Subset<T, WaitingListTicketTypeCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], WaitingListTicketTypeCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a WaitingListTicketType.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WaitingListTicketTypeAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends WaitingListTicketTypeAggregateArgs>(args: Subset<T, WaitingListTicketTypeAggregateArgs>): Prisma.PrismaPromise<GetWaitingListTicketTypeAggregateType<T>>
+
+    /**
+     * Group by WaitingListTicketType.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {WaitingListTicketTypeGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends WaitingListTicketTypeGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: WaitingListTicketTypeGroupByArgs['orderBy'] }
+        : { orderBy?: WaitingListTicketTypeGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, WaitingListTicketTypeGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetWaitingListTicketTypeGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the WaitingListTicketType model
+   */
+  readonly fields: WaitingListTicketTypeFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for WaitingListTicketType.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__WaitingListTicketTypeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    waitingList<T extends WaitingListDefaultArgs<ExtArgs> = {}>(args?: Subset<T, WaitingListDefaultArgs<ExtArgs>>): Prisma__WaitingListClient<$Result.GetResult<Prisma.$WaitingListPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    ticketType<T extends TicketTypeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TicketTypeDefaultArgs<ExtArgs>>): Prisma__TicketTypeClient<$Result.GetResult<Prisma.$TicketTypePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the WaitingListTicketType model
+   */
+  interface WaitingListTicketTypeFieldRefs {
+    readonly id: FieldRef<"WaitingListTicketType", 'String'>
+    readonly waitingListId: FieldRef<"WaitingListTicketType", 'String'>
+    readonly ticketTypeId: FieldRef<"WaitingListTicketType", 'String'>
+    readonly requestedTickets: FieldRef<"WaitingListTicketType", 'Int'>
+    readonly createdAt: FieldRef<"WaitingListTicketType", 'DateTime'>
+    readonly updatedAt: FieldRef<"WaitingListTicketType", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * WaitingListTicketType findUnique
+   */
+  export type WaitingListTicketTypeFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WaitingListTicketType
+     */
+    select?: WaitingListTicketTypeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WaitingListTicketType
+     */
+    omit?: WaitingListTicketTypeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WaitingListTicketTypeInclude<ExtArgs> | null
+    /**
+     * Filter, which WaitingListTicketType to fetch.
+     */
+    where: WaitingListTicketTypeWhereUniqueInput
+  }
+
+  /**
+   * WaitingListTicketType findUniqueOrThrow
+   */
+  export type WaitingListTicketTypeFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WaitingListTicketType
+     */
+    select?: WaitingListTicketTypeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WaitingListTicketType
+     */
+    omit?: WaitingListTicketTypeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WaitingListTicketTypeInclude<ExtArgs> | null
+    /**
+     * Filter, which WaitingListTicketType to fetch.
+     */
+    where: WaitingListTicketTypeWhereUniqueInput
+  }
+
+  /**
+   * WaitingListTicketType findFirst
+   */
+  export type WaitingListTicketTypeFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WaitingListTicketType
+     */
+    select?: WaitingListTicketTypeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WaitingListTicketType
+     */
+    omit?: WaitingListTicketTypeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WaitingListTicketTypeInclude<ExtArgs> | null
+    /**
+     * Filter, which WaitingListTicketType to fetch.
+     */
+    where?: WaitingListTicketTypeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WaitingListTicketTypes to fetch.
+     */
+    orderBy?: WaitingListTicketTypeOrderByWithRelationInput | WaitingListTicketTypeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WaitingListTicketTypes.
+     */
+    cursor?: WaitingListTicketTypeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WaitingListTicketTypes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WaitingListTicketTypes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WaitingListTicketTypes.
+     */
+    distinct?: WaitingListTicketTypeScalarFieldEnum | WaitingListTicketTypeScalarFieldEnum[]
+  }
+
+  /**
+   * WaitingListTicketType findFirstOrThrow
+   */
+  export type WaitingListTicketTypeFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WaitingListTicketType
+     */
+    select?: WaitingListTicketTypeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WaitingListTicketType
+     */
+    omit?: WaitingListTicketTypeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WaitingListTicketTypeInclude<ExtArgs> | null
+    /**
+     * Filter, which WaitingListTicketType to fetch.
+     */
+    where?: WaitingListTicketTypeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WaitingListTicketTypes to fetch.
+     */
+    orderBy?: WaitingListTicketTypeOrderByWithRelationInput | WaitingListTicketTypeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for WaitingListTicketTypes.
+     */
+    cursor?: WaitingListTicketTypeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WaitingListTicketTypes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WaitingListTicketTypes.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of WaitingListTicketTypes.
+     */
+    distinct?: WaitingListTicketTypeScalarFieldEnum | WaitingListTicketTypeScalarFieldEnum[]
+  }
+
+  /**
+   * WaitingListTicketType findMany
+   */
+  export type WaitingListTicketTypeFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WaitingListTicketType
+     */
+    select?: WaitingListTicketTypeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WaitingListTicketType
+     */
+    omit?: WaitingListTicketTypeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WaitingListTicketTypeInclude<ExtArgs> | null
+    /**
+     * Filter, which WaitingListTicketTypes to fetch.
+     */
+    where?: WaitingListTicketTypeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of WaitingListTicketTypes to fetch.
+     */
+    orderBy?: WaitingListTicketTypeOrderByWithRelationInput | WaitingListTicketTypeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing WaitingListTicketTypes.
+     */
+    cursor?: WaitingListTicketTypeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` WaitingListTicketTypes from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` WaitingListTicketTypes.
+     */
+    skip?: number
+    distinct?: WaitingListTicketTypeScalarFieldEnum | WaitingListTicketTypeScalarFieldEnum[]
+  }
+
+  /**
+   * WaitingListTicketType create
+   */
+  export type WaitingListTicketTypeCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WaitingListTicketType
+     */
+    select?: WaitingListTicketTypeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WaitingListTicketType
+     */
+    omit?: WaitingListTicketTypeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WaitingListTicketTypeInclude<ExtArgs> | null
+    /**
+     * The data needed to create a WaitingListTicketType.
+     */
+    data: XOR<WaitingListTicketTypeCreateInput, WaitingListTicketTypeUncheckedCreateInput>
+  }
+
+  /**
+   * WaitingListTicketType createMany
+   */
+  export type WaitingListTicketTypeCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many WaitingListTicketTypes.
+     */
+    data: WaitingListTicketTypeCreateManyInput | WaitingListTicketTypeCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * WaitingListTicketType createManyAndReturn
+   */
+  export type WaitingListTicketTypeCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WaitingListTicketType
+     */
+    select?: WaitingListTicketTypeSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WaitingListTicketType
+     */
+    omit?: WaitingListTicketTypeOmit<ExtArgs> | null
+    /**
+     * The data used to create many WaitingListTicketTypes.
+     */
+    data: WaitingListTicketTypeCreateManyInput | WaitingListTicketTypeCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WaitingListTicketTypeIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WaitingListTicketType update
+   */
+  export type WaitingListTicketTypeUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WaitingListTicketType
+     */
+    select?: WaitingListTicketTypeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WaitingListTicketType
+     */
+    omit?: WaitingListTicketTypeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WaitingListTicketTypeInclude<ExtArgs> | null
+    /**
+     * The data needed to update a WaitingListTicketType.
+     */
+    data: XOR<WaitingListTicketTypeUpdateInput, WaitingListTicketTypeUncheckedUpdateInput>
+    /**
+     * Choose, which WaitingListTicketType to update.
+     */
+    where: WaitingListTicketTypeWhereUniqueInput
+  }
+
+  /**
+   * WaitingListTicketType updateMany
+   */
+  export type WaitingListTicketTypeUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update WaitingListTicketTypes.
+     */
+    data: XOR<WaitingListTicketTypeUpdateManyMutationInput, WaitingListTicketTypeUncheckedUpdateManyInput>
+    /**
+     * Filter which WaitingListTicketTypes to update
+     */
+    where?: WaitingListTicketTypeWhereInput
+    /**
+     * Limit how many WaitingListTicketTypes to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * WaitingListTicketType updateManyAndReturn
+   */
+  export type WaitingListTicketTypeUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WaitingListTicketType
+     */
+    select?: WaitingListTicketTypeSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the WaitingListTicketType
+     */
+    omit?: WaitingListTicketTypeOmit<ExtArgs> | null
+    /**
+     * The data used to update WaitingListTicketTypes.
+     */
+    data: XOR<WaitingListTicketTypeUpdateManyMutationInput, WaitingListTicketTypeUncheckedUpdateManyInput>
+    /**
+     * Filter which WaitingListTicketTypes to update
+     */
+    where?: WaitingListTicketTypeWhereInput
+    /**
+     * Limit how many WaitingListTicketTypes to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WaitingListTicketTypeIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * WaitingListTicketType upsert
+   */
+  export type WaitingListTicketTypeUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WaitingListTicketType
+     */
+    select?: WaitingListTicketTypeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WaitingListTicketType
+     */
+    omit?: WaitingListTicketTypeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WaitingListTicketTypeInclude<ExtArgs> | null
+    /**
+     * The filter to search for the WaitingListTicketType to update in case it exists.
+     */
+    where: WaitingListTicketTypeWhereUniqueInput
+    /**
+     * In case the WaitingListTicketType found by the `where` argument doesn't exist, create a new WaitingListTicketType with this data.
+     */
+    create: XOR<WaitingListTicketTypeCreateInput, WaitingListTicketTypeUncheckedCreateInput>
+    /**
+     * In case the WaitingListTicketType was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<WaitingListTicketTypeUpdateInput, WaitingListTicketTypeUncheckedUpdateInput>
+  }
+
+  /**
+   * WaitingListTicketType delete
+   */
+  export type WaitingListTicketTypeDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WaitingListTicketType
+     */
+    select?: WaitingListTicketTypeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WaitingListTicketType
+     */
+    omit?: WaitingListTicketTypeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WaitingListTicketTypeInclude<ExtArgs> | null
+    /**
+     * Filter which WaitingListTicketType to delete.
+     */
+    where: WaitingListTicketTypeWhereUniqueInput
+  }
+
+  /**
+   * WaitingListTicketType deleteMany
+   */
+  export type WaitingListTicketTypeDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which WaitingListTicketTypes to delete
+     */
+    where?: WaitingListTicketTypeWhereInput
+    /**
+     * Limit how many WaitingListTicketTypes to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * WaitingListTicketType without action
+   */
+  export type WaitingListTicketTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the WaitingListTicketType
+     */
+    select?: WaitingListTicketTypeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the WaitingListTicketType
+     */
+    omit?: WaitingListTicketTypeOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: WaitingListTicketTypeInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model RefundedTicket
+   */
+
+  export type AggregateRefundedTicket = {
+    _count: RefundedTicketCountAggregateOutputType | null
+    _avg: RefundedTicketAvgAggregateOutputType | null
+    _sum: RefundedTicketSumAggregateOutputType | null
+    _min: RefundedTicketMinAggregateOutputType | null
+    _max: RefundedTicketMaxAggregateOutputType | null
+  }
+
+  export type RefundedTicketAvgAggregateOutputType = {
+    totalPrice: number | null
+  }
+
+  export type RefundedTicketSumAggregateOutputType = {
+    totalPrice: number | null
+  }
+
+  export type RefundedTicketMinAggregateOutputType = {
+    id: string | null
+    customerId: string | null
+    eventId: string | null
+    ticketTypeId: string | null
+    totalPrice: number | null
+    refundDate: Date | null
+    originalPurchaseDate: Date | null
+    createdAt: Date | null
+  }
+
+  export type RefundedTicketMaxAggregateOutputType = {
+    id: string | null
+    customerId: string | null
+    eventId: string | null
+    ticketTypeId: string | null
+    totalPrice: number | null
+    refundDate: Date | null
+    originalPurchaseDate: Date | null
+    createdAt: Date | null
+  }
+
+  export type RefundedTicketCountAggregateOutputType = {
+    id: number
+    customerId: number
+    eventId: number
+    ticketTypeId: number
+    totalPrice: number
+    refundDate: number
+    originalPurchaseDate: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type RefundedTicketAvgAggregateInputType = {
+    totalPrice?: true
+  }
+
+  export type RefundedTicketSumAggregateInputType = {
+    totalPrice?: true
+  }
+
+  export type RefundedTicketMinAggregateInputType = {
+    id?: true
+    customerId?: true
+    eventId?: true
+    ticketTypeId?: true
+    totalPrice?: true
+    refundDate?: true
+    originalPurchaseDate?: true
+    createdAt?: true
+  }
+
+  export type RefundedTicketMaxAggregateInputType = {
+    id?: true
+    customerId?: true
+    eventId?: true
+    ticketTypeId?: true
+    totalPrice?: true
+    refundDate?: true
+    originalPurchaseDate?: true
+    createdAt?: true
+  }
+
+  export type RefundedTicketCountAggregateInputType = {
+    id?: true
+    customerId?: true
+    eventId?: true
+    ticketTypeId?: true
+    totalPrice?: true
+    refundDate?: true
+    originalPurchaseDate?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type RefundedTicketAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RefundedTicket to aggregate.
+     */
+    where?: RefundedTicketWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RefundedTickets to fetch.
+     */
+    orderBy?: RefundedTicketOrderByWithRelationInput | RefundedTicketOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: RefundedTicketWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RefundedTickets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RefundedTickets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned RefundedTickets
+    **/
+    _count?: true | RefundedTicketCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: RefundedTicketAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: RefundedTicketSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: RefundedTicketMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: RefundedTicketMaxAggregateInputType
+  }
+
+  export type GetRefundedTicketAggregateType<T extends RefundedTicketAggregateArgs> = {
+        [P in keyof T & keyof AggregateRefundedTicket]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateRefundedTicket[P]>
+      : GetScalarType<T[P], AggregateRefundedTicket[P]>
+  }
+
+
+
+
+  export type RefundedTicketGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RefundedTicketWhereInput
+    orderBy?: RefundedTicketOrderByWithAggregationInput | RefundedTicketOrderByWithAggregationInput[]
+    by: RefundedTicketScalarFieldEnum[] | RefundedTicketScalarFieldEnum
+    having?: RefundedTicketScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: RefundedTicketCountAggregateInputType | true
+    _avg?: RefundedTicketAvgAggregateInputType
+    _sum?: RefundedTicketSumAggregateInputType
+    _min?: RefundedTicketMinAggregateInputType
+    _max?: RefundedTicketMaxAggregateInputType
+  }
+
+  export type RefundedTicketGroupByOutputType = {
+    id: string
+    customerId: string
+    eventId: string
+    ticketTypeId: string
+    totalPrice: number
+    refundDate: Date
+    originalPurchaseDate: Date
+    createdAt: Date
+    _count: RefundedTicketCountAggregateOutputType | null
+    _avg: RefundedTicketAvgAggregateOutputType | null
+    _sum: RefundedTicketSumAggregateOutputType | null
+    _min: RefundedTicketMinAggregateOutputType | null
+    _max: RefundedTicketMaxAggregateOutputType | null
+  }
+
+  type GetRefundedTicketGroupByPayload<T extends RefundedTicketGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<RefundedTicketGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof RefundedTicketGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], RefundedTicketGroupByOutputType[P]>
+            : GetScalarType<T[P], RefundedTicketGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type RefundedTicketSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    customerId?: boolean
+    eventId?: boolean
+    ticketTypeId?: boolean
+    totalPrice?: boolean
+    refundDate?: boolean
+    originalPurchaseDate?: boolean
+    createdAt?: boolean
+    customer?: boolean | CustomerDefaultArgs<ExtArgs>
+    event?: boolean | EventDefaultArgs<ExtArgs>
+    ticketType?: boolean | TicketTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["refundedTicket"]>
+
+  export type RefundedTicketSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    customerId?: boolean
+    eventId?: boolean
+    ticketTypeId?: boolean
+    totalPrice?: boolean
+    refundDate?: boolean
+    originalPurchaseDate?: boolean
+    createdAt?: boolean
+    customer?: boolean | CustomerDefaultArgs<ExtArgs>
+    event?: boolean | EventDefaultArgs<ExtArgs>
+    ticketType?: boolean | TicketTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["refundedTicket"]>
+
+  export type RefundedTicketSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    customerId?: boolean
+    eventId?: boolean
+    ticketTypeId?: boolean
+    totalPrice?: boolean
+    refundDate?: boolean
+    originalPurchaseDate?: boolean
+    createdAt?: boolean
+    customer?: boolean | CustomerDefaultArgs<ExtArgs>
+    event?: boolean | EventDefaultArgs<ExtArgs>
+    ticketType?: boolean | TicketTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["refundedTicket"]>
+
+  export type RefundedTicketSelectScalar = {
+    id?: boolean
+    customerId?: boolean
+    eventId?: boolean
+    ticketTypeId?: boolean
+    totalPrice?: boolean
+    refundDate?: boolean
+    originalPurchaseDate?: boolean
+    createdAt?: boolean
+  }
+
+  export type RefundedTicketOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "customerId" | "eventId" | "ticketTypeId" | "totalPrice" | "refundDate" | "originalPurchaseDate" | "createdAt", ExtArgs["result"]["refundedTicket"]>
+  export type RefundedTicketInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    customer?: boolean | CustomerDefaultArgs<ExtArgs>
+    event?: boolean | EventDefaultArgs<ExtArgs>
+    ticketType?: boolean | TicketTypeDefaultArgs<ExtArgs>
+  }
+  export type RefundedTicketIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    customer?: boolean | CustomerDefaultArgs<ExtArgs>
+    event?: boolean | EventDefaultArgs<ExtArgs>
+    ticketType?: boolean | TicketTypeDefaultArgs<ExtArgs>
+  }
+  export type RefundedTicketIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    customer?: boolean | CustomerDefaultArgs<ExtArgs>
+    event?: boolean | EventDefaultArgs<ExtArgs>
+    ticketType?: boolean | TicketTypeDefaultArgs<ExtArgs>
+  }
+
+  export type $RefundedTicketPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "RefundedTicket"
+    objects: {
+      customer: Prisma.$CustomerPayload<ExtArgs>
+      event: Prisma.$EventPayload<ExtArgs>
+      ticketType: Prisma.$TicketTypePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      customerId: string
+      eventId: string
+      ticketTypeId: string
+      totalPrice: number
+      refundDate: Date
+      originalPurchaseDate: Date
+      createdAt: Date
+    }, ExtArgs["result"]["refundedTicket"]>
+    composites: {}
+  }
+
+  type RefundedTicketGetPayload<S extends boolean | null | undefined | RefundedTicketDefaultArgs> = $Result.GetResult<Prisma.$RefundedTicketPayload, S>
+
+  type RefundedTicketCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<RefundedTicketFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: RefundedTicketCountAggregateInputType | true
+    }
+
+  export interface RefundedTicketDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['RefundedTicket'], meta: { name: 'RefundedTicket' } }
+    /**
+     * Find zero or one RefundedTicket that matches the filter.
+     * @param {RefundedTicketFindUniqueArgs} args - Arguments to find a RefundedTicket
+     * @example
+     * // Get one RefundedTicket
+     * const refundedTicket = await prisma.refundedTicket.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends RefundedTicketFindUniqueArgs>(args: SelectSubset<T, RefundedTicketFindUniqueArgs<ExtArgs>>): Prisma__RefundedTicketClient<$Result.GetResult<Prisma.$RefundedTicketPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one RefundedTicket that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {RefundedTicketFindUniqueOrThrowArgs} args - Arguments to find a RefundedTicket
+     * @example
+     * // Get one RefundedTicket
+     * const refundedTicket = await prisma.refundedTicket.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends RefundedTicketFindUniqueOrThrowArgs>(args: SelectSubset<T, RefundedTicketFindUniqueOrThrowArgs<ExtArgs>>): Prisma__RefundedTicketClient<$Result.GetResult<Prisma.$RefundedTicketPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RefundedTicket that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RefundedTicketFindFirstArgs} args - Arguments to find a RefundedTicket
+     * @example
+     * // Get one RefundedTicket
+     * const refundedTicket = await prisma.refundedTicket.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends RefundedTicketFindFirstArgs>(args?: SelectSubset<T, RefundedTicketFindFirstArgs<ExtArgs>>): Prisma__RefundedTicketClient<$Result.GetResult<Prisma.$RefundedTicketPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RefundedTicket that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RefundedTicketFindFirstOrThrowArgs} args - Arguments to find a RefundedTicket
+     * @example
+     * // Get one RefundedTicket
+     * const refundedTicket = await prisma.refundedTicket.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends RefundedTicketFindFirstOrThrowArgs>(args?: SelectSubset<T, RefundedTicketFindFirstOrThrowArgs<ExtArgs>>): Prisma__RefundedTicketClient<$Result.GetResult<Prisma.$RefundedTicketPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more RefundedTickets that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RefundedTicketFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all RefundedTickets
+     * const refundedTickets = await prisma.refundedTicket.findMany()
+     * 
+     * // Get first 10 RefundedTickets
+     * const refundedTickets = await prisma.refundedTicket.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const refundedTicketWithIdOnly = await prisma.refundedTicket.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends RefundedTicketFindManyArgs>(args?: SelectSubset<T, RefundedTicketFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RefundedTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a RefundedTicket.
+     * @param {RefundedTicketCreateArgs} args - Arguments to create a RefundedTicket.
+     * @example
+     * // Create one RefundedTicket
+     * const RefundedTicket = await prisma.refundedTicket.create({
+     *   data: {
+     *     // ... data to create a RefundedTicket
+     *   }
+     * })
+     * 
+     */
+    create<T extends RefundedTicketCreateArgs>(args: SelectSubset<T, RefundedTicketCreateArgs<ExtArgs>>): Prisma__RefundedTicketClient<$Result.GetResult<Prisma.$RefundedTicketPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many RefundedTickets.
+     * @param {RefundedTicketCreateManyArgs} args - Arguments to create many RefundedTickets.
+     * @example
+     * // Create many RefundedTickets
+     * const refundedTicket = await prisma.refundedTicket.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends RefundedTicketCreateManyArgs>(args?: SelectSubset<T, RefundedTicketCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many RefundedTickets and returns the data saved in the database.
+     * @param {RefundedTicketCreateManyAndReturnArgs} args - Arguments to create many RefundedTickets.
+     * @example
+     * // Create many RefundedTickets
+     * const refundedTicket = await prisma.refundedTicket.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many RefundedTickets and only return the `id`
+     * const refundedTicketWithIdOnly = await prisma.refundedTicket.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends RefundedTicketCreateManyAndReturnArgs>(args?: SelectSubset<T, RefundedTicketCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RefundedTicketPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a RefundedTicket.
+     * @param {RefundedTicketDeleteArgs} args - Arguments to delete one RefundedTicket.
+     * @example
+     * // Delete one RefundedTicket
+     * const RefundedTicket = await prisma.refundedTicket.delete({
+     *   where: {
+     *     // ... filter to delete one RefundedTicket
+     *   }
+     * })
+     * 
+     */
+    delete<T extends RefundedTicketDeleteArgs>(args: SelectSubset<T, RefundedTicketDeleteArgs<ExtArgs>>): Prisma__RefundedTicketClient<$Result.GetResult<Prisma.$RefundedTicketPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one RefundedTicket.
+     * @param {RefundedTicketUpdateArgs} args - Arguments to update one RefundedTicket.
+     * @example
+     * // Update one RefundedTicket
+     * const refundedTicket = await prisma.refundedTicket.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends RefundedTicketUpdateArgs>(args: SelectSubset<T, RefundedTicketUpdateArgs<ExtArgs>>): Prisma__RefundedTicketClient<$Result.GetResult<Prisma.$RefundedTicketPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more RefundedTickets.
+     * @param {RefundedTicketDeleteManyArgs} args - Arguments to filter RefundedTickets to delete.
+     * @example
+     * // Delete a few RefundedTickets
+     * const { count } = await prisma.refundedTicket.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends RefundedTicketDeleteManyArgs>(args?: SelectSubset<T, RefundedTicketDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RefundedTickets.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RefundedTicketUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many RefundedTickets
+     * const refundedTicket = await prisma.refundedTicket.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends RefundedTicketUpdateManyArgs>(args: SelectSubset<T, RefundedTicketUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RefundedTickets and returns the data updated in the database.
+     * @param {RefundedTicketUpdateManyAndReturnArgs} args - Arguments to update many RefundedTickets.
+     * @example
+     * // Update many RefundedTickets
+     * const refundedTicket = await prisma.refundedTicket.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more RefundedTickets and only return the `id`
+     * const refundedTicketWithIdOnly = await prisma.refundedTicket.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends RefundedTicketUpdateManyAndReturnArgs>(args: SelectSubset<T, RefundedTicketUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RefundedTicketPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one RefundedTicket.
+     * @param {RefundedTicketUpsertArgs} args - Arguments to update or create a RefundedTicket.
+     * @example
+     * // Update or create a RefundedTicket
+     * const refundedTicket = await prisma.refundedTicket.upsert({
+     *   create: {
+     *     // ... data to create a RefundedTicket
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the RefundedTicket we want to update
+     *   }
+     * })
+     */
+    upsert<T extends RefundedTicketUpsertArgs>(args: SelectSubset<T, RefundedTicketUpsertArgs<ExtArgs>>): Prisma__RefundedTicketClient<$Result.GetResult<Prisma.$RefundedTicketPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of RefundedTickets.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RefundedTicketCountArgs} args - Arguments to filter RefundedTickets to count.
+     * @example
+     * // Count the number of RefundedTickets
+     * const count = await prisma.refundedTicket.count({
+     *   where: {
+     *     // ... the filter for the RefundedTickets we want to count
+     *   }
+     * })
+    **/
+    count<T extends RefundedTicketCountArgs>(
+      args?: Subset<T, RefundedTicketCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], RefundedTicketCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a RefundedTicket.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RefundedTicketAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends RefundedTicketAggregateArgs>(args: Subset<T, RefundedTicketAggregateArgs>): Prisma.PrismaPromise<GetRefundedTicketAggregateType<T>>
+
+    /**
+     * Group by RefundedTicket.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RefundedTicketGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends RefundedTicketGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: RefundedTicketGroupByArgs['orderBy'] }
+        : { orderBy?: RefundedTicketGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, RefundedTicketGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetRefundedTicketGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the RefundedTicket model
+   */
+  readonly fields: RefundedTicketFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for RefundedTicket.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__RefundedTicketClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    customer<T extends CustomerDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CustomerDefaultArgs<ExtArgs>>): Prisma__CustomerClient<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    event<T extends EventDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EventDefaultArgs<ExtArgs>>): Prisma__EventClient<$Result.GetResult<Prisma.$EventPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    ticketType<T extends TicketTypeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TicketTypeDefaultArgs<ExtArgs>>): Prisma__TicketTypeClient<$Result.GetResult<Prisma.$TicketTypePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the RefundedTicket model
+   */
+  interface RefundedTicketFieldRefs {
+    readonly id: FieldRef<"RefundedTicket", 'String'>
+    readonly customerId: FieldRef<"RefundedTicket", 'String'>
+    readonly eventId: FieldRef<"RefundedTicket", 'String'>
+    readonly ticketTypeId: FieldRef<"RefundedTicket", 'String'>
+    readonly totalPrice: FieldRef<"RefundedTicket", 'Int'>
+    readonly refundDate: FieldRef<"RefundedTicket", 'DateTime'>
+    readonly originalPurchaseDate: FieldRef<"RefundedTicket", 'DateTime'>
+    readonly createdAt: FieldRef<"RefundedTicket", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * RefundedTicket findUnique
+   */
+  export type RefundedTicketFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefundedTicket
+     */
+    select?: RefundedTicketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefundedTicket
+     */
+    omit?: RefundedTicketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefundedTicketInclude<ExtArgs> | null
+    /**
+     * Filter, which RefundedTicket to fetch.
+     */
+    where: RefundedTicketWhereUniqueInput
+  }
+
+  /**
+   * RefundedTicket findUniqueOrThrow
+   */
+  export type RefundedTicketFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefundedTicket
+     */
+    select?: RefundedTicketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefundedTicket
+     */
+    omit?: RefundedTicketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefundedTicketInclude<ExtArgs> | null
+    /**
+     * Filter, which RefundedTicket to fetch.
+     */
+    where: RefundedTicketWhereUniqueInput
+  }
+
+  /**
+   * RefundedTicket findFirst
+   */
+  export type RefundedTicketFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefundedTicket
+     */
+    select?: RefundedTicketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefundedTicket
+     */
+    omit?: RefundedTicketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefundedTicketInclude<ExtArgs> | null
+    /**
+     * Filter, which RefundedTicket to fetch.
+     */
+    where?: RefundedTicketWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RefundedTickets to fetch.
+     */
+    orderBy?: RefundedTicketOrderByWithRelationInput | RefundedTicketOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RefundedTickets.
+     */
+    cursor?: RefundedTicketWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RefundedTickets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RefundedTickets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RefundedTickets.
+     */
+    distinct?: RefundedTicketScalarFieldEnum | RefundedTicketScalarFieldEnum[]
+  }
+
+  /**
+   * RefundedTicket findFirstOrThrow
+   */
+  export type RefundedTicketFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefundedTicket
+     */
+    select?: RefundedTicketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefundedTicket
+     */
+    omit?: RefundedTicketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefundedTicketInclude<ExtArgs> | null
+    /**
+     * Filter, which RefundedTicket to fetch.
+     */
+    where?: RefundedTicketWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RefundedTickets to fetch.
+     */
+    orderBy?: RefundedTicketOrderByWithRelationInput | RefundedTicketOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RefundedTickets.
+     */
+    cursor?: RefundedTicketWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RefundedTickets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RefundedTickets.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RefundedTickets.
+     */
+    distinct?: RefundedTicketScalarFieldEnum | RefundedTicketScalarFieldEnum[]
+  }
+
+  /**
+   * RefundedTicket findMany
+   */
+  export type RefundedTicketFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefundedTicket
+     */
+    select?: RefundedTicketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefundedTicket
+     */
+    omit?: RefundedTicketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefundedTicketInclude<ExtArgs> | null
+    /**
+     * Filter, which RefundedTickets to fetch.
+     */
+    where?: RefundedTicketWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RefundedTickets to fetch.
+     */
+    orderBy?: RefundedTicketOrderByWithRelationInput | RefundedTicketOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing RefundedTickets.
+     */
+    cursor?: RefundedTicketWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RefundedTickets from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RefundedTickets.
+     */
+    skip?: number
+    distinct?: RefundedTicketScalarFieldEnum | RefundedTicketScalarFieldEnum[]
+  }
+
+  /**
+   * RefundedTicket create
+   */
+  export type RefundedTicketCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefundedTicket
+     */
+    select?: RefundedTicketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefundedTicket
+     */
+    omit?: RefundedTicketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefundedTicketInclude<ExtArgs> | null
+    /**
+     * The data needed to create a RefundedTicket.
+     */
+    data: XOR<RefundedTicketCreateInput, RefundedTicketUncheckedCreateInput>
+  }
+
+  /**
+   * RefundedTicket createMany
+   */
+  export type RefundedTicketCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many RefundedTickets.
+     */
+    data: RefundedTicketCreateManyInput | RefundedTicketCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * RefundedTicket createManyAndReturn
+   */
+  export type RefundedTicketCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefundedTicket
+     */
+    select?: RefundedTicketSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefundedTicket
+     */
+    omit?: RefundedTicketOmit<ExtArgs> | null
+    /**
+     * The data used to create many RefundedTickets.
+     */
+    data: RefundedTicketCreateManyInput | RefundedTicketCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefundedTicketIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RefundedTicket update
+   */
+  export type RefundedTicketUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefundedTicket
+     */
+    select?: RefundedTicketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefundedTicket
+     */
+    omit?: RefundedTicketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefundedTicketInclude<ExtArgs> | null
+    /**
+     * The data needed to update a RefundedTicket.
+     */
+    data: XOR<RefundedTicketUpdateInput, RefundedTicketUncheckedUpdateInput>
+    /**
+     * Choose, which RefundedTicket to update.
+     */
+    where: RefundedTicketWhereUniqueInput
+  }
+
+  /**
+   * RefundedTicket updateMany
+   */
+  export type RefundedTicketUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update RefundedTickets.
+     */
+    data: XOR<RefundedTicketUpdateManyMutationInput, RefundedTicketUncheckedUpdateManyInput>
+    /**
+     * Filter which RefundedTickets to update
+     */
+    where?: RefundedTicketWhereInput
+    /**
+     * Limit how many RefundedTickets to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * RefundedTicket updateManyAndReturn
+   */
+  export type RefundedTicketUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefundedTicket
+     */
+    select?: RefundedTicketSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefundedTicket
+     */
+    omit?: RefundedTicketOmit<ExtArgs> | null
+    /**
+     * The data used to update RefundedTickets.
+     */
+    data: XOR<RefundedTicketUpdateManyMutationInput, RefundedTicketUncheckedUpdateManyInput>
+    /**
+     * Filter which RefundedTickets to update
+     */
+    where?: RefundedTicketWhereInput
+    /**
+     * Limit how many RefundedTickets to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefundedTicketIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * RefundedTicket upsert
+   */
+  export type RefundedTicketUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefundedTicket
+     */
+    select?: RefundedTicketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefundedTicket
+     */
+    omit?: RefundedTicketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefundedTicketInclude<ExtArgs> | null
+    /**
+     * The filter to search for the RefundedTicket to update in case it exists.
+     */
+    where: RefundedTicketWhereUniqueInput
+    /**
+     * In case the RefundedTicket found by the `where` argument doesn't exist, create a new RefundedTicket with this data.
+     */
+    create: XOR<RefundedTicketCreateInput, RefundedTicketUncheckedCreateInput>
+    /**
+     * In case the RefundedTicket was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<RefundedTicketUpdateInput, RefundedTicketUncheckedUpdateInput>
+  }
+
+  /**
+   * RefundedTicket delete
+   */
+  export type RefundedTicketDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefundedTicket
+     */
+    select?: RefundedTicketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefundedTicket
+     */
+    omit?: RefundedTicketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefundedTicketInclude<ExtArgs> | null
+    /**
+     * Filter which RefundedTicket to delete.
+     */
+    where: RefundedTicketWhereUniqueInput
+  }
+
+  /**
+   * RefundedTicket deleteMany
+   */
+  export type RefundedTicketDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RefundedTickets to delete
+     */
+    where?: RefundedTicketWhereInput
+    /**
+     * Limit how many RefundedTickets to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * RefundedTicket without action
+   */
+  export type RefundedTicketDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RefundedTicket
+     */
+    select?: RefundedTicketSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RefundedTicket
+     */
+    omit?: RefundedTicketOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RefundedTicketInclude<ExtArgs> | null
   }
 
 
@@ -7186,12 +9829,13 @@ export namespace Prisma {
     id: 'id',
     firstName: 'firstName',
     lastName: 'lastName',
-    email: 'email',
     phone: 'phone',
+    email: 'email',
     isMember: 'isMember',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
-    mobilityAid: 'mobilityAid'
+    mobilityAid: 'mobilityAid',
+    emergencyContact: 'emergencyContact'
   };
 
   export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typeof CustomerScalarFieldEnum]
@@ -7206,7 +9850,8 @@ export namespace Prisma {
     location: 'location',
     maxTickets: 'maxTickets',
     createdAt: 'createdAt',
-    updatedAt: 'updatedAt'
+    updatedAt: 'updatedAt',
+    bus: 'bus'
   };
 
   export type EventScalarFieldEnum = (typeof EventScalarFieldEnum)[keyof typeof EventScalarFieldEnum]
@@ -7220,6 +9865,7 @@ export namespace Prisma {
     quantity: 'quantity',
     totalPrice: 'totalPrice',
     status: 'status',
+    soldBy: 'soldBy',
     purchaseDate: 'purchaseDate',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -7243,7 +9889,6 @@ export namespace Prisma {
     id: 'id',
     customerId: 'customerId',
     eventId: 'eventId',
-    requestedTickets: 'requestedTickets',
     status: 'status',
     notifiedAt: 'notifiedAt',
     createdAt: 'createdAt',
@@ -7251,6 +9896,32 @@ export namespace Prisma {
   };
 
   export type WaitingListScalarFieldEnum = (typeof WaitingListScalarFieldEnum)[keyof typeof WaitingListScalarFieldEnum]
+
+
+  export const WaitingListTicketTypeScalarFieldEnum: {
+    id: 'id',
+    waitingListId: 'waitingListId',
+    ticketTypeId: 'ticketTypeId',
+    requestedTickets: 'requestedTickets',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type WaitingListTicketTypeScalarFieldEnum = (typeof WaitingListTicketTypeScalarFieldEnum)[keyof typeof WaitingListTicketTypeScalarFieldEnum]
+
+
+  export const RefundedTicketScalarFieldEnum: {
+    id: 'id',
+    customerId: 'customerId',
+    eventId: 'eventId',
+    ticketTypeId: 'ticketTypeId',
+    totalPrice: 'totalPrice',
+    refundDate: 'refundDate',
+    originalPurchaseDate: 'originalPurchaseDate',
+    createdAt: 'createdAt'
+  };
+
+  export type RefundedTicketScalarFieldEnum = (typeof RefundedTicketScalarFieldEnum)[keyof typeof RefundedTicketScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -7346,20 +10017,6 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'Decimal'
-   */
-  export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal'>
-    
-
-
-  /**
-   * Reference to a field of type 'Decimal[]'
-   */
-  export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
-    
-
-
-  /**
    * Reference to a field of type 'Float'
    */
   export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -7383,28 +10040,32 @@ export namespace Prisma {
     id?: StringFilter<"Customer"> | string
     firstName?: StringFilter<"Customer"> | string
     lastName?: StringFilter<"Customer"> | string
-    email?: StringFilter<"Customer"> | string
     phone?: StringFilter<"Customer"> | string
+    email?: StringFilter<"Customer"> | string
     isMember?: BoolFilter<"Customer"> | boolean
     createdAt?: DateTimeFilter<"Customer"> | Date | string
     updatedAt?: DateTimeFilter<"Customer"> | Date | string
     mobilityAid?: Enummobility_aidFilter<"Customer"> | $Enums.mobility_aid
+    emergencyContact?: StringFilter<"Customer"> | string
     tickets?: TicketListRelationFilter
     waitingLists?: WaitingListListRelationFilter
+    refundedTickets?: RefundedTicketListRelationFilter
   }
 
   export type CustomerOrderByWithRelationInput = {
     id?: SortOrder
     firstName?: SortOrder
     lastName?: SortOrder
-    email?: SortOrder
     phone?: SortOrder
+    email?: SortOrder
     isMember?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     mobilityAid?: SortOrder
+    emergencyContact?: SortOrder
     tickets?: TicketOrderByRelationAggregateInput
     waitingLists?: WaitingListOrderByRelationAggregateInput
+    refundedTickets?: RefundedTicketOrderByRelationAggregateInput
   }
 
   export type CustomerWhereUniqueInput = Prisma.AtLeast<{
@@ -7420,20 +10081,23 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Customer"> | Date | string
     updatedAt?: DateTimeFilter<"Customer"> | Date | string
     mobilityAid?: Enummobility_aidFilter<"Customer"> | $Enums.mobility_aid
+    emergencyContact?: StringFilter<"Customer"> | string
     tickets?: TicketListRelationFilter
     waitingLists?: WaitingListListRelationFilter
+    refundedTickets?: RefundedTicketListRelationFilter
   }, "id" | "email">
 
   export type CustomerOrderByWithAggregationInput = {
     id?: SortOrder
     firstName?: SortOrder
     lastName?: SortOrder
-    email?: SortOrder
     phone?: SortOrder
+    email?: SortOrder
     isMember?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     mobilityAid?: SortOrder
+    emergencyContact?: SortOrder
     _count?: CustomerCountOrderByAggregateInput
     _max?: CustomerMaxOrderByAggregateInput
     _min?: CustomerMinOrderByAggregateInput
@@ -7446,12 +10110,13 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"Customer"> | string
     firstName?: StringWithAggregatesFilter<"Customer"> | string
     lastName?: StringWithAggregatesFilter<"Customer"> | string
-    email?: StringWithAggregatesFilter<"Customer"> | string
     phone?: StringWithAggregatesFilter<"Customer"> | string
+    email?: StringWithAggregatesFilter<"Customer"> | string
     isMember?: BoolWithAggregatesFilter<"Customer"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"Customer"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Customer"> | Date | string
     mobilityAid?: Enummobility_aidWithAggregatesFilter<"Customer"> | $Enums.mobility_aid
+    emergencyContact?: StringWithAggregatesFilter<"Customer"> | string
   }
 
   export type EventWhereInput = {
@@ -7467,9 +10132,11 @@ export namespace Prisma {
     maxTickets?: IntFilter<"Event"> | number
     createdAt?: DateTimeFilter<"Event"> | Date | string
     updatedAt?: DateTimeFilter<"Event"> | Date | string
+    bus?: BoolFilter<"Event"> | boolean
     ticketTypes?: TicketTypeListRelationFilter
     tickets?: TicketListRelationFilter
     waitingLists?: WaitingListListRelationFilter
+    refundedTickets?: RefundedTicketListRelationFilter
   }
 
   export type EventOrderByWithRelationInput = {
@@ -7482,9 +10149,11 @@ export namespace Prisma {
     maxTickets?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    bus?: SortOrder
     ticketTypes?: TicketTypeOrderByRelationAggregateInput
     tickets?: TicketOrderByRelationAggregateInput
     waitingLists?: WaitingListOrderByRelationAggregateInput
+    refundedTickets?: RefundedTicketOrderByRelationAggregateInput
   }
 
   export type EventWhereUniqueInput = Prisma.AtLeast<{
@@ -7500,9 +10169,11 @@ export namespace Prisma {
     maxTickets?: IntFilter<"Event"> | number
     createdAt?: DateTimeFilter<"Event"> | Date | string
     updatedAt?: DateTimeFilter<"Event"> | Date | string
+    bus?: BoolFilter<"Event"> | boolean
     ticketTypes?: TicketTypeListRelationFilter
     tickets?: TicketListRelationFilter
     waitingLists?: WaitingListListRelationFilter
+    refundedTickets?: RefundedTicketListRelationFilter
   }, "id">
 
   export type EventOrderByWithAggregationInput = {
@@ -7515,6 +10186,7 @@ export namespace Prisma {
     maxTickets?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    bus?: SortOrder
     _count?: EventCountOrderByAggregateInput
     _avg?: EventAvgOrderByAggregateInput
     _max?: EventMaxOrderByAggregateInput
@@ -7535,6 +10207,7 @@ export namespace Prisma {
     maxTickets?: IntWithAggregatesFilter<"Event"> | number
     createdAt?: DateTimeWithAggregatesFilter<"Event"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Event"> | Date | string
+    bus?: BoolWithAggregatesFilter<"Event"> | boolean
   }
 
   export type TicketWhereInput = {
@@ -7546,8 +10219,9 @@ export namespace Prisma {
     eventId?: StringFilter<"Ticket"> | string
     ticketTypeId?: StringFilter<"Ticket"> | string
     quantity?: IntFilter<"Ticket"> | number
-    totalPrice?: DecimalFilter<"Ticket"> | Decimal | DecimalJsLike | number | string
+    totalPrice?: IntFilter<"Ticket"> | number
     status?: StringFilter<"Ticket"> | string
+    soldBy?: StringNullableFilter<"Ticket"> | string | null
     purchaseDate?: DateTimeFilter<"Ticket"> | Date | string
     createdAt?: DateTimeFilter<"Ticket"> | Date | string
     updatedAt?: DateTimeFilter<"Ticket"> | Date | string
@@ -7564,6 +10238,7 @@ export namespace Prisma {
     quantity?: SortOrder
     totalPrice?: SortOrder
     status?: SortOrder
+    soldBy?: SortOrderInput | SortOrder
     purchaseDate?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -7581,8 +10256,9 @@ export namespace Prisma {
     eventId?: StringFilter<"Ticket"> | string
     ticketTypeId?: StringFilter<"Ticket"> | string
     quantity?: IntFilter<"Ticket"> | number
-    totalPrice?: DecimalFilter<"Ticket"> | Decimal | DecimalJsLike | number | string
+    totalPrice?: IntFilter<"Ticket"> | number
     status?: StringFilter<"Ticket"> | string
+    soldBy?: StringNullableFilter<"Ticket"> | string | null
     purchaseDate?: DateTimeFilter<"Ticket"> | Date | string
     createdAt?: DateTimeFilter<"Ticket"> | Date | string
     updatedAt?: DateTimeFilter<"Ticket"> | Date | string
@@ -7599,6 +10275,7 @@ export namespace Prisma {
     quantity?: SortOrder
     totalPrice?: SortOrder
     status?: SortOrder
+    soldBy?: SortOrderInput | SortOrder
     purchaseDate?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -7618,8 +10295,9 @@ export namespace Prisma {
     eventId?: StringWithAggregatesFilter<"Ticket"> | string
     ticketTypeId?: StringWithAggregatesFilter<"Ticket"> | string
     quantity?: IntWithAggregatesFilter<"Ticket"> | number
-    totalPrice?: DecimalWithAggregatesFilter<"Ticket"> | Decimal | DecimalJsLike | number | string
+    totalPrice?: IntWithAggregatesFilter<"Ticket"> | number
     status?: StringWithAggregatesFilter<"Ticket"> | string
+    soldBy?: StringNullableWithAggregatesFilter<"Ticket"> | string | null
     purchaseDate?: DateTimeWithAggregatesFilter<"Ticket"> | Date | string
     createdAt?: DateTimeWithAggregatesFilter<"Ticket"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Ticket"> | Date | string
@@ -7636,6 +10314,8 @@ export namespace Prisma {
     order?: IntFilter<"TicketType"> | number
     event?: XOR<EventScalarRelationFilter, EventWhereInput>
     tickets?: TicketListRelationFilter
+    refundedTickets?: RefundedTicketListRelationFilter
+    waitingListTicketTypes?: WaitingListTicketTypeListRelationFilter
   }
 
   export type TicketTypeOrderByWithRelationInput = {
@@ -7646,6 +10326,8 @@ export namespace Prisma {
     order?: SortOrder
     event?: EventOrderByWithRelationInput
     tickets?: TicketOrderByRelationAggregateInput
+    refundedTickets?: RefundedTicketOrderByRelationAggregateInput
+    waitingListTicketTypes?: WaitingListTicketTypeOrderByRelationAggregateInput
   }
 
   export type TicketTypeWhereUniqueInput = Prisma.AtLeast<{
@@ -7659,6 +10341,8 @@ export namespace Prisma {
     order?: IntFilter<"TicketType"> | number
     event?: XOR<EventScalarRelationFilter, EventWhereInput>
     tickets?: TicketListRelationFilter
+    refundedTickets?: RefundedTicketListRelationFilter
+    waitingListTicketTypes?: WaitingListTicketTypeListRelationFilter
   }, "id">
 
   export type TicketTypeOrderByWithAggregationInput = {
@@ -7692,26 +10376,26 @@ export namespace Prisma {
     id?: StringFilter<"WaitingList"> | string
     customerId?: StringFilter<"WaitingList"> | string
     eventId?: StringFilter<"WaitingList"> | string
-    requestedTickets?: IntFilter<"WaitingList"> | number
     status?: StringFilter<"WaitingList"> | string
     notifiedAt?: DateTimeNullableFilter<"WaitingList"> | Date | string | null
     createdAt?: DateTimeFilter<"WaitingList"> | Date | string
     updatedAt?: DateTimeFilter<"WaitingList"> | Date | string
     customer?: XOR<CustomerScalarRelationFilter, CustomerWhereInput>
     event?: XOR<EventScalarRelationFilter, EventWhereInput>
+    waitingListTicketTypes?: WaitingListTicketTypeListRelationFilter
   }
 
   export type WaitingListOrderByWithRelationInput = {
     id?: SortOrder
     customerId?: SortOrder
     eventId?: SortOrder
-    requestedTickets?: SortOrder
     status?: SortOrder
     notifiedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     customer?: CustomerOrderByWithRelationInput
     event?: EventOrderByWithRelationInput
+    waitingListTicketTypes?: WaitingListTicketTypeOrderByRelationAggregateInput
   }
 
   export type WaitingListWhereUniqueInput = Prisma.AtLeast<{
@@ -7722,29 +10406,26 @@ export namespace Prisma {
     NOT?: WaitingListWhereInput | WaitingListWhereInput[]
     customerId?: StringFilter<"WaitingList"> | string
     eventId?: StringFilter<"WaitingList"> | string
-    requestedTickets?: IntFilter<"WaitingList"> | number
     status?: StringFilter<"WaitingList"> | string
     notifiedAt?: DateTimeNullableFilter<"WaitingList"> | Date | string | null
     createdAt?: DateTimeFilter<"WaitingList"> | Date | string
     updatedAt?: DateTimeFilter<"WaitingList"> | Date | string
     customer?: XOR<CustomerScalarRelationFilter, CustomerWhereInput>
     event?: XOR<EventScalarRelationFilter, EventWhereInput>
+    waitingListTicketTypes?: WaitingListTicketTypeListRelationFilter
   }, "id" | "customerId_eventId">
 
   export type WaitingListOrderByWithAggregationInput = {
     id?: SortOrder
     customerId?: SortOrder
     eventId?: SortOrder
-    requestedTickets?: SortOrder
     status?: SortOrder
     notifiedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: WaitingListCountOrderByAggregateInput
-    _avg?: WaitingListAvgOrderByAggregateInput
     _max?: WaitingListMaxOrderByAggregateInput
     _min?: WaitingListMinOrderByAggregateInput
-    _sum?: WaitingListSumOrderByAggregateInput
   }
 
   export type WaitingListScalarWhereWithAggregatesInput = {
@@ -7754,103 +10435,257 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"WaitingList"> | string
     customerId?: StringWithAggregatesFilter<"WaitingList"> | string
     eventId?: StringWithAggregatesFilter<"WaitingList"> | string
-    requestedTickets?: IntWithAggregatesFilter<"WaitingList"> | number
     status?: StringWithAggregatesFilter<"WaitingList"> | string
     notifiedAt?: DateTimeNullableWithAggregatesFilter<"WaitingList"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"WaitingList"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"WaitingList"> | Date | string
   }
 
+  export type WaitingListTicketTypeWhereInput = {
+    AND?: WaitingListTicketTypeWhereInput | WaitingListTicketTypeWhereInput[]
+    OR?: WaitingListTicketTypeWhereInput[]
+    NOT?: WaitingListTicketTypeWhereInput | WaitingListTicketTypeWhereInput[]
+    id?: StringFilter<"WaitingListTicketType"> | string
+    waitingListId?: StringFilter<"WaitingListTicketType"> | string
+    ticketTypeId?: StringFilter<"WaitingListTicketType"> | string
+    requestedTickets?: IntFilter<"WaitingListTicketType"> | number
+    createdAt?: DateTimeFilter<"WaitingListTicketType"> | Date | string
+    updatedAt?: DateTimeFilter<"WaitingListTicketType"> | Date | string
+    waitingList?: XOR<WaitingListScalarRelationFilter, WaitingListWhereInput>
+    ticketType?: XOR<TicketTypeScalarRelationFilter, TicketTypeWhereInput>
+  }
+
+  export type WaitingListTicketTypeOrderByWithRelationInput = {
+    id?: SortOrder
+    waitingListId?: SortOrder
+    ticketTypeId?: SortOrder
+    requestedTickets?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    waitingList?: WaitingListOrderByWithRelationInput
+    ticketType?: TicketTypeOrderByWithRelationInput
+  }
+
+  export type WaitingListTicketTypeWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    waitingListId_ticketTypeId?: WaitingListTicketTypeWaitingListIdTicketTypeIdCompoundUniqueInput
+    AND?: WaitingListTicketTypeWhereInput | WaitingListTicketTypeWhereInput[]
+    OR?: WaitingListTicketTypeWhereInput[]
+    NOT?: WaitingListTicketTypeWhereInput | WaitingListTicketTypeWhereInput[]
+    waitingListId?: StringFilter<"WaitingListTicketType"> | string
+    ticketTypeId?: StringFilter<"WaitingListTicketType"> | string
+    requestedTickets?: IntFilter<"WaitingListTicketType"> | number
+    createdAt?: DateTimeFilter<"WaitingListTicketType"> | Date | string
+    updatedAt?: DateTimeFilter<"WaitingListTicketType"> | Date | string
+    waitingList?: XOR<WaitingListScalarRelationFilter, WaitingListWhereInput>
+    ticketType?: XOR<TicketTypeScalarRelationFilter, TicketTypeWhereInput>
+  }, "id" | "waitingListId_ticketTypeId">
+
+  export type WaitingListTicketTypeOrderByWithAggregationInput = {
+    id?: SortOrder
+    waitingListId?: SortOrder
+    ticketTypeId?: SortOrder
+    requestedTickets?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: WaitingListTicketTypeCountOrderByAggregateInput
+    _avg?: WaitingListTicketTypeAvgOrderByAggregateInput
+    _max?: WaitingListTicketTypeMaxOrderByAggregateInput
+    _min?: WaitingListTicketTypeMinOrderByAggregateInput
+    _sum?: WaitingListTicketTypeSumOrderByAggregateInput
+  }
+
+  export type WaitingListTicketTypeScalarWhereWithAggregatesInput = {
+    AND?: WaitingListTicketTypeScalarWhereWithAggregatesInput | WaitingListTicketTypeScalarWhereWithAggregatesInput[]
+    OR?: WaitingListTicketTypeScalarWhereWithAggregatesInput[]
+    NOT?: WaitingListTicketTypeScalarWhereWithAggregatesInput | WaitingListTicketTypeScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"WaitingListTicketType"> | string
+    waitingListId?: StringWithAggregatesFilter<"WaitingListTicketType"> | string
+    ticketTypeId?: StringWithAggregatesFilter<"WaitingListTicketType"> | string
+    requestedTickets?: IntWithAggregatesFilter<"WaitingListTicketType"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"WaitingListTicketType"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"WaitingListTicketType"> | Date | string
+  }
+
+  export type RefundedTicketWhereInput = {
+    AND?: RefundedTicketWhereInput | RefundedTicketWhereInput[]
+    OR?: RefundedTicketWhereInput[]
+    NOT?: RefundedTicketWhereInput | RefundedTicketWhereInput[]
+    id?: StringFilter<"RefundedTicket"> | string
+    customerId?: StringFilter<"RefundedTicket"> | string
+    eventId?: StringFilter<"RefundedTicket"> | string
+    ticketTypeId?: StringFilter<"RefundedTicket"> | string
+    totalPrice?: IntFilter<"RefundedTicket"> | number
+    refundDate?: DateTimeFilter<"RefundedTicket"> | Date | string
+    originalPurchaseDate?: DateTimeFilter<"RefundedTicket"> | Date | string
+    createdAt?: DateTimeFilter<"RefundedTicket"> | Date | string
+    customer?: XOR<CustomerScalarRelationFilter, CustomerWhereInput>
+    event?: XOR<EventScalarRelationFilter, EventWhereInput>
+    ticketType?: XOR<TicketTypeScalarRelationFilter, TicketTypeWhereInput>
+  }
+
+  export type RefundedTicketOrderByWithRelationInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    eventId?: SortOrder
+    ticketTypeId?: SortOrder
+    totalPrice?: SortOrder
+    refundDate?: SortOrder
+    originalPurchaseDate?: SortOrder
+    createdAt?: SortOrder
+    customer?: CustomerOrderByWithRelationInput
+    event?: EventOrderByWithRelationInput
+    ticketType?: TicketTypeOrderByWithRelationInput
+  }
+
+  export type RefundedTicketWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: RefundedTicketWhereInput | RefundedTicketWhereInput[]
+    OR?: RefundedTicketWhereInput[]
+    NOT?: RefundedTicketWhereInput | RefundedTicketWhereInput[]
+    customerId?: StringFilter<"RefundedTicket"> | string
+    eventId?: StringFilter<"RefundedTicket"> | string
+    ticketTypeId?: StringFilter<"RefundedTicket"> | string
+    totalPrice?: IntFilter<"RefundedTicket"> | number
+    refundDate?: DateTimeFilter<"RefundedTicket"> | Date | string
+    originalPurchaseDate?: DateTimeFilter<"RefundedTicket"> | Date | string
+    createdAt?: DateTimeFilter<"RefundedTicket"> | Date | string
+    customer?: XOR<CustomerScalarRelationFilter, CustomerWhereInput>
+    event?: XOR<EventScalarRelationFilter, EventWhereInput>
+    ticketType?: XOR<TicketTypeScalarRelationFilter, TicketTypeWhereInput>
+  }, "id">
+
+  export type RefundedTicketOrderByWithAggregationInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    eventId?: SortOrder
+    ticketTypeId?: SortOrder
+    totalPrice?: SortOrder
+    refundDate?: SortOrder
+    originalPurchaseDate?: SortOrder
+    createdAt?: SortOrder
+    _count?: RefundedTicketCountOrderByAggregateInput
+    _avg?: RefundedTicketAvgOrderByAggregateInput
+    _max?: RefundedTicketMaxOrderByAggregateInput
+    _min?: RefundedTicketMinOrderByAggregateInput
+    _sum?: RefundedTicketSumOrderByAggregateInput
+  }
+
+  export type RefundedTicketScalarWhereWithAggregatesInput = {
+    AND?: RefundedTicketScalarWhereWithAggregatesInput | RefundedTicketScalarWhereWithAggregatesInput[]
+    OR?: RefundedTicketScalarWhereWithAggregatesInput[]
+    NOT?: RefundedTicketScalarWhereWithAggregatesInput | RefundedTicketScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"RefundedTicket"> | string
+    customerId?: StringWithAggregatesFilter<"RefundedTicket"> | string
+    eventId?: StringWithAggregatesFilter<"RefundedTicket"> | string
+    ticketTypeId?: StringWithAggregatesFilter<"RefundedTicket"> | string
+    totalPrice?: IntWithAggregatesFilter<"RefundedTicket"> | number
+    refundDate?: DateTimeWithAggregatesFilter<"RefundedTicket"> | Date | string
+    originalPurchaseDate?: DateTimeWithAggregatesFilter<"RefundedTicket"> | Date | string
+    createdAt?: DateTimeWithAggregatesFilter<"RefundedTicket"> | Date | string
+  }
+
   export type CustomerCreateInput = {
     id?: string
     firstName: string
     lastName: string
-    email: string
     phone: string
+    email: string
     isMember?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     mobilityAid?: $Enums.mobility_aid
+    emergencyContact: string
     tickets?: TicketCreateNestedManyWithoutCustomerInput
     waitingLists?: WaitingListCreateNestedManyWithoutCustomerInput
+    refundedTickets?: RefundedTicketCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateInput = {
     id?: string
     firstName: string
     lastName: string
-    email: string
     phone: string
+    email: string
     isMember?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     mobilityAid?: $Enums.mobility_aid
+    emergencyContact: string
     tickets?: TicketUncheckedCreateNestedManyWithoutCustomerInput
     waitingLists?: WaitingListUncheckedCreateNestedManyWithoutCustomerInput
+    refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     firstName?: StringFieldUpdateOperationsInput | string
     lastName?: StringFieldUpdateOperationsInput | string
-    email?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
     isMember?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
+    emergencyContact?: StringFieldUpdateOperationsInput | string
     tickets?: TicketUpdateManyWithoutCustomerNestedInput
     waitingLists?: WaitingListUpdateManyWithoutCustomerNestedInput
+    refundedTickets?: RefundedTicketUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     firstName?: StringFieldUpdateOperationsInput | string
     lastName?: StringFieldUpdateOperationsInput | string
-    email?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
     isMember?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
+    emergencyContact?: StringFieldUpdateOperationsInput | string
     tickets?: TicketUncheckedUpdateManyWithoutCustomerNestedInput
     waitingLists?: WaitingListUncheckedUpdateManyWithoutCustomerNestedInput
+    refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerCreateManyInput = {
     id?: string
     firstName: string
     lastName: string
-    email: string
     phone: string
+    email: string
     isMember?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     mobilityAid?: $Enums.mobility_aid
+    emergencyContact: string
   }
 
   export type CustomerUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     firstName?: StringFieldUpdateOperationsInput | string
     lastName?: StringFieldUpdateOperationsInput | string
-    email?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
     isMember?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
+    emergencyContact?: StringFieldUpdateOperationsInput | string
   }
 
   export type CustomerUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     firstName?: StringFieldUpdateOperationsInput | string
     lastName?: StringFieldUpdateOperationsInput | string
-    email?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
     isMember?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
+    emergencyContact?: StringFieldUpdateOperationsInput | string
   }
 
   export type EventCreateInput = {
@@ -7863,9 +10698,11 @@ export namespace Prisma {
     maxTickets: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    bus?: boolean
     ticketTypes?: TicketTypeCreateNestedManyWithoutEventInput
     tickets?: TicketCreateNestedManyWithoutEventInput
     waitingLists?: WaitingListCreateNestedManyWithoutEventInput
+    refundedTickets?: RefundedTicketCreateNestedManyWithoutEventInput
   }
 
   export type EventUncheckedCreateInput = {
@@ -7878,9 +10715,11 @@ export namespace Prisma {
     maxTickets: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    bus?: boolean
     ticketTypes?: TicketTypeUncheckedCreateNestedManyWithoutEventInput
     tickets?: TicketUncheckedCreateNestedManyWithoutEventInput
     waitingLists?: WaitingListUncheckedCreateNestedManyWithoutEventInput
+    refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutEventInput
   }
 
   export type EventUpdateInput = {
@@ -7893,9 +10732,11 @@ export namespace Prisma {
     maxTickets?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bus?: BoolFieldUpdateOperationsInput | boolean
     ticketTypes?: TicketTypeUpdateManyWithoutEventNestedInput
     tickets?: TicketUpdateManyWithoutEventNestedInput
     waitingLists?: WaitingListUpdateManyWithoutEventNestedInput
+    refundedTickets?: RefundedTicketUpdateManyWithoutEventNestedInput
   }
 
   export type EventUncheckedUpdateInput = {
@@ -7908,9 +10749,11 @@ export namespace Prisma {
     maxTickets?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bus?: BoolFieldUpdateOperationsInput | boolean
     ticketTypes?: TicketTypeUncheckedUpdateManyWithoutEventNestedInput
     tickets?: TicketUncheckedUpdateManyWithoutEventNestedInput
     waitingLists?: WaitingListUncheckedUpdateManyWithoutEventNestedInput
+    refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutEventNestedInput
   }
 
   export type EventCreateManyInput = {
@@ -7923,6 +10766,7 @@ export namespace Prisma {
     maxTickets: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    bus?: boolean
   }
 
   export type EventUpdateManyMutationInput = {
@@ -7935,6 +10779,7 @@ export namespace Prisma {
     maxTickets?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bus?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type EventUncheckedUpdateManyInput = {
@@ -7947,13 +10792,15 @@ export namespace Prisma {
     maxTickets?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bus?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type TicketCreateInput = {
     id?: string
     quantity?: number
-    totalPrice: Decimal | DecimalJsLike | number | string
+    totalPrice: number
     status?: string
+    soldBy?: string | null
     purchaseDate?: Date | string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -7968,8 +10815,9 @@ export namespace Prisma {
     eventId: string
     ticketTypeId: string
     quantity?: number
-    totalPrice: Decimal | DecimalJsLike | number | string
+    totalPrice: number
     status?: string
+    soldBy?: string | null
     purchaseDate?: Date | string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -7978,8 +10826,9 @@ export namespace Prisma {
   export type TicketUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    totalPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -7994,8 +10843,9 @@ export namespace Prisma {
     eventId?: StringFieldUpdateOperationsInput | string
     ticketTypeId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    totalPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -8007,8 +10857,9 @@ export namespace Prisma {
     eventId: string
     ticketTypeId: string
     quantity?: number
-    totalPrice: Decimal | DecimalJsLike | number | string
+    totalPrice: number
     status?: string
+    soldBy?: string | null
     purchaseDate?: Date | string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -8017,8 +10868,9 @@ export namespace Prisma {
   export type TicketUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    totalPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -8030,8 +10882,9 @@ export namespace Prisma {
     eventId?: StringFieldUpdateOperationsInput | string
     ticketTypeId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    totalPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -8044,6 +10897,8 @@ export namespace Prisma {
     order?: number
     event: EventCreateNestedOneWithoutTicketTypesInput
     tickets?: TicketCreateNestedManyWithoutTicketTypeInput
+    refundedTickets?: RefundedTicketCreateNestedManyWithoutTicketTypeInput
+    waitingListTicketTypes?: WaitingListTicketTypeCreateNestedManyWithoutTicketTypeInput
   }
 
   export type TicketTypeUncheckedCreateInput = {
@@ -8053,6 +10908,8 @@ export namespace Prisma {
     eventId: string
     order?: number
     tickets?: TicketUncheckedCreateNestedManyWithoutTicketTypeInput
+    refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutTicketTypeInput
+    waitingListTicketTypes?: WaitingListTicketTypeUncheckedCreateNestedManyWithoutTicketTypeInput
   }
 
   export type TicketTypeUpdateInput = {
@@ -8062,6 +10919,8 @@ export namespace Prisma {
     order?: IntFieldUpdateOperationsInput | number
     event?: EventUpdateOneRequiredWithoutTicketTypesNestedInput
     tickets?: TicketUpdateManyWithoutTicketTypeNestedInput
+    refundedTickets?: RefundedTicketUpdateManyWithoutTicketTypeNestedInput
+    waitingListTicketTypes?: WaitingListTicketTypeUpdateManyWithoutTicketTypeNestedInput
   }
 
   export type TicketTypeUncheckedUpdateInput = {
@@ -8071,6 +10930,8 @@ export namespace Prisma {
     eventId?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
     tickets?: TicketUncheckedUpdateManyWithoutTicketTypeNestedInput
+    refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutTicketTypeNestedInput
+    waitingListTicketTypes?: WaitingListTicketTypeUncheckedUpdateManyWithoutTicketTypeNestedInput
   }
 
   export type TicketTypeCreateManyInput = {
@@ -8098,53 +10959,52 @@ export namespace Prisma {
 
   export type WaitingListCreateInput = {
     id?: string
-    requestedTickets?: number
     status?: string
     notifiedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     customer: CustomerCreateNestedOneWithoutWaitingListsInput
     event: EventCreateNestedOneWithoutWaitingListsInput
+    waitingListTicketTypes?: WaitingListTicketTypeCreateNestedManyWithoutWaitingListInput
   }
 
   export type WaitingListUncheckedCreateInput = {
     id?: string
     customerId: string
     eventId: string
-    requestedTickets?: number
     status?: string
     notifiedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    waitingListTicketTypes?: WaitingListTicketTypeUncheckedCreateNestedManyWithoutWaitingListInput
   }
 
   export type WaitingListUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    requestedTickets?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     customer?: CustomerUpdateOneRequiredWithoutWaitingListsNestedInput
     event?: EventUpdateOneRequiredWithoutWaitingListsNestedInput
+    waitingListTicketTypes?: WaitingListTicketTypeUpdateManyWithoutWaitingListNestedInput
   }
 
   export type WaitingListUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     customerId?: StringFieldUpdateOperationsInput | string
     eventId?: StringFieldUpdateOperationsInput | string
-    requestedTickets?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    waitingListTicketTypes?: WaitingListTicketTypeUncheckedUpdateManyWithoutWaitingListNestedInput
   }
 
   export type WaitingListCreateManyInput = {
     id?: string
     customerId: string
     eventId: string
-    requestedTickets?: number
     status?: string
     notifiedAt?: Date | string | null
     createdAt?: Date | string
@@ -8153,7 +11013,6 @@ export namespace Prisma {
 
   export type WaitingListUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
-    requestedTickets?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -8164,11 +11023,145 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     customerId?: StringFieldUpdateOperationsInput | string
     eventId?: StringFieldUpdateOperationsInput | string
-    requestedTickets?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WaitingListTicketTypeCreateInput = {
+    id?: string
+    requestedTickets?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    waitingList: WaitingListCreateNestedOneWithoutWaitingListTicketTypesInput
+    ticketType: TicketTypeCreateNestedOneWithoutWaitingListTicketTypesInput
+  }
+
+  export type WaitingListTicketTypeUncheckedCreateInput = {
+    id?: string
+    waitingListId: string
+    ticketTypeId: string
+    requestedTickets?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WaitingListTicketTypeUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    requestedTickets?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    waitingList?: WaitingListUpdateOneRequiredWithoutWaitingListTicketTypesNestedInput
+    ticketType?: TicketTypeUpdateOneRequiredWithoutWaitingListTicketTypesNestedInput
+  }
+
+  export type WaitingListTicketTypeUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    waitingListId?: StringFieldUpdateOperationsInput | string
+    ticketTypeId?: StringFieldUpdateOperationsInput | string
+    requestedTickets?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WaitingListTicketTypeCreateManyInput = {
+    id?: string
+    waitingListId: string
+    ticketTypeId: string
+    requestedTickets?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WaitingListTicketTypeUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    requestedTickets?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WaitingListTicketTypeUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    waitingListId?: StringFieldUpdateOperationsInput | string
+    ticketTypeId?: StringFieldUpdateOperationsInput | string
+    requestedTickets?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RefundedTicketCreateInput = {
+    id?: string
+    totalPrice: number
+    refundDate?: Date | string
+    originalPurchaseDate: Date | string
+    createdAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutRefundedTicketsInput
+    event: EventCreateNestedOneWithoutRefundedTicketsInput
+    ticketType: TicketTypeCreateNestedOneWithoutRefundedTicketsInput
+  }
+
+  export type RefundedTicketUncheckedCreateInput = {
+    id?: string
+    customerId: string
+    eventId: string
+    ticketTypeId: string
+    totalPrice: number
+    refundDate?: Date | string
+    originalPurchaseDate: Date | string
+    createdAt?: Date | string
+  }
+
+  export type RefundedTicketUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
+    refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutRefundedTicketsNestedInput
+    event?: EventUpdateOneRequiredWithoutRefundedTicketsNestedInput
+    ticketType?: TicketTypeUpdateOneRequiredWithoutRefundedTicketsNestedInput
+  }
+
+  export type RefundedTicketUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    customerId?: StringFieldUpdateOperationsInput | string
+    eventId?: StringFieldUpdateOperationsInput | string
+    ticketTypeId?: StringFieldUpdateOperationsInput | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
+    refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RefundedTicketCreateManyInput = {
+    id?: string
+    customerId: string
+    eventId: string
+    ticketTypeId: string
+    totalPrice: number
+    refundDate?: Date | string
+    originalPurchaseDate: Date | string
+    createdAt?: Date | string
+  }
+
+  export type RefundedTicketUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
+    refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RefundedTicketUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    customerId?: StringFieldUpdateOperationsInput | string
+    eventId?: StringFieldUpdateOperationsInput | string
+    ticketTypeId?: StringFieldUpdateOperationsInput | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
+    refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type StringFilter<$PrismaModel = never> = {
@@ -8221,6 +11214,12 @@ export namespace Prisma {
     none?: WaitingListWhereInput
   }
 
+  export type RefundedTicketListRelationFilter = {
+    every?: RefundedTicketWhereInput
+    some?: RefundedTicketWhereInput
+    none?: RefundedTicketWhereInput
+  }
+
   export type TicketOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -8229,40 +11228,47 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
+  export type RefundedTicketOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type CustomerCountOrderByAggregateInput = {
     id?: SortOrder
     firstName?: SortOrder
     lastName?: SortOrder
-    email?: SortOrder
     phone?: SortOrder
+    email?: SortOrder
     isMember?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     mobilityAid?: SortOrder
+    emergencyContact?: SortOrder
   }
 
   export type CustomerMaxOrderByAggregateInput = {
     id?: SortOrder
     firstName?: SortOrder
     lastName?: SortOrder
-    email?: SortOrder
     phone?: SortOrder
+    email?: SortOrder
     isMember?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     mobilityAid?: SortOrder
+    emergencyContact?: SortOrder
   }
 
   export type CustomerMinOrderByAggregateInput = {
     id?: SortOrder
     firstName?: SortOrder
     lastName?: SortOrder
-    email?: SortOrder
     phone?: SortOrder
+    email?: SortOrder
     isMember?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     mobilityAid?: SortOrder
+    emergencyContact?: SortOrder
   }
 
   export type StringWithAggregatesFilter<$PrismaModel = never> = {
@@ -8346,6 +11352,7 @@ export namespace Prisma {
     maxTickets?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    bus?: SortOrder
   }
 
   export type EventAvgOrderByAggregateInput = {
@@ -8362,6 +11369,7 @@ export namespace Prisma {
     maxTickets?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    bus?: SortOrder
   }
 
   export type EventMinOrderByAggregateInput = {
@@ -8374,6 +11382,7 @@ export namespace Prisma {
     maxTickets?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    bus?: SortOrder
   }
 
   export type EventSumOrderByAggregateInput = {
@@ -8396,15 +11405,19 @@ export namespace Prisma {
     _max?: NestedIntFilter<$PrismaModel>
   }
 
-  export type DecimalFilter<$PrismaModel = never> = {
-    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
-    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
-    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    not?: NestedDecimalFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
+  export type StringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
   export type CustomerScalarRelationFilter = {
@@ -8422,6 +11435,11 @@ export namespace Prisma {
     isNot?: TicketTypeWhereInput
   }
 
+  export type SortOrderInput = {
+    sort: SortOrder
+    nulls?: NullsOrder
+  }
+
   export type TicketCountOrderByAggregateInput = {
     id?: SortOrder
     customerId?: SortOrder
@@ -8430,6 +11448,7 @@ export namespace Prisma {
     quantity?: SortOrder
     totalPrice?: SortOrder
     status?: SortOrder
+    soldBy?: SortOrder
     purchaseDate?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -8448,6 +11467,7 @@ export namespace Prisma {
     quantity?: SortOrder
     totalPrice?: SortOrder
     status?: SortOrder
+    soldBy?: SortOrder
     purchaseDate?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -8461,6 +11481,7 @@ export namespace Prisma {
     quantity?: SortOrder
     totalPrice?: SortOrder
     status?: SortOrder
+    soldBy?: SortOrder
     purchaseDate?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -8471,20 +11492,32 @@ export namespace Prisma {
     totalPrice?: SortOrder
   }
 
-  export type DecimalWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
-    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
-    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    not?: NestedDecimalWithAggregatesFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedDecimalFilter<$PrismaModel>
-    _sum?: NestedDecimalFilter<$PrismaModel>
-    _min?: NestedDecimalFilter<$PrismaModel>
-    _max?: NestedDecimalFilter<$PrismaModel>
+  export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
+  export type WaitingListTicketTypeListRelationFilter = {
+    every?: WaitingListTicketTypeWhereInput
+    some?: WaitingListTicketTypeWhereInput
+    none?: WaitingListTicketTypeWhereInput
+  }
+
+  export type WaitingListTicketTypeOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type TicketTypeCountOrderByAggregateInput = {
@@ -8532,11 +11565,6 @@ export namespace Prisma {
     not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
   }
 
-  export type SortOrderInput = {
-    sort: SortOrder
-    nulls?: NullsOrder
-  }
-
   export type WaitingListCustomerIdEventIdCompoundUniqueInput = {
     customerId: string
     eventId: string
@@ -8546,22 +11574,16 @@ export namespace Prisma {
     id?: SortOrder
     customerId?: SortOrder
     eventId?: SortOrder
-    requestedTickets?: SortOrder
     status?: SortOrder
     notifiedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
-  export type WaitingListAvgOrderByAggregateInput = {
-    requestedTickets?: SortOrder
-  }
-
   export type WaitingListMaxOrderByAggregateInput = {
     id?: SortOrder
     customerId?: SortOrder
     eventId?: SortOrder
-    requestedTickets?: SortOrder
     status?: SortOrder
     notifiedAt?: SortOrder
     createdAt?: SortOrder
@@ -8572,15 +11594,10 @@ export namespace Prisma {
     id?: SortOrder
     customerId?: SortOrder
     eventId?: SortOrder
-    requestedTickets?: SortOrder
     status?: SortOrder
     notifiedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-  }
-
-  export type WaitingListSumOrderByAggregateInput = {
-    requestedTickets?: SortOrder
   }
 
   export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -8597,6 +11614,92 @@ export namespace Prisma {
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
+  export type WaitingListScalarRelationFilter = {
+    is?: WaitingListWhereInput
+    isNot?: WaitingListWhereInput
+  }
+
+  export type WaitingListTicketTypeWaitingListIdTicketTypeIdCompoundUniqueInput = {
+    waitingListId: string
+    ticketTypeId: string
+  }
+
+  export type WaitingListTicketTypeCountOrderByAggregateInput = {
+    id?: SortOrder
+    waitingListId?: SortOrder
+    ticketTypeId?: SortOrder
+    requestedTickets?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WaitingListTicketTypeAvgOrderByAggregateInput = {
+    requestedTickets?: SortOrder
+  }
+
+  export type WaitingListTicketTypeMaxOrderByAggregateInput = {
+    id?: SortOrder
+    waitingListId?: SortOrder
+    ticketTypeId?: SortOrder
+    requestedTickets?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WaitingListTicketTypeMinOrderByAggregateInput = {
+    id?: SortOrder
+    waitingListId?: SortOrder
+    ticketTypeId?: SortOrder
+    requestedTickets?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type WaitingListTicketTypeSumOrderByAggregateInput = {
+    requestedTickets?: SortOrder
+  }
+
+  export type RefundedTicketCountOrderByAggregateInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    eventId?: SortOrder
+    ticketTypeId?: SortOrder
+    totalPrice?: SortOrder
+    refundDate?: SortOrder
+    originalPurchaseDate?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type RefundedTicketAvgOrderByAggregateInput = {
+    totalPrice?: SortOrder
+  }
+
+  export type RefundedTicketMaxOrderByAggregateInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    eventId?: SortOrder
+    ticketTypeId?: SortOrder
+    totalPrice?: SortOrder
+    refundDate?: SortOrder
+    originalPurchaseDate?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type RefundedTicketMinOrderByAggregateInput = {
+    id?: SortOrder
+    customerId?: SortOrder
+    eventId?: SortOrder
+    ticketTypeId?: SortOrder
+    totalPrice?: SortOrder
+    refundDate?: SortOrder
+    originalPurchaseDate?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type RefundedTicketSumOrderByAggregateInput = {
+    totalPrice?: SortOrder
+  }
+
   export type TicketCreateNestedManyWithoutCustomerInput = {
     create?: XOR<TicketCreateWithoutCustomerInput, TicketUncheckedCreateWithoutCustomerInput> | TicketCreateWithoutCustomerInput[] | TicketUncheckedCreateWithoutCustomerInput[]
     connectOrCreate?: TicketCreateOrConnectWithoutCustomerInput | TicketCreateOrConnectWithoutCustomerInput[]
@@ -8611,6 +11714,13 @@ export namespace Prisma {
     connect?: WaitingListWhereUniqueInput | WaitingListWhereUniqueInput[]
   }
 
+  export type RefundedTicketCreateNestedManyWithoutCustomerInput = {
+    create?: XOR<RefundedTicketCreateWithoutCustomerInput, RefundedTicketUncheckedCreateWithoutCustomerInput> | RefundedTicketCreateWithoutCustomerInput[] | RefundedTicketUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: RefundedTicketCreateOrConnectWithoutCustomerInput | RefundedTicketCreateOrConnectWithoutCustomerInput[]
+    createMany?: RefundedTicketCreateManyCustomerInputEnvelope
+    connect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+  }
+
   export type TicketUncheckedCreateNestedManyWithoutCustomerInput = {
     create?: XOR<TicketCreateWithoutCustomerInput, TicketUncheckedCreateWithoutCustomerInput> | TicketCreateWithoutCustomerInput[] | TicketUncheckedCreateWithoutCustomerInput[]
     connectOrCreate?: TicketCreateOrConnectWithoutCustomerInput | TicketCreateOrConnectWithoutCustomerInput[]
@@ -8623,6 +11733,13 @@ export namespace Prisma {
     connectOrCreate?: WaitingListCreateOrConnectWithoutCustomerInput | WaitingListCreateOrConnectWithoutCustomerInput[]
     createMany?: WaitingListCreateManyCustomerInputEnvelope
     connect?: WaitingListWhereUniqueInput | WaitingListWhereUniqueInput[]
+  }
+
+  export type RefundedTicketUncheckedCreateNestedManyWithoutCustomerInput = {
+    create?: XOR<RefundedTicketCreateWithoutCustomerInput, RefundedTicketUncheckedCreateWithoutCustomerInput> | RefundedTicketCreateWithoutCustomerInput[] | RefundedTicketUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: RefundedTicketCreateOrConnectWithoutCustomerInput | RefundedTicketCreateOrConnectWithoutCustomerInput[]
+    createMany?: RefundedTicketCreateManyCustomerInputEnvelope
+    connect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -8669,6 +11786,20 @@ export namespace Prisma {
     deleteMany?: WaitingListScalarWhereInput | WaitingListScalarWhereInput[]
   }
 
+  export type RefundedTicketUpdateManyWithoutCustomerNestedInput = {
+    create?: XOR<RefundedTicketCreateWithoutCustomerInput, RefundedTicketUncheckedCreateWithoutCustomerInput> | RefundedTicketCreateWithoutCustomerInput[] | RefundedTicketUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: RefundedTicketCreateOrConnectWithoutCustomerInput | RefundedTicketCreateOrConnectWithoutCustomerInput[]
+    upsert?: RefundedTicketUpsertWithWhereUniqueWithoutCustomerInput | RefundedTicketUpsertWithWhereUniqueWithoutCustomerInput[]
+    createMany?: RefundedTicketCreateManyCustomerInputEnvelope
+    set?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    disconnect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    delete?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    connect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    update?: RefundedTicketUpdateWithWhereUniqueWithoutCustomerInput | RefundedTicketUpdateWithWhereUniqueWithoutCustomerInput[]
+    updateMany?: RefundedTicketUpdateManyWithWhereWithoutCustomerInput | RefundedTicketUpdateManyWithWhereWithoutCustomerInput[]
+    deleteMany?: RefundedTicketScalarWhereInput | RefundedTicketScalarWhereInput[]
+  }
+
   export type TicketUncheckedUpdateManyWithoutCustomerNestedInput = {
     create?: XOR<TicketCreateWithoutCustomerInput, TicketUncheckedCreateWithoutCustomerInput> | TicketCreateWithoutCustomerInput[] | TicketUncheckedCreateWithoutCustomerInput[]
     connectOrCreate?: TicketCreateOrConnectWithoutCustomerInput | TicketCreateOrConnectWithoutCustomerInput[]
@@ -8697,6 +11828,20 @@ export namespace Prisma {
     deleteMany?: WaitingListScalarWhereInput | WaitingListScalarWhereInput[]
   }
 
+  export type RefundedTicketUncheckedUpdateManyWithoutCustomerNestedInput = {
+    create?: XOR<RefundedTicketCreateWithoutCustomerInput, RefundedTicketUncheckedCreateWithoutCustomerInput> | RefundedTicketCreateWithoutCustomerInput[] | RefundedTicketUncheckedCreateWithoutCustomerInput[]
+    connectOrCreate?: RefundedTicketCreateOrConnectWithoutCustomerInput | RefundedTicketCreateOrConnectWithoutCustomerInput[]
+    upsert?: RefundedTicketUpsertWithWhereUniqueWithoutCustomerInput | RefundedTicketUpsertWithWhereUniqueWithoutCustomerInput[]
+    createMany?: RefundedTicketCreateManyCustomerInputEnvelope
+    set?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    disconnect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    delete?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    connect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    update?: RefundedTicketUpdateWithWhereUniqueWithoutCustomerInput | RefundedTicketUpdateWithWhereUniqueWithoutCustomerInput[]
+    updateMany?: RefundedTicketUpdateManyWithWhereWithoutCustomerInput | RefundedTicketUpdateManyWithWhereWithoutCustomerInput[]
+    deleteMany?: RefundedTicketScalarWhereInput | RefundedTicketScalarWhereInput[]
+  }
+
   export type TicketTypeCreateNestedManyWithoutEventInput = {
     create?: XOR<TicketTypeCreateWithoutEventInput, TicketTypeUncheckedCreateWithoutEventInput> | TicketTypeCreateWithoutEventInput[] | TicketTypeUncheckedCreateWithoutEventInput[]
     connectOrCreate?: TicketTypeCreateOrConnectWithoutEventInput | TicketTypeCreateOrConnectWithoutEventInput[]
@@ -8718,6 +11863,13 @@ export namespace Prisma {
     connect?: WaitingListWhereUniqueInput | WaitingListWhereUniqueInput[]
   }
 
+  export type RefundedTicketCreateNestedManyWithoutEventInput = {
+    create?: XOR<RefundedTicketCreateWithoutEventInput, RefundedTicketUncheckedCreateWithoutEventInput> | RefundedTicketCreateWithoutEventInput[] | RefundedTicketUncheckedCreateWithoutEventInput[]
+    connectOrCreate?: RefundedTicketCreateOrConnectWithoutEventInput | RefundedTicketCreateOrConnectWithoutEventInput[]
+    createMany?: RefundedTicketCreateManyEventInputEnvelope
+    connect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+  }
+
   export type TicketTypeUncheckedCreateNestedManyWithoutEventInput = {
     create?: XOR<TicketTypeCreateWithoutEventInput, TicketTypeUncheckedCreateWithoutEventInput> | TicketTypeCreateWithoutEventInput[] | TicketTypeUncheckedCreateWithoutEventInput[]
     connectOrCreate?: TicketTypeCreateOrConnectWithoutEventInput | TicketTypeCreateOrConnectWithoutEventInput[]
@@ -8737,6 +11889,13 @@ export namespace Prisma {
     connectOrCreate?: WaitingListCreateOrConnectWithoutEventInput | WaitingListCreateOrConnectWithoutEventInput[]
     createMany?: WaitingListCreateManyEventInputEnvelope
     connect?: WaitingListWhereUniqueInput | WaitingListWhereUniqueInput[]
+  }
+
+  export type RefundedTicketUncheckedCreateNestedManyWithoutEventInput = {
+    create?: XOR<RefundedTicketCreateWithoutEventInput, RefundedTicketUncheckedCreateWithoutEventInput> | RefundedTicketCreateWithoutEventInput[] | RefundedTicketUncheckedCreateWithoutEventInput[]
+    connectOrCreate?: RefundedTicketCreateOrConnectWithoutEventInput | RefundedTicketCreateOrConnectWithoutEventInput[]
+    createMany?: RefundedTicketCreateManyEventInputEnvelope
+    connect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
   }
 
   export type IntFieldUpdateOperationsInput = {
@@ -8789,6 +11948,20 @@ export namespace Prisma {
     deleteMany?: WaitingListScalarWhereInput | WaitingListScalarWhereInput[]
   }
 
+  export type RefundedTicketUpdateManyWithoutEventNestedInput = {
+    create?: XOR<RefundedTicketCreateWithoutEventInput, RefundedTicketUncheckedCreateWithoutEventInput> | RefundedTicketCreateWithoutEventInput[] | RefundedTicketUncheckedCreateWithoutEventInput[]
+    connectOrCreate?: RefundedTicketCreateOrConnectWithoutEventInput | RefundedTicketCreateOrConnectWithoutEventInput[]
+    upsert?: RefundedTicketUpsertWithWhereUniqueWithoutEventInput | RefundedTicketUpsertWithWhereUniqueWithoutEventInput[]
+    createMany?: RefundedTicketCreateManyEventInputEnvelope
+    set?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    disconnect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    delete?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    connect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    update?: RefundedTicketUpdateWithWhereUniqueWithoutEventInput | RefundedTicketUpdateWithWhereUniqueWithoutEventInput[]
+    updateMany?: RefundedTicketUpdateManyWithWhereWithoutEventInput | RefundedTicketUpdateManyWithWhereWithoutEventInput[]
+    deleteMany?: RefundedTicketScalarWhereInput | RefundedTicketScalarWhereInput[]
+  }
+
   export type TicketTypeUncheckedUpdateManyWithoutEventNestedInput = {
     create?: XOR<TicketTypeCreateWithoutEventInput, TicketTypeUncheckedCreateWithoutEventInput> | TicketTypeCreateWithoutEventInput[] | TicketTypeUncheckedCreateWithoutEventInput[]
     connectOrCreate?: TicketTypeCreateOrConnectWithoutEventInput | TicketTypeCreateOrConnectWithoutEventInput[]
@@ -8831,6 +12004,20 @@ export namespace Prisma {
     deleteMany?: WaitingListScalarWhereInput | WaitingListScalarWhereInput[]
   }
 
+  export type RefundedTicketUncheckedUpdateManyWithoutEventNestedInput = {
+    create?: XOR<RefundedTicketCreateWithoutEventInput, RefundedTicketUncheckedCreateWithoutEventInput> | RefundedTicketCreateWithoutEventInput[] | RefundedTicketUncheckedCreateWithoutEventInput[]
+    connectOrCreate?: RefundedTicketCreateOrConnectWithoutEventInput | RefundedTicketCreateOrConnectWithoutEventInput[]
+    upsert?: RefundedTicketUpsertWithWhereUniqueWithoutEventInput | RefundedTicketUpsertWithWhereUniqueWithoutEventInput[]
+    createMany?: RefundedTicketCreateManyEventInputEnvelope
+    set?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    disconnect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    delete?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    connect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    update?: RefundedTicketUpdateWithWhereUniqueWithoutEventInput | RefundedTicketUpdateWithWhereUniqueWithoutEventInput[]
+    updateMany?: RefundedTicketUpdateManyWithWhereWithoutEventInput | RefundedTicketUpdateManyWithWhereWithoutEventInput[]
+    deleteMany?: RefundedTicketScalarWhereInput | RefundedTicketScalarWhereInput[]
+  }
+
   export type CustomerCreateNestedOneWithoutTicketsInput = {
     create?: XOR<CustomerCreateWithoutTicketsInput, CustomerUncheckedCreateWithoutTicketsInput>
     connectOrCreate?: CustomerCreateOrConnectWithoutTicketsInput
@@ -8849,12 +12036,8 @@ export namespace Prisma {
     connect?: TicketTypeWhereUniqueInput
   }
 
-  export type DecimalFieldUpdateOperationsInput = {
-    set?: Decimal | DecimalJsLike | number | string
-    increment?: Decimal | DecimalJsLike | number | string
-    decrement?: Decimal | DecimalJsLike | number | string
-    multiply?: Decimal | DecimalJsLike | number | string
-    divide?: Decimal | DecimalJsLike | number | string
+  export type NullableStringFieldUpdateOperationsInput = {
+    set?: string | null
   }
 
   export type CustomerUpdateOneRequiredWithoutTicketsNestedInput = {
@@ -8894,11 +12077,39 @@ export namespace Prisma {
     connect?: TicketWhereUniqueInput | TicketWhereUniqueInput[]
   }
 
+  export type RefundedTicketCreateNestedManyWithoutTicketTypeInput = {
+    create?: XOR<RefundedTicketCreateWithoutTicketTypeInput, RefundedTicketUncheckedCreateWithoutTicketTypeInput> | RefundedTicketCreateWithoutTicketTypeInput[] | RefundedTicketUncheckedCreateWithoutTicketTypeInput[]
+    connectOrCreate?: RefundedTicketCreateOrConnectWithoutTicketTypeInput | RefundedTicketCreateOrConnectWithoutTicketTypeInput[]
+    createMany?: RefundedTicketCreateManyTicketTypeInputEnvelope
+    connect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+  }
+
+  export type WaitingListTicketTypeCreateNestedManyWithoutTicketTypeInput = {
+    create?: XOR<WaitingListTicketTypeCreateWithoutTicketTypeInput, WaitingListTicketTypeUncheckedCreateWithoutTicketTypeInput> | WaitingListTicketTypeCreateWithoutTicketTypeInput[] | WaitingListTicketTypeUncheckedCreateWithoutTicketTypeInput[]
+    connectOrCreate?: WaitingListTicketTypeCreateOrConnectWithoutTicketTypeInput | WaitingListTicketTypeCreateOrConnectWithoutTicketTypeInput[]
+    createMany?: WaitingListTicketTypeCreateManyTicketTypeInputEnvelope
+    connect?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
+  }
+
   export type TicketUncheckedCreateNestedManyWithoutTicketTypeInput = {
     create?: XOR<TicketCreateWithoutTicketTypeInput, TicketUncheckedCreateWithoutTicketTypeInput> | TicketCreateWithoutTicketTypeInput[] | TicketUncheckedCreateWithoutTicketTypeInput[]
     connectOrCreate?: TicketCreateOrConnectWithoutTicketTypeInput | TicketCreateOrConnectWithoutTicketTypeInput[]
     createMany?: TicketCreateManyTicketTypeInputEnvelope
     connect?: TicketWhereUniqueInput | TicketWhereUniqueInput[]
+  }
+
+  export type RefundedTicketUncheckedCreateNestedManyWithoutTicketTypeInput = {
+    create?: XOR<RefundedTicketCreateWithoutTicketTypeInput, RefundedTicketUncheckedCreateWithoutTicketTypeInput> | RefundedTicketCreateWithoutTicketTypeInput[] | RefundedTicketUncheckedCreateWithoutTicketTypeInput[]
+    connectOrCreate?: RefundedTicketCreateOrConnectWithoutTicketTypeInput | RefundedTicketCreateOrConnectWithoutTicketTypeInput[]
+    createMany?: RefundedTicketCreateManyTicketTypeInputEnvelope
+    connect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+  }
+
+  export type WaitingListTicketTypeUncheckedCreateNestedManyWithoutTicketTypeInput = {
+    create?: XOR<WaitingListTicketTypeCreateWithoutTicketTypeInput, WaitingListTicketTypeUncheckedCreateWithoutTicketTypeInput> | WaitingListTicketTypeCreateWithoutTicketTypeInput[] | WaitingListTicketTypeUncheckedCreateWithoutTicketTypeInput[]
+    connectOrCreate?: WaitingListTicketTypeCreateOrConnectWithoutTicketTypeInput | WaitingListTicketTypeCreateOrConnectWithoutTicketTypeInput[]
+    createMany?: WaitingListTicketTypeCreateManyTicketTypeInputEnvelope
+    connect?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
   }
 
   export type EventUpdateOneRequiredWithoutTicketTypesNestedInput = {
@@ -8923,6 +12134,34 @@ export namespace Prisma {
     deleteMany?: TicketScalarWhereInput | TicketScalarWhereInput[]
   }
 
+  export type RefundedTicketUpdateManyWithoutTicketTypeNestedInput = {
+    create?: XOR<RefundedTicketCreateWithoutTicketTypeInput, RefundedTicketUncheckedCreateWithoutTicketTypeInput> | RefundedTicketCreateWithoutTicketTypeInput[] | RefundedTicketUncheckedCreateWithoutTicketTypeInput[]
+    connectOrCreate?: RefundedTicketCreateOrConnectWithoutTicketTypeInput | RefundedTicketCreateOrConnectWithoutTicketTypeInput[]
+    upsert?: RefundedTicketUpsertWithWhereUniqueWithoutTicketTypeInput | RefundedTicketUpsertWithWhereUniqueWithoutTicketTypeInput[]
+    createMany?: RefundedTicketCreateManyTicketTypeInputEnvelope
+    set?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    disconnect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    delete?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    connect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    update?: RefundedTicketUpdateWithWhereUniqueWithoutTicketTypeInput | RefundedTicketUpdateWithWhereUniqueWithoutTicketTypeInput[]
+    updateMany?: RefundedTicketUpdateManyWithWhereWithoutTicketTypeInput | RefundedTicketUpdateManyWithWhereWithoutTicketTypeInput[]
+    deleteMany?: RefundedTicketScalarWhereInput | RefundedTicketScalarWhereInput[]
+  }
+
+  export type WaitingListTicketTypeUpdateManyWithoutTicketTypeNestedInput = {
+    create?: XOR<WaitingListTicketTypeCreateWithoutTicketTypeInput, WaitingListTicketTypeUncheckedCreateWithoutTicketTypeInput> | WaitingListTicketTypeCreateWithoutTicketTypeInput[] | WaitingListTicketTypeUncheckedCreateWithoutTicketTypeInput[]
+    connectOrCreate?: WaitingListTicketTypeCreateOrConnectWithoutTicketTypeInput | WaitingListTicketTypeCreateOrConnectWithoutTicketTypeInput[]
+    upsert?: WaitingListTicketTypeUpsertWithWhereUniqueWithoutTicketTypeInput | WaitingListTicketTypeUpsertWithWhereUniqueWithoutTicketTypeInput[]
+    createMany?: WaitingListTicketTypeCreateManyTicketTypeInputEnvelope
+    set?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
+    disconnect?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
+    delete?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
+    connect?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
+    update?: WaitingListTicketTypeUpdateWithWhereUniqueWithoutTicketTypeInput | WaitingListTicketTypeUpdateWithWhereUniqueWithoutTicketTypeInput[]
+    updateMany?: WaitingListTicketTypeUpdateManyWithWhereWithoutTicketTypeInput | WaitingListTicketTypeUpdateManyWithWhereWithoutTicketTypeInput[]
+    deleteMany?: WaitingListTicketTypeScalarWhereInput | WaitingListTicketTypeScalarWhereInput[]
+  }
+
   export type TicketUncheckedUpdateManyWithoutTicketTypeNestedInput = {
     create?: XOR<TicketCreateWithoutTicketTypeInput, TicketUncheckedCreateWithoutTicketTypeInput> | TicketCreateWithoutTicketTypeInput[] | TicketUncheckedCreateWithoutTicketTypeInput[]
     connectOrCreate?: TicketCreateOrConnectWithoutTicketTypeInput | TicketCreateOrConnectWithoutTicketTypeInput[]
@@ -8937,6 +12176,34 @@ export namespace Prisma {
     deleteMany?: TicketScalarWhereInput | TicketScalarWhereInput[]
   }
 
+  export type RefundedTicketUncheckedUpdateManyWithoutTicketTypeNestedInput = {
+    create?: XOR<RefundedTicketCreateWithoutTicketTypeInput, RefundedTicketUncheckedCreateWithoutTicketTypeInput> | RefundedTicketCreateWithoutTicketTypeInput[] | RefundedTicketUncheckedCreateWithoutTicketTypeInput[]
+    connectOrCreate?: RefundedTicketCreateOrConnectWithoutTicketTypeInput | RefundedTicketCreateOrConnectWithoutTicketTypeInput[]
+    upsert?: RefundedTicketUpsertWithWhereUniqueWithoutTicketTypeInput | RefundedTicketUpsertWithWhereUniqueWithoutTicketTypeInput[]
+    createMany?: RefundedTicketCreateManyTicketTypeInputEnvelope
+    set?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    disconnect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    delete?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    connect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+    update?: RefundedTicketUpdateWithWhereUniqueWithoutTicketTypeInput | RefundedTicketUpdateWithWhereUniqueWithoutTicketTypeInput[]
+    updateMany?: RefundedTicketUpdateManyWithWhereWithoutTicketTypeInput | RefundedTicketUpdateManyWithWhereWithoutTicketTypeInput[]
+    deleteMany?: RefundedTicketScalarWhereInput | RefundedTicketScalarWhereInput[]
+  }
+
+  export type WaitingListTicketTypeUncheckedUpdateManyWithoutTicketTypeNestedInput = {
+    create?: XOR<WaitingListTicketTypeCreateWithoutTicketTypeInput, WaitingListTicketTypeUncheckedCreateWithoutTicketTypeInput> | WaitingListTicketTypeCreateWithoutTicketTypeInput[] | WaitingListTicketTypeUncheckedCreateWithoutTicketTypeInput[]
+    connectOrCreate?: WaitingListTicketTypeCreateOrConnectWithoutTicketTypeInput | WaitingListTicketTypeCreateOrConnectWithoutTicketTypeInput[]
+    upsert?: WaitingListTicketTypeUpsertWithWhereUniqueWithoutTicketTypeInput | WaitingListTicketTypeUpsertWithWhereUniqueWithoutTicketTypeInput[]
+    createMany?: WaitingListTicketTypeCreateManyTicketTypeInputEnvelope
+    set?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
+    disconnect?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
+    delete?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
+    connect?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
+    update?: WaitingListTicketTypeUpdateWithWhereUniqueWithoutTicketTypeInput | WaitingListTicketTypeUpdateWithWhereUniqueWithoutTicketTypeInput[]
+    updateMany?: WaitingListTicketTypeUpdateManyWithWhereWithoutTicketTypeInput | WaitingListTicketTypeUpdateManyWithWhereWithoutTicketTypeInput[]
+    deleteMany?: WaitingListTicketTypeScalarWhereInput | WaitingListTicketTypeScalarWhereInput[]
+  }
+
   export type CustomerCreateNestedOneWithoutWaitingListsInput = {
     create?: XOR<CustomerCreateWithoutWaitingListsInput, CustomerUncheckedCreateWithoutWaitingListsInput>
     connectOrCreate?: CustomerCreateOrConnectWithoutWaitingListsInput
@@ -8947,6 +12214,20 @@ export namespace Prisma {
     create?: XOR<EventCreateWithoutWaitingListsInput, EventUncheckedCreateWithoutWaitingListsInput>
     connectOrCreate?: EventCreateOrConnectWithoutWaitingListsInput
     connect?: EventWhereUniqueInput
+  }
+
+  export type WaitingListTicketTypeCreateNestedManyWithoutWaitingListInput = {
+    create?: XOR<WaitingListTicketTypeCreateWithoutWaitingListInput, WaitingListTicketTypeUncheckedCreateWithoutWaitingListInput> | WaitingListTicketTypeCreateWithoutWaitingListInput[] | WaitingListTicketTypeUncheckedCreateWithoutWaitingListInput[]
+    connectOrCreate?: WaitingListTicketTypeCreateOrConnectWithoutWaitingListInput | WaitingListTicketTypeCreateOrConnectWithoutWaitingListInput[]
+    createMany?: WaitingListTicketTypeCreateManyWaitingListInputEnvelope
+    connect?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
+  }
+
+  export type WaitingListTicketTypeUncheckedCreateNestedManyWithoutWaitingListInput = {
+    create?: XOR<WaitingListTicketTypeCreateWithoutWaitingListInput, WaitingListTicketTypeUncheckedCreateWithoutWaitingListInput> | WaitingListTicketTypeCreateWithoutWaitingListInput[] | WaitingListTicketTypeUncheckedCreateWithoutWaitingListInput[]
+    connectOrCreate?: WaitingListTicketTypeCreateOrConnectWithoutWaitingListInput | WaitingListTicketTypeCreateOrConnectWithoutWaitingListInput[]
+    createMany?: WaitingListTicketTypeCreateManyWaitingListInputEnvelope
+    connect?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
   }
 
   export type NullableDateTimeFieldUpdateOperationsInput = {
@@ -8967,6 +12248,104 @@ export namespace Prisma {
     upsert?: EventUpsertWithoutWaitingListsInput
     connect?: EventWhereUniqueInput
     update?: XOR<XOR<EventUpdateToOneWithWhereWithoutWaitingListsInput, EventUpdateWithoutWaitingListsInput>, EventUncheckedUpdateWithoutWaitingListsInput>
+  }
+
+  export type WaitingListTicketTypeUpdateManyWithoutWaitingListNestedInput = {
+    create?: XOR<WaitingListTicketTypeCreateWithoutWaitingListInput, WaitingListTicketTypeUncheckedCreateWithoutWaitingListInput> | WaitingListTicketTypeCreateWithoutWaitingListInput[] | WaitingListTicketTypeUncheckedCreateWithoutWaitingListInput[]
+    connectOrCreate?: WaitingListTicketTypeCreateOrConnectWithoutWaitingListInput | WaitingListTicketTypeCreateOrConnectWithoutWaitingListInput[]
+    upsert?: WaitingListTicketTypeUpsertWithWhereUniqueWithoutWaitingListInput | WaitingListTicketTypeUpsertWithWhereUniqueWithoutWaitingListInput[]
+    createMany?: WaitingListTicketTypeCreateManyWaitingListInputEnvelope
+    set?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
+    disconnect?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
+    delete?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
+    connect?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
+    update?: WaitingListTicketTypeUpdateWithWhereUniqueWithoutWaitingListInput | WaitingListTicketTypeUpdateWithWhereUniqueWithoutWaitingListInput[]
+    updateMany?: WaitingListTicketTypeUpdateManyWithWhereWithoutWaitingListInput | WaitingListTicketTypeUpdateManyWithWhereWithoutWaitingListInput[]
+    deleteMany?: WaitingListTicketTypeScalarWhereInput | WaitingListTicketTypeScalarWhereInput[]
+  }
+
+  export type WaitingListTicketTypeUncheckedUpdateManyWithoutWaitingListNestedInput = {
+    create?: XOR<WaitingListTicketTypeCreateWithoutWaitingListInput, WaitingListTicketTypeUncheckedCreateWithoutWaitingListInput> | WaitingListTicketTypeCreateWithoutWaitingListInput[] | WaitingListTicketTypeUncheckedCreateWithoutWaitingListInput[]
+    connectOrCreate?: WaitingListTicketTypeCreateOrConnectWithoutWaitingListInput | WaitingListTicketTypeCreateOrConnectWithoutWaitingListInput[]
+    upsert?: WaitingListTicketTypeUpsertWithWhereUniqueWithoutWaitingListInput | WaitingListTicketTypeUpsertWithWhereUniqueWithoutWaitingListInput[]
+    createMany?: WaitingListTicketTypeCreateManyWaitingListInputEnvelope
+    set?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
+    disconnect?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
+    delete?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
+    connect?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
+    update?: WaitingListTicketTypeUpdateWithWhereUniqueWithoutWaitingListInput | WaitingListTicketTypeUpdateWithWhereUniqueWithoutWaitingListInput[]
+    updateMany?: WaitingListTicketTypeUpdateManyWithWhereWithoutWaitingListInput | WaitingListTicketTypeUpdateManyWithWhereWithoutWaitingListInput[]
+    deleteMany?: WaitingListTicketTypeScalarWhereInput | WaitingListTicketTypeScalarWhereInput[]
+  }
+
+  export type WaitingListCreateNestedOneWithoutWaitingListTicketTypesInput = {
+    create?: XOR<WaitingListCreateWithoutWaitingListTicketTypesInput, WaitingListUncheckedCreateWithoutWaitingListTicketTypesInput>
+    connectOrCreate?: WaitingListCreateOrConnectWithoutWaitingListTicketTypesInput
+    connect?: WaitingListWhereUniqueInput
+  }
+
+  export type TicketTypeCreateNestedOneWithoutWaitingListTicketTypesInput = {
+    create?: XOR<TicketTypeCreateWithoutWaitingListTicketTypesInput, TicketTypeUncheckedCreateWithoutWaitingListTicketTypesInput>
+    connectOrCreate?: TicketTypeCreateOrConnectWithoutWaitingListTicketTypesInput
+    connect?: TicketTypeWhereUniqueInput
+  }
+
+  export type WaitingListUpdateOneRequiredWithoutWaitingListTicketTypesNestedInput = {
+    create?: XOR<WaitingListCreateWithoutWaitingListTicketTypesInput, WaitingListUncheckedCreateWithoutWaitingListTicketTypesInput>
+    connectOrCreate?: WaitingListCreateOrConnectWithoutWaitingListTicketTypesInput
+    upsert?: WaitingListUpsertWithoutWaitingListTicketTypesInput
+    connect?: WaitingListWhereUniqueInput
+    update?: XOR<XOR<WaitingListUpdateToOneWithWhereWithoutWaitingListTicketTypesInput, WaitingListUpdateWithoutWaitingListTicketTypesInput>, WaitingListUncheckedUpdateWithoutWaitingListTicketTypesInput>
+  }
+
+  export type TicketTypeUpdateOneRequiredWithoutWaitingListTicketTypesNestedInput = {
+    create?: XOR<TicketTypeCreateWithoutWaitingListTicketTypesInput, TicketTypeUncheckedCreateWithoutWaitingListTicketTypesInput>
+    connectOrCreate?: TicketTypeCreateOrConnectWithoutWaitingListTicketTypesInput
+    upsert?: TicketTypeUpsertWithoutWaitingListTicketTypesInput
+    connect?: TicketTypeWhereUniqueInput
+    update?: XOR<XOR<TicketTypeUpdateToOneWithWhereWithoutWaitingListTicketTypesInput, TicketTypeUpdateWithoutWaitingListTicketTypesInput>, TicketTypeUncheckedUpdateWithoutWaitingListTicketTypesInput>
+  }
+
+  export type CustomerCreateNestedOneWithoutRefundedTicketsInput = {
+    create?: XOR<CustomerCreateWithoutRefundedTicketsInput, CustomerUncheckedCreateWithoutRefundedTicketsInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutRefundedTicketsInput
+    connect?: CustomerWhereUniqueInput
+  }
+
+  export type EventCreateNestedOneWithoutRefundedTicketsInput = {
+    create?: XOR<EventCreateWithoutRefundedTicketsInput, EventUncheckedCreateWithoutRefundedTicketsInput>
+    connectOrCreate?: EventCreateOrConnectWithoutRefundedTicketsInput
+    connect?: EventWhereUniqueInput
+  }
+
+  export type TicketTypeCreateNestedOneWithoutRefundedTicketsInput = {
+    create?: XOR<TicketTypeCreateWithoutRefundedTicketsInput, TicketTypeUncheckedCreateWithoutRefundedTicketsInput>
+    connectOrCreate?: TicketTypeCreateOrConnectWithoutRefundedTicketsInput
+    connect?: TicketTypeWhereUniqueInput
+  }
+
+  export type CustomerUpdateOneRequiredWithoutRefundedTicketsNestedInput = {
+    create?: XOR<CustomerCreateWithoutRefundedTicketsInput, CustomerUncheckedCreateWithoutRefundedTicketsInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutRefundedTicketsInput
+    upsert?: CustomerUpsertWithoutRefundedTicketsInput
+    connect?: CustomerWhereUniqueInput
+    update?: XOR<XOR<CustomerUpdateToOneWithWhereWithoutRefundedTicketsInput, CustomerUpdateWithoutRefundedTicketsInput>, CustomerUncheckedUpdateWithoutRefundedTicketsInput>
+  }
+
+  export type EventUpdateOneRequiredWithoutRefundedTicketsNestedInput = {
+    create?: XOR<EventCreateWithoutRefundedTicketsInput, EventUncheckedCreateWithoutRefundedTicketsInput>
+    connectOrCreate?: EventCreateOrConnectWithoutRefundedTicketsInput
+    upsert?: EventUpsertWithoutRefundedTicketsInput
+    connect?: EventWhereUniqueInput
+    update?: XOR<XOR<EventUpdateToOneWithWhereWithoutRefundedTicketsInput, EventUpdateWithoutRefundedTicketsInput>, EventUncheckedUpdateWithoutRefundedTicketsInput>
+  }
+
+  export type TicketTypeUpdateOneRequiredWithoutRefundedTicketsNestedInput = {
+    create?: XOR<TicketTypeCreateWithoutRefundedTicketsInput, TicketTypeUncheckedCreateWithoutRefundedTicketsInput>
+    connectOrCreate?: TicketTypeCreateOrConnectWithoutRefundedTicketsInput
+    upsert?: TicketTypeUpsertWithoutRefundedTicketsInput
+    connect?: TicketTypeWhereUniqueInput
+    update?: XOR<XOR<TicketTypeUpdateToOneWithWhereWithoutRefundedTicketsInput, TicketTypeUpdateWithoutRefundedTicketsInput>, TicketTypeUncheckedUpdateWithoutRefundedTicketsInput>
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -9093,31 +12472,46 @@ export namespace Prisma {
     not?: NestedFloatFilter<$PrismaModel> | number
   }
 
-  export type NestedDecimalFilter<$PrismaModel = never> = {
-    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
-    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
-    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    not?: NestedDecimalFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
+  export type NestedStringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
-  export type NestedDecimalWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
-    notIn?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
-    lt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    lte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gt?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    gte?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
-    not?: NestedDecimalWithAggregatesFilter<$PrismaModel> | Decimal | DecimalJsLike | number | string
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedDecimalFilter<$PrismaModel>
-    _sum?: NestedDecimalFilter<$PrismaModel>
-    _min?: NestedDecimalFilter<$PrismaModel>
-    _max?: NestedDecimalFilter<$PrismaModel>
+  export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
+  export type NestedIntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
   export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
@@ -9145,22 +12539,12 @@ export namespace Prisma {
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
-  export type NestedIntNullableFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableFilter<$PrismaModel> | number | null
-  }
-
   export type TicketCreateWithoutCustomerInput = {
     id?: string
     quantity?: number
-    totalPrice: Decimal | DecimalJsLike | number | string
+    totalPrice: number
     status?: string
+    soldBy?: string | null
     purchaseDate?: Date | string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -9173,8 +12557,9 @@ export namespace Prisma {
     eventId: string
     ticketTypeId: string
     quantity?: number
-    totalPrice: Decimal | DecimalJsLike | number | string
+    totalPrice: number
     status?: string
+    soldBy?: string | null
     purchaseDate?: Date | string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -9192,22 +12577,22 @@ export namespace Prisma {
 
   export type WaitingListCreateWithoutCustomerInput = {
     id?: string
-    requestedTickets?: number
     status?: string
     notifiedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     event: EventCreateNestedOneWithoutWaitingListsInput
+    waitingListTicketTypes?: WaitingListTicketTypeCreateNestedManyWithoutWaitingListInput
   }
 
   export type WaitingListUncheckedCreateWithoutCustomerInput = {
     id?: string
     eventId: string
-    requestedTickets?: number
     status?: string
     notifiedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    waitingListTicketTypes?: WaitingListTicketTypeUncheckedCreateNestedManyWithoutWaitingListInput
   }
 
   export type WaitingListCreateOrConnectWithoutCustomerInput = {
@@ -9217,6 +12602,36 @@ export namespace Prisma {
 
   export type WaitingListCreateManyCustomerInputEnvelope = {
     data: WaitingListCreateManyCustomerInput | WaitingListCreateManyCustomerInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type RefundedTicketCreateWithoutCustomerInput = {
+    id?: string
+    totalPrice: number
+    refundDate?: Date | string
+    originalPurchaseDate: Date | string
+    createdAt?: Date | string
+    event: EventCreateNestedOneWithoutRefundedTicketsInput
+    ticketType: TicketTypeCreateNestedOneWithoutRefundedTicketsInput
+  }
+
+  export type RefundedTicketUncheckedCreateWithoutCustomerInput = {
+    id?: string
+    eventId: string
+    ticketTypeId: string
+    totalPrice: number
+    refundDate?: Date | string
+    originalPurchaseDate: Date | string
+    createdAt?: Date | string
+  }
+
+  export type RefundedTicketCreateOrConnectWithoutCustomerInput = {
+    where: RefundedTicketWhereUniqueInput
+    create: XOR<RefundedTicketCreateWithoutCustomerInput, RefundedTicketUncheckedCreateWithoutCustomerInput>
+  }
+
+  export type RefundedTicketCreateManyCustomerInputEnvelope = {
+    data: RefundedTicketCreateManyCustomerInput | RefundedTicketCreateManyCustomerInput[]
     skipDuplicates?: boolean
   }
 
@@ -9245,8 +12660,9 @@ export namespace Prisma {
     eventId?: StringFilter<"Ticket"> | string
     ticketTypeId?: StringFilter<"Ticket"> | string
     quantity?: IntFilter<"Ticket"> | number
-    totalPrice?: DecimalFilter<"Ticket"> | Decimal | DecimalJsLike | number | string
+    totalPrice?: IntFilter<"Ticket"> | number
     status?: StringFilter<"Ticket"> | string
+    soldBy?: StringNullableFilter<"Ticket"> | string | null
     purchaseDate?: DateTimeFilter<"Ticket"> | Date | string
     createdAt?: DateTimeFilter<"Ticket"> | Date | string
     updatedAt?: DateTimeFilter<"Ticket"> | Date | string
@@ -9275,11 +12691,40 @@ export namespace Prisma {
     id?: StringFilter<"WaitingList"> | string
     customerId?: StringFilter<"WaitingList"> | string
     eventId?: StringFilter<"WaitingList"> | string
-    requestedTickets?: IntFilter<"WaitingList"> | number
     status?: StringFilter<"WaitingList"> | string
     notifiedAt?: DateTimeNullableFilter<"WaitingList"> | Date | string | null
     createdAt?: DateTimeFilter<"WaitingList"> | Date | string
     updatedAt?: DateTimeFilter<"WaitingList"> | Date | string
+  }
+
+  export type RefundedTicketUpsertWithWhereUniqueWithoutCustomerInput = {
+    where: RefundedTicketWhereUniqueInput
+    update: XOR<RefundedTicketUpdateWithoutCustomerInput, RefundedTicketUncheckedUpdateWithoutCustomerInput>
+    create: XOR<RefundedTicketCreateWithoutCustomerInput, RefundedTicketUncheckedCreateWithoutCustomerInput>
+  }
+
+  export type RefundedTicketUpdateWithWhereUniqueWithoutCustomerInput = {
+    where: RefundedTicketWhereUniqueInput
+    data: XOR<RefundedTicketUpdateWithoutCustomerInput, RefundedTicketUncheckedUpdateWithoutCustomerInput>
+  }
+
+  export type RefundedTicketUpdateManyWithWhereWithoutCustomerInput = {
+    where: RefundedTicketScalarWhereInput
+    data: XOR<RefundedTicketUpdateManyMutationInput, RefundedTicketUncheckedUpdateManyWithoutCustomerInput>
+  }
+
+  export type RefundedTicketScalarWhereInput = {
+    AND?: RefundedTicketScalarWhereInput | RefundedTicketScalarWhereInput[]
+    OR?: RefundedTicketScalarWhereInput[]
+    NOT?: RefundedTicketScalarWhereInput | RefundedTicketScalarWhereInput[]
+    id?: StringFilter<"RefundedTicket"> | string
+    customerId?: StringFilter<"RefundedTicket"> | string
+    eventId?: StringFilter<"RefundedTicket"> | string
+    ticketTypeId?: StringFilter<"RefundedTicket"> | string
+    totalPrice?: IntFilter<"RefundedTicket"> | number
+    refundDate?: DateTimeFilter<"RefundedTicket"> | Date | string
+    originalPurchaseDate?: DateTimeFilter<"RefundedTicket"> | Date | string
+    createdAt?: DateTimeFilter<"RefundedTicket"> | Date | string
   }
 
   export type TicketTypeCreateWithoutEventInput = {
@@ -9288,6 +12733,8 @@ export namespace Prisma {
     price: number
     order?: number
     tickets?: TicketCreateNestedManyWithoutTicketTypeInput
+    refundedTickets?: RefundedTicketCreateNestedManyWithoutTicketTypeInput
+    waitingListTicketTypes?: WaitingListTicketTypeCreateNestedManyWithoutTicketTypeInput
   }
 
   export type TicketTypeUncheckedCreateWithoutEventInput = {
@@ -9296,6 +12743,8 @@ export namespace Prisma {
     price: number
     order?: number
     tickets?: TicketUncheckedCreateNestedManyWithoutTicketTypeInput
+    refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutTicketTypeInput
+    waitingListTicketTypes?: WaitingListTicketTypeUncheckedCreateNestedManyWithoutTicketTypeInput
   }
 
   export type TicketTypeCreateOrConnectWithoutEventInput = {
@@ -9311,8 +12760,9 @@ export namespace Prisma {
   export type TicketCreateWithoutEventInput = {
     id?: string
     quantity?: number
-    totalPrice: Decimal | DecimalJsLike | number | string
+    totalPrice: number
     status?: string
+    soldBy?: string | null
     purchaseDate?: Date | string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -9325,8 +12775,9 @@ export namespace Prisma {
     customerId: string
     ticketTypeId: string
     quantity?: number
-    totalPrice: Decimal | DecimalJsLike | number | string
+    totalPrice: number
     status?: string
+    soldBy?: string | null
     purchaseDate?: Date | string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -9344,22 +12795,22 @@ export namespace Prisma {
 
   export type WaitingListCreateWithoutEventInput = {
     id?: string
-    requestedTickets?: number
     status?: string
     notifiedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     customer: CustomerCreateNestedOneWithoutWaitingListsInput
+    waitingListTicketTypes?: WaitingListTicketTypeCreateNestedManyWithoutWaitingListInput
   }
 
   export type WaitingListUncheckedCreateWithoutEventInput = {
     id?: string
     customerId: string
-    requestedTickets?: number
     status?: string
     notifiedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    waitingListTicketTypes?: WaitingListTicketTypeUncheckedCreateNestedManyWithoutWaitingListInput
   }
 
   export type WaitingListCreateOrConnectWithoutEventInput = {
@@ -9369,6 +12820,36 @@ export namespace Prisma {
 
   export type WaitingListCreateManyEventInputEnvelope = {
     data: WaitingListCreateManyEventInput | WaitingListCreateManyEventInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type RefundedTicketCreateWithoutEventInput = {
+    id?: string
+    totalPrice: number
+    refundDate?: Date | string
+    originalPurchaseDate: Date | string
+    createdAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutRefundedTicketsInput
+    ticketType: TicketTypeCreateNestedOneWithoutRefundedTicketsInput
+  }
+
+  export type RefundedTicketUncheckedCreateWithoutEventInput = {
+    id?: string
+    customerId: string
+    ticketTypeId: string
+    totalPrice: number
+    refundDate?: Date | string
+    originalPurchaseDate: Date | string
+    createdAt?: Date | string
+  }
+
+  export type RefundedTicketCreateOrConnectWithoutEventInput = {
+    where: RefundedTicketWhereUniqueInput
+    create: XOR<RefundedTicketCreateWithoutEventInput, RefundedTicketUncheckedCreateWithoutEventInput>
+  }
+
+  export type RefundedTicketCreateManyEventInputEnvelope = {
+    data: RefundedTicketCreateManyEventInput | RefundedTicketCreateManyEventInput[]
     skipDuplicates?: boolean
   }
 
@@ -9431,30 +12912,50 @@ export namespace Prisma {
     data: XOR<WaitingListUpdateManyMutationInput, WaitingListUncheckedUpdateManyWithoutEventInput>
   }
 
+  export type RefundedTicketUpsertWithWhereUniqueWithoutEventInput = {
+    where: RefundedTicketWhereUniqueInput
+    update: XOR<RefundedTicketUpdateWithoutEventInput, RefundedTicketUncheckedUpdateWithoutEventInput>
+    create: XOR<RefundedTicketCreateWithoutEventInput, RefundedTicketUncheckedCreateWithoutEventInput>
+  }
+
+  export type RefundedTicketUpdateWithWhereUniqueWithoutEventInput = {
+    where: RefundedTicketWhereUniqueInput
+    data: XOR<RefundedTicketUpdateWithoutEventInput, RefundedTicketUncheckedUpdateWithoutEventInput>
+  }
+
+  export type RefundedTicketUpdateManyWithWhereWithoutEventInput = {
+    where: RefundedTicketScalarWhereInput
+    data: XOR<RefundedTicketUpdateManyMutationInput, RefundedTicketUncheckedUpdateManyWithoutEventInput>
+  }
+
   export type CustomerCreateWithoutTicketsInput = {
     id?: string
     firstName: string
     lastName: string
-    email: string
     phone: string
+    email: string
     isMember?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     mobilityAid?: $Enums.mobility_aid
+    emergencyContact: string
     waitingLists?: WaitingListCreateNestedManyWithoutCustomerInput
+    refundedTickets?: RefundedTicketCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutTicketsInput = {
     id?: string
     firstName: string
     lastName: string
-    email: string
     phone: string
+    email: string
     isMember?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     mobilityAid?: $Enums.mobility_aid
+    emergencyContact: string
     waitingLists?: WaitingListUncheckedCreateNestedManyWithoutCustomerInput
+    refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutTicketsInput = {
@@ -9472,8 +12973,10 @@ export namespace Prisma {
     maxTickets: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    bus?: boolean
     ticketTypes?: TicketTypeCreateNestedManyWithoutEventInput
     waitingLists?: WaitingListCreateNestedManyWithoutEventInput
+    refundedTickets?: RefundedTicketCreateNestedManyWithoutEventInput
   }
 
   export type EventUncheckedCreateWithoutTicketsInput = {
@@ -9486,8 +12989,10 @@ export namespace Prisma {
     maxTickets: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    bus?: boolean
     ticketTypes?: TicketTypeUncheckedCreateNestedManyWithoutEventInput
     waitingLists?: WaitingListUncheckedCreateNestedManyWithoutEventInput
+    refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutEventInput
   }
 
   export type EventCreateOrConnectWithoutTicketsInput = {
@@ -9501,6 +13006,8 @@ export namespace Prisma {
     price: number
     order?: number
     event: EventCreateNestedOneWithoutTicketTypesInput
+    refundedTickets?: RefundedTicketCreateNestedManyWithoutTicketTypeInput
+    waitingListTicketTypes?: WaitingListTicketTypeCreateNestedManyWithoutTicketTypeInput
   }
 
   export type TicketTypeUncheckedCreateWithoutTicketsInput = {
@@ -9509,6 +13016,8 @@ export namespace Prisma {
     price: number
     eventId: string
     order?: number
+    refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutTicketTypeInput
+    waitingListTicketTypes?: WaitingListTicketTypeUncheckedCreateNestedManyWithoutTicketTypeInput
   }
 
   export type TicketTypeCreateOrConnectWithoutTicketsInput = {
@@ -9531,26 +13040,30 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     firstName?: StringFieldUpdateOperationsInput | string
     lastName?: StringFieldUpdateOperationsInput | string
-    email?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
     isMember?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
+    emergencyContact?: StringFieldUpdateOperationsInput | string
     waitingLists?: WaitingListUpdateManyWithoutCustomerNestedInput
+    refundedTickets?: RefundedTicketUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutTicketsInput = {
     id?: StringFieldUpdateOperationsInput | string
     firstName?: StringFieldUpdateOperationsInput | string
     lastName?: StringFieldUpdateOperationsInput | string
-    email?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
     isMember?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
+    emergencyContact?: StringFieldUpdateOperationsInput | string
     waitingLists?: WaitingListUncheckedUpdateManyWithoutCustomerNestedInput
+    refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type EventUpsertWithoutTicketsInput = {
@@ -9574,8 +13087,10 @@ export namespace Prisma {
     maxTickets?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bus?: BoolFieldUpdateOperationsInput | boolean
     ticketTypes?: TicketTypeUpdateManyWithoutEventNestedInput
     waitingLists?: WaitingListUpdateManyWithoutEventNestedInput
+    refundedTickets?: RefundedTicketUpdateManyWithoutEventNestedInput
   }
 
   export type EventUncheckedUpdateWithoutTicketsInput = {
@@ -9588,8 +13103,10 @@ export namespace Prisma {
     maxTickets?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bus?: BoolFieldUpdateOperationsInput | boolean
     ticketTypes?: TicketTypeUncheckedUpdateManyWithoutEventNestedInput
     waitingLists?: WaitingListUncheckedUpdateManyWithoutEventNestedInput
+    refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutEventNestedInput
   }
 
   export type TicketTypeUpsertWithoutTicketsInput = {
@@ -9609,6 +13126,8 @@ export namespace Prisma {
     price?: IntFieldUpdateOperationsInput | number
     order?: IntFieldUpdateOperationsInput | number
     event?: EventUpdateOneRequiredWithoutTicketTypesNestedInput
+    refundedTickets?: RefundedTicketUpdateManyWithoutTicketTypeNestedInput
+    waitingListTicketTypes?: WaitingListTicketTypeUpdateManyWithoutTicketTypeNestedInput
   }
 
   export type TicketTypeUncheckedUpdateWithoutTicketsInput = {
@@ -9617,6 +13136,8 @@ export namespace Prisma {
     price?: IntFieldUpdateOperationsInput | number
     eventId?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
+    refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutTicketTypeNestedInput
+    waitingListTicketTypes?: WaitingListTicketTypeUncheckedUpdateManyWithoutTicketTypeNestedInput
   }
 
   export type EventCreateWithoutTicketTypesInput = {
@@ -9629,8 +13150,10 @@ export namespace Prisma {
     maxTickets: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    bus?: boolean
     tickets?: TicketCreateNestedManyWithoutEventInput
     waitingLists?: WaitingListCreateNestedManyWithoutEventInput
+    refundedTickets?: RefundedTicketCreateNestedManyWithoutEventInput
   }
 
   export type EventUncheckedCreateWithoutTicketTypesInput = {
@@ -9643,8 +13166,10 @@ export namespace Prisma {
     maxTickets: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    bus?: boolean
     tickets?: TicketUncheckedCreateNestedManyWithoutEventInput
     waitingLists?: WaitingListUncheckedCreateNestedManyWithoutEventInput
+    refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutEventInput
   }
 
   export type EventCreateOrConnectWithoutTicketTypesInput = {
@@ -9655,8 +13180,9 @@ export namespace Prisma {
   export type TicketCreateWithoutTicketTypeInput = {
     id?: string
     quantity?: number
-    totalPrice: Decimal | DecimalJsLike | number | string
+    totalPrice: number
     status?: string
+    soldBy?: string | null
     purchaseDate?: Date | string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -9669,8 +13195,9 @@ export namespace Prisma {
     customerId: string
     eventId: string
     quantity?: number
-    totalPrice: Decimal | DecimalJsLike | number | string
+    totalPrice: number
     status?: string
+    soldBy?: string | null
     purchaseDate?: Date | string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -9683,6 +13210,62 @@ export namespace Prisma {
 
   export type TicketCreateManyTicketTypeInputEnvelope = {
     data: TicketCreateManyTicketTypeInput | TicketCreateManyTicketTypeInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type RefundedTicketCreateWithoutTicketTypeInput = {
+    id?: string
+    totalPrice: number
+    refundDate?: Date | string
+    originalPurchaseDate: Date | string
+    createdAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutRefundedTicketsInput
+    event: EventCreateNestedOneWithoutRefundedTicketsInput
+  }
+
+  export type RefundedTicketUncheckedCreateWithoutTicketTypeInput = {
+    id?: string
+    customerId: string
+    eventId: string
+    totalPrice: number
+    refundDate?: Date | string
+    originalPurchaseDate: Date | string
+    createdAt?: Date | string
+  }
+
+  export type RefundedTicketCreateOrConnectWithoutTicketTypeInput = {
+    where: RefundedTicketWhereUniqueInput
+    create: XOR<RefundedTicketCreateWithoutTicketTypeInput, RefundedTicketUncheckedCreateWithoutTicketTypeInput>
+  }
+
+  export type RefundedTicketCreateManyTicketTypeInputEnvelope = {
+    data: RefundedTicketCreateManyTicketTypeInput | RefundedTicketCreateManyTicketTypeInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type WaitingListTicketTypeCreateWithoutTicketTypeInput = {
+    id?: string
+    requestedTickets?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    waitingList: WaitingListCreateNestedOneWithoutWaitingListTicketTypesInput
+  }
+
+  export type WaitingListTicketTypeUncheckedCreateWithoutTicketTypeInput = {
+    id?: string
+    waitingListId: string
+    requestedTickets?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WaitingListTicketTypeCreateOrConnectWithoutTicketTypeInput = {
+    where: WaitingListTicketTypeWhereUniqueInput
+    create: XOR<WaitingListTicketTypeCreateWithoutTicketTypeInput, WaitingListTicketTypeUncheckedCreateWithoutTicketTypeInput>
+  }
+
+  export type WaitingListTicketTypeCreateManyTicketTypeInputEnvelope = {
+    data: WaitingListTicketTypeCreateManyTicketTypeInput | WaitingListTicketTypeCreateManyTicketTypeInput[]
     skipDuplicates?: boolean
   }
 
@@ -9707,8 +13290,10 @@ export namespace Prisma {
     maxTickets?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bus?: BoolFieldUpdateOperationsInput | boolean
     tickets?: TicketUpdateManyWithoutEventNestedInput
     waitingLists?: WaitingListUpdateManyWithoutEventNestedInput
+    refundedTickets?: RefundedTicketUpdateManyWithoutEventNestedInput
   }
 
   export type EventUncheckedUpdateWithoutTicketTypesInput = {
@@ -9721,8 +13306,10 @@ export namespace Prisma {
     maxTickets?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bus?: BoolFieldUpdateOperationsInput | boolean
     tickets?: TicketUncheckedUpdateManyWithoutEventNestedInput
     waitingLists?: WaitingListUncheckedUpdateManyWithoutEventNestedInput
+    refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutEventNestedInput
   }
 
   export type TicketUpsertWithWhereUniqueWithoutTicketTypeInput = {
@@ -9741,30 +13328,78 @@ export namespace Prisma {
     data: XOR<TicketUpdateManyMutationInput, TicketUncheckedUpdateManyWithoutTicketTypeInput>
   }
 
+  export type RefundedTicketUpsertWithWhereUniqueWithoutTicketTypeInput = {
+    where: RefundedTicketWhereUniqueInput
+    update: XOR<RefundedTicketUpdateWithoutTicketTypeInput, RefundedTicketUncheckedUpdateWithoutTicketTypeInput>
+    create: XOR<RefundedTicketCreateWithoutTicketTypeInput, RefundedTicketUncheckedCreateWithoutTicketTypeInput>
+  }
+
+  export type RefundedTicketUpdateWithWhereUniqueWithoutTicketTypeInput = {
+    where: RefundedTicketWhereUniqueInput
+    data: XOR<RefundedTicketUpdateWithoutTicketTypeInput, RefundedTicketUncheckedUpdateWithoutTicketTypeInput>
+  }
+
+  export type RefundedTicketUpdateManyWithWhereWithoutTicketTypeInput = {
+    where: RefundedTicketScalarWhereInput
+    data: XOR<RefundedTicketUpdateManyMutationInput, RefundedTicketUncheckedUpdateManyWithoutTicketTypeInput>
+  }
+
+  export type WaitingListTicketTypeUpsertWithWhereUniqueWithoutTicketTypeInput = {
+    where: WaitingListTicketTypeWhereUniqueInput
+    update: XOR<WaitingListTicketTypeUpdateWithoutTicketTypeInput, WaitingListTicketTypeUncheckedUpdateWithoutTicketTypeInput>
+    create: XOR<WaitingListTicketTypeCreateWithoutTicketTypeInput, WaitingListTicketTypeUncheckedCreateWithoutTicketTypeInput>
+  }
+
+  export type WaitingListTicketTypeUpdateWithWhereUniqueWithoutTicketTypeInput = {
+    where: WaitingListTicketTypeWhereUniqueInput
+    data: XOR<WaitingListTicketTypeUpdateWithoutTicketTypeInput, WaitingListTicketTypeUncheckedUpdateWithoutTicketTypeInput>
+  }
+
+  export type WaitingListTicketTypeUpdateManyWithWhereWithoutTicketTypeInput = {
+    where: WaitingListTicketTypeScalarWhereInput
+    data: XOR<WaitingListTicketTypeUpdateManyMutationInput, WaitingListTicketTypeUncheckedUpdateManyWithoutTicketTypeInput>
+  }
+
+  export type WaitingListTicketTypeScalarWhereInput = {
+    AND?: WaitingListTicketTypeScalarWhereInput | WaitingListTicketTypeScalarWhereInput[]
+    OR?: WaitingListTicketTypeScalarWhereInput[]
+    NOT?: WaitingListTicketTypeScalarWhereInput | WaitingListTicketTypeScalarWhereInput[]
+    id?: StringFilter<"WaitingListTicketType"> | string
+    waitingListId?: StringFilter<"WaitingListTicketType"> | string
+    ticketTypeId?: StringFilter<"WaitingListTicketType"> | string
+    requestedTickets?: IntFilter<"WaitingListTicketType"> | number
+    createdAt?: DateTimeFilter<"WaitingListTicketType"> | Date | string
+    updatedAt?: DateTimeFilter<"WaitingListTicketType"> | Date | string
+  }
+
   export type CustomerCreateWithoutWaitingListsInput = {
     id?: string
     firstName: string
     lastName: string
-    email: string
     phone: string
+    email: string
     isMember?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     mobilityAid?: $Enums.mobility_aid
+    emergencyContact: string
     tickets?: TicketCreateNestedManyWithoutCustomerInput
+    refundedTickets?: RefundedTicketCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerUncheckedCreateWithoutWaitingListsInput = {
     id?: string
     firstName: string
     lastName: string
-    email: string
     phone: string
+    email: string
     isMember?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     mobilityAid?: $Enums.mobility_aid
+    emergencyContact: string
     tickets?: TicketUncheckedCreateNestedManyWithoutCustomerInput
+    refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutCustomerInput
   }
 
   export type CustomerCreateOrConnectWithoutWaitingListsInput = {
@@ -9782,8 +13417,10 @@ export namespace Prisma {
     maxTickets: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    bus?: boolean
     ticketTypes?: TicketTypeCreateNestedManyWithoutEventInput
     tickets?: TicketCreateNestedManyWithoutEventInput
+    refundedTickets?: RefundedTicketCreateNestedManyWithoutEventInput
   }
 
   export type EventUncheckedCreateWithoutWaitingListsInput = {
@@ -9796,13 +13433,41 @@ export namespace Prisma {
     maxTickets: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    bus?: boolean
     ticketTypes?: TicketTypeUncheckedCreateNestedManyWithoutEventInput
     tickets?: TicketUncheckedCreateNestedManyWithoutEventInput
+    refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutEventInput
   }
 
   export type EventCreateOrConnectWithoutWaitingListsInput = {
     where: EventWhereUniqueInput
     create: XOR<EventCreateWithoutWaitingListsInput, EventUncheckedCreateWithoutWaitingListsInput>
+  }
+
+  export type WaitingListTicketTypeCreateWithoutWaitingListInput = {
+    id?: string
+    requestedTickets?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    ticketType: TicketTypeCreateNestedOneWithoutWaitingListTicketTypesInput
+  }
+
+  export type WaitingListTicketTypeUncheckedCreateWithoutWaitingListInput = {
+    id?: string
+    ticketTypeId: string
+    requestedTickets?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WaitingListTicketTypeCreateOrConnectWithoutWaitingListInput = {
+    where: WaitingListTicketTypeWhereUniqueInput
+    create: XOR<WaitingListTicketTypeCreateWithoutWaitingListInput, WaitingListTicketTypeUncheckedCreateWithoutWaitingListInput>
+  }
+
+  export type WaitingListTicketTypeCreateManyWaitingListInputEnvelope = {
+    data: WaitingListTicketTypeCreateManyWaitingListInput | WaitingListTicketTypeCreateManyWaitingListInput[]
+    skipDuplicates?: boolean
   }
 
   export type CustomerUpsertWithoutWaitingListsInput = {
@@ -9820,26 +13485,30 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     firstName?: StringFieldUpdateOperationsInput | string
     lastName?: StringFieldUpdateOperationsInput | string
-    email?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
     isMember?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
+    emergencyContact?: StringFieldUpdateOperationsInput | string
     tickets?: TicketUpdateManyWithoutCustomerNestedInput
+    refundedTickets?: RefundedTicketUpdateManyWithoutCustomerNestedInput
   }
 
   export type CustomerUncheckedUpdateWithoutWaitingListsInput = {
     id?: StringFieldUpdateOperationsInput | string
     firstName?: StringFieldUpdateOperationsInput | string
     lastName?: StringFieldUpdateOperationsInput | string
-    email?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
     isMember?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
+    emergencyContact?: StringFieldUpdateOperationsInput | string
     tickets?: TicketUncheckedUpdateManyWithoutCustomerNestedInput
+    refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutCustomerNestedInput
   }
 
   export type EventUpsertWithoutWaitingListsInput = {
@@ -9863,8 +13532,10 @@ export namespace Prisma {
     maxTickets?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bus?: BoolFieldUpdateOperationsInput | boolean
     ticketTypes?: TicketTypeUpdateManyWithoutEventNestedInput
     tickets?: TicketUpdateManyWithoutEventNestedInput
+    refundedTickets?: RefundedTicketUpdateManyWithoutEventNestedInput
   }
 
   export type EventUncheckedUpdateWithoutWaitingListsInput = {
@@ -9877,8 +13548,350 @@ export namespace Prisma {
     maxTickets?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bus?: BoolFieldUpdateOperationsInput | boolean
     ticketTypes?: TicketTypeUncheckedUpdateManyWithoutEventNestedInput
     tickets?: TicketUncheckedUpdateManyWithoutEventNestedInput
+    refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutEventNestedInput
+  }
+
+  export type WaitingListTicketTypeUpsertWithWhereUniqueWithoutWaitingListInput = {
+    where: WaitingListTicketTypeWhereUniqueInput
+    update: XOR<WaitingListTicketTypeUpdateWithoutWaitingListInput, WaitingListTicketTypeUncheckedUpdateWithoutWaitingListInput>
+    create: XOR<WaitingListTicketTypeCreateWithoutWaitingListInput, WaitingListTicketTypeUncheckedCreateWithoutWaitingListInput>
+  }
+
+  export type WaitingListTicketTypeUpdateWithWhereUniqueWithoutWaitingListInput = {
+    where: WaitingListTicketTypeWhereUniqueInput
+    data: XOR<WaitingListTicketTypeUpdateWithoutWaitingListInput, WaitingListTicketTypeUncheckedUpdateWithoutWaitingListInput>
+  }
+
+  export type WaitingListTicketTypeUpdateManyWithWhereWithoutWaitingListInput = {
+    where: WaitingListTicketTypeScalarWhereInput
+    data: XOR<WaitingListTicketTypeUpdateManyMutationInput, WaitingListTicketTypeUncheckedUpdateManyWithoutWaitingListInput>
+  }
+
+  export type WaitingListCreateWithoutWaitingListTicketTypesInput = {
+    id?: string
+    status?: string
+    notifiedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    customer: CustomerCreateNestedOneWithoutWaitingListsInput
+    event: EventCreateNestedOneWithoutWaitingListsInput
+  }
+
+  export type WaitingListUncheckedCreateWithoutWaitingListTicketTypesInput = {
+    id?: string
+    customerId: string
+    eventId: string
+    status?: string
+    notifiedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WaitingListCreateOrConnectWithoutWaitingListTicketTypesInput = {
+    where: WaitingListWhereUniqueInput
+    create: XOR<WaitingListCreateWithoutWaitingListTicketTypesInput, WaitingListUncheckedCreateWithoutWaitingListTicketTypesInput>
+  }
+
+  export type TicketTypeCreateWithoutWaitingListTicketTypesInput = {
+    id?: string
+    name: string
+    price: number
+    order?: number
+    event: EventCreateNestedOneWithoutTicketTypesInput
+    tickets?: TicketCreateNestedManyWithoutTicketTypeInput
+    refundedTickets?: RefundedTicketCreateNestedManyWithoutTicketTypeInput
+  }
+
+  export type TicketTypeUncheckedCreateWithoutWaitingListTicketTypesInput = {
+    id?: string
+    name: string
+    price: number
+    eventId: string
+    order?: number
+    tickets?: TicketUncheckedCreateNestedManyWithoutTicketTypeInput
+    refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutTicketTypeInput
+  }
+
+  export type TicketTypeCreateOrConnectWithoutWaitingListTicketTypesInput = {
+    where: TicketTypeWhereUniqueInput
+    create: XOR<TicketTypeCreateWithoutWaitingListTicketTypesInput, TicketTypeUncheckedCreateWithoutWaitingListTicketTypesInput>
+  }
+
+  export type WaitingListUpsertWithoutWaitingListTicketTypesInput = {
+    update: XOR<WaitingListUpdateWithoutWaitingListTicketTypesInput, WaitingListUncheckedUpdateWithoutWaitingListTicketTypesInput>
+    create: XOR<WaitingListCreateWithoutWaitingListTicketTypesInput, WaitingListUncheckedCreateWithoutWaitingListTicketTypesInput>
+    where?: WaitingListWhereInput
+  }
+
+  export type WaitingListUpdateToOneWithWhereWithoutWaitingListTicketTypesInput = {
+    where?: WaitingListWhereInput
+    data: XOR<WaitingListUpdateWithoutWaitingListTicketTypesInput, WaitingListUncheckedUpdateWithoutWaitingListTicketTypesInput>
+  }
+
+  export type WaitingListUpdateWithoutWaitingListTicketTypesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutWaitingListsNestedInput
+    event?: EventUpdateOneRequiredWithoutWaitingListsNestedInput
+  }
+
+  export type WaitingListUncheckedUpdateWithoutWaitingListTicketTypesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    customerId?: StringFieldUpdateOperationsInput | string
+    eventId?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    notifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type TicketTypeUpsertWithoutWaitingListTicketTypesInput = {
+    update: XOR<TicketTypeUpdateWithoutWaitingListTicketTypesInput, TicketTypeUncheckedUpdateWithoutWaitingListTicketTypesInput>
+    create: XOR<TicketTypeCreateWithoutWaitingListTicketTypesInput, TicketTypeUncheckedCreateWithoutWaitingListTicketTypesInput>
+    where?: TicketTypeWhereInput
+  }
+
+  export type TicketTypeUpdateToOneWithWhereWithoutWaitingListTicketTypesInput = {
+    where?: TicketTypeWhereInput
+    data: XOR<TicketTypeUpdateWithoutWaitingListTicketTypesInput, TicketTypeUncheckedUpdateWithoutWaitingListTicketTypesInput>
+  }
+
+  export type TicketTypeUpdateWithoutWaitingListTicketTypesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    price?: IntFieldUpdateOperationsInput | number
+    order?: IntFieldUpdateOperationsInput | number
+    event?: EventUpdateOneRequiredWithoutTicketTypesNestedInput
+    tickets?: TicketUpdateManyWithoutTicketTypeNestedInput
+    refundedTickets?: RefundedTicketUpdateManyWithoutTicketTypeNestedInput
+  }
+
+  export type TicketTypeUncheckedUpdateWithoutWaitingListTicketTypesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    price?: IntFieldUpdateOperationsInput | number
+    eventId?: StringFieldUpdateOperationsInput | string
+    order?: IntFieldUpdateOperationsInput | number
+    tickets?: TicketUncheckedUpdateManyWithoutTicketTypeNestedInput
+    refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutTicketTypeNestedInput
+  }
+
+  export type CustomerCreateWithoutRefundedTicketsInput = {
+    id?: string
+    firstName: string
+    lastName: string
+    phone: string
+    email: string
+    isMember?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    mobilityAid?: $Enums.mobility_aid
+    emergencyContact: string
+    tickets?: TicketCreateNestedManyWithoutCustomerInput
+    waitingLists?: WaitingListCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerUncheckedCreateWithoutRefundedTicketsInput = {
+    id?: string
+    firstName: string
+    lastName: string
+    phone: string
+    email: string
+    isMember?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    mobilityAid?: $Enums.mobility_aid
+    emergencyContact: string
+    tickets?: TicketUncheckedCreateNestedManyWithoutCustomerInput
+    waitingLists?: WaitingListUncheckedCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerCreateOrConnectWithoutRefundedTicketsInput = {
+    where: CustomerWhereUniqueInput
+    create: XOR<CustomerCreateWithoutRefundedTicketsInput, CustomerUncheckedCreateWithoutRefundedTicketsInput>
+  }
+
+  export type EventCreateWithoutRefundedTicketsInput = {
+    id?: string
+    title: string
+    description: string
+    date: Date | string
+    time: string
+    location: string
+    maxTickets: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    bus?: boolean
+    ticketTypes?: TicketTypeCreateNestedManyWithoutEventInput
+    tickets?: TicketCreateNestedManyWithoutEventInput
+    waitingLists?: WaitingListCreateNestedManyWithoutEventInput
+  }
+
+  export type EventUncheckedCreateWithoutRefundedTicketsInput = {
+    id?: string
+    title: string
+    description: string
+    date: Date | string
+    time: string
+    location: string
+    maxTickets: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    bus?: boolean
+    ticketTypes?: TicketTypeUncheckedCreateNestedManyWithoutEventInput
+    tickets?: TicketUncheckedCreateNestedManyWithoutEventInput
+    waitingLists?: WaitingListUncheckedCreateNestedManyWithoutEventInput
+  }
+
+  export type EventCreateOrConnectWithoutRefundedTicketsInput = {
+    where: EventWhereUniqueInput
+    create: XOR<EventCreateWithoutRefundedTicketsInput, EventUncheckedCreateWithoutRefundedTicketsInput>
+  }
+
+  export type TicketTypeCreateWithoutRefundedTicketsInput = {
+    id?: string
+    name: string
+    price: number
+    order?: number
+    event: EventCreateNestedOneWithoutTicketTypesInput
+    tickets?: TicketCreateNestedManyWithoutTicketTypeInput
+    waitingListTicketTypes?: WaitingListTicketTypeCreateNestedManyWithoutTicketTypeInput
+  }
+
+  export type TicketTypeUncheckedCreateWithoutRefundedTicketsInput = {
+    id?: string
+    name: string
+    price: number
+    eventId: string
+    order?: number
+    tickets?: TicketUncheckedCreateNestedManyWithoutTicketTypeInput
+    waitingListTicketTypes?: WaitingListTicketTypeUncheckedCreateNestedManyWithoutTicketTypeInput
+  }
+
+  export type TicketTypeCreateOrConnectWithoutRefundedTicketsInput = {
+    where: TicketTypeWhereUniqueInput
+    create: XOR<TicketTypeCreateWithoutRefundedTicketsInput, TicketTypeUncheckedCreateWithoutRefundedTicketsInput>
+  }
+
+  export type CustomerUpsertWithoutRefundedTicketsInput = {
+    update: XOR<CustomerUpdateWithoutRefundedTicketsInput, CustomerUncheckedUpdateWithoutRefundedTicketsInput>
+    create: XOR<CustomerCreateWithoutRefundedTicketsInput, CustomerUncheckedCreateWithoutRefundedTicketsInput>
+    where?: CustomerWhereInput
+  }
+
+  export type CustomerUpdateToOneWithWhereWithoutRefundedTicketsInput = {
+    where?: CustomerWhereInput
+    data: XOR<CustomerUpdateWithoutRefundedTicketsInput, CustomerUncheckedUpdateWithoutRefundedTicketsInput>
+  }
+
+  export type CustomerUpdateWithoutRefundedTicketsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firstName?: StringFieldUpdateOperationsInput | string
+    lastName?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    isMember?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
+    emergencyContact?: StringFieldUpdateOperationsInput | string
+    tickets?: TicketUpdateManyWithoutCustomerNestedInput
+    waitingLists?: WaitingListUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type CustomerUncheckedUpdateWithoutRefundedTicketsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firstName?: StringFieldUpdateOperationsInput | string
+    lastName?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    isMember?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
+    emergencyContact?: StringFieldUpdateOperationsInput | string
+    tickets?: TicketUncheckedUpdateManyWithoutCustomerNestedInput
+    waitingLists?: WaitingListUncheckedUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type EventUpsertWithoutRefundedTicketsInput = {
+    update: XOR<EventUpdateWithoutRefundedTicketsInput, EventUncheckedUpdateWithoutRefundedTicketsInput>
+    create: XOR<EventCreateWithoutRefundedTicketsInput, EventUncheckedCreateWithoutRefundedTicketsInput>
+    where?: EventWhereInput
+  }
+
+  export type EventUpdateToOneWithWhereWithoutRefundedTicketsInput = {
+    where?: EventWhereInput
+    data: XOR<EventUpdateWithoutRefundedTicketsInput, EventUncheckedUpdateWithoutRefundedTicketsInput>
+  }
+
+  export type EventUpdateWithoutRefundedTicketsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    time?: StringFieldUpdateOperationsInput | string
+    location?: StringFieldUpdateOperationsInput | string
+    maxTickets?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bus?: BoolFieldUpdateOperationsInput | boolean
+    ticketTypes?: TicketTypeUpdateManyWithoutEventNestedInput
+    tickets?: TicketUpdateManyWithoutEventNestedInput
+    waitingLists?: WaitingListUpdateManyWithoutEventNestedInput
+  }
+
+  export type EventUncheckedUpdateWithoutRefundedTicketsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    time?: StringFieldUpdateOperationsInput | string
+    location?: StringFieldUpdateOperationsInput | string
+    maxTickets?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bus?: BoolFieldUpdateOperationsInput | boolean
+    ticketTypes?: TicketTypeUncheckedUpdateManyWithoutEventNestedInput
+    tickets?: TicketUncheckedUpdateManyWithoutEventNestedInput
+    waitingLists?: WaitingListUncheckedUpdateManyWithoutEventNestedInput
+  }
+
+  export type TicketTypeUpsertWithoutRefundedTicketsInput = {
+    update: XOR<TicketTypeUpdateWithoutRefundedTicketsInput, TicketTypeUncheckedUpdateWithoutRefundedTicketsInput>
+    create: XOR<TicketTypeCreateWithoutRefundedTicketsInput, TicketTypeUncheckedCreateWithoutRefundedTicketsInput>
+    where?: TicketTypeWhereInput
+  }
+
+  export type TicketTypeUpdateToOneWithWhereWithoutRefundedTicketsInput = {
+    where?: TicketTypeWhereInput
+    data: XOR<TicketTypeUpdateWithoutRefundedTicketsInput, TicketTypeUncheckedUpdateWithoutRefundedTicketsInput>
+  }
+
+  export type TicketTypeUpdateWithoutRefundedTicketsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    price?: IntFieldUpdateOperationsInput | number
+    order?: IntFieldUpdateOperationsInput | number
+    event?: EventUpdateOneRequiredWithoutTicketTypesNestedInput
+    tickets?: TicketUpdateManyWithoutTicketTypeNestedInput
+    waitingListTicketTypes?: WaitingListTicketTypeUpdateManyWithoutTicketTypeNestedInput
+  }
+
+  export type TicketTypeUncheckedUpdateWithoutRefundedTicketsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    price?: IntFieldUpdateOperationsInput | number
+    eventId?: StringFieldUpdateOperationsInput | string
+    order?: IntFieldUpdateOperationsInput | number
+    tickets?: TicketUncheckedUpdateManyWithoutTicketTypeNestedInput
+    waitingListTicketTypes?: WaitingListTicketTypeUncheckedUpdateManyWithoutTicketTypeNestedInput
   }
 
   export type TicketCreateManyCustomerInput = {
@@ -9886,8 +13899,9 @@ export namespace Prisma {
     eventId: string
     ticketTypeId: string
     quantity?: number
-    totalPrice: Decimal | DecimalJsLike | number | string
+    totalPrice: number
     status?: string
+    soldBy?: string | null
     purchaseDate?: Date | string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -9896,18 +13910,28 @@ export namespace Prisma {
   export type WaitingListCreateManyCustomerInput = {
     id?: string
     eventId: string
-    requestedTickets?: number
     status?: string
     notifiedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
 
+  export type RefundedTicketCreateManyCustomerInput = {
+    id?: string
+    eventId: string
+    ticketTypeId: string
+    totalPrice: number
+    refundDate?: Date | string
+    originalPurchaseDate: Date | string
+    createdAt?: Date | string
+  }
+
   export type TicketUpdateWithoutCustomerInput = {
     id?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    totalPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -9920,8 +13944,9 @@ export namespace Prisma {
     eventId?: StringFieldUpdateOperationsInput | string
     ticketTypeId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    totalPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -9932,8 +13957,9 @@ export namespace Prisma {
     eventId?: StringFieldUpdateOperationsInput | string
     ticketTypeId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    totalPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -9941,32 +13967,61 @@ export namespace Prisma {
 
   export type WaitingListUpdateWithoutCustomerInput = {
     id?: StringFieldUpdateOperationsInput | string
-    requestedTickets?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     event?: EventUpdateOneRequiredWithoutWaitingListsNestedInput
+    waitingListTicketTypes?: WaitingListTicketTypeUpdateManyWithoutWaitingListNestedInput
   }
 
   export type WaitingListUncheckedUpdateWithoutCustomerInput = {
     id?: StringFieldUpdateOperationsInput | string
     eventId?: StringFieldUpdateOperationsInput | string
-    requestedTickets?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    waitingListTicketTypes?: WaitingListTicketTypeUncheckedUpdateManyWithoutWaitingListNestedInput
+  }
+
+  export type WaitingListUncheckedUpdateManyWithoutCustomerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    eventId?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     notifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type WaitingListUncheckedUpdateManyWithoutCustomerInput = {
+  export type RefundedTicketUpdateWithoutCustomerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
+    refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    event?: EventUpdateOneRequiredWithoutRefundedTicketsNestedInput
+    ticketType?: TicketTypeUpdateOneRequiredWithoutRefundedTicketsNestedInput
+  }
+
+  export type RefundedTicketUncheckedUpdateWithoutCustomerInput = {
     id?: StringFieldUpdateOperationsInput | string
     eventId?: StringFieldUpdateOperationsInput | string
-    requestedTickets?: IntFieldUpdateOperationsInput | number
-    status?: StringFieldUpdateOperationsInput | string
-    notifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ticketTypeId?: StringFieldUpdateOperationsInput | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
+    refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RefundedTicketUncheckedUpdateManyWithoutCustomerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    eventId?: StringFieldUpdateOperationsInput | string
+    ticketTypeId?: StringFieldUpdateOperationsInput | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
+    refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type TicketTypeCreateManyEventInput = {
@@ -9981,8 +14036,9 @@ export namespace Prisma {
     customerId: string
     ticketTypeId: string
     quantity?: number
-    totalPrice: Decimal | DecimalJsLike | number | string
+    totalPrice: number
     status?: string
+    soldBy?: string | null
     purchaseDate?: Date | string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -9991,11 +14047,20 @@ export namespace Prisma {
   export type WaitingListCreateManyEventInput = {
     id?: string
     customerId: string
-    requestedTickets?: number
     status?: string
     notifiedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type RefundedTicketCreateManyEventInput = {
+    id?: string
+    customerId: string
+    ticketTypeId: string
+    totalPrice: number
+    refundDate?: Date | string
+    originalPurchaseDate: Date | string
+    createdAt?: Date | string
   }
 
   export type TicketTypeUpdateWithoutEventInput = {
@@ -10004,6 +14069,8 @@ export namespace Prisma {
     price?: IntFieldUpdateOperationsInput | number
     order?: IntFieldUpdateOperationsInput | number
     tickets?: TicketUpdateManyWithoutTicketTypeNestedInput
+    refundedTickets?: RefundedTicketUpdateManyWithoutTicketTypeNestedInput
+    waitingListTicketTypes?: WaitingListTicketTypeUpdateManyWithoutTicketTypeNestedInput
   }
 
   export type TicketTypeUncheckedUpdateWithoutEventInput = {
@@ -10012,6 +14079,8 @@ export namespace Prisma {
     price?: IntFieldUpdateOperationsInput | number
     order?: IntFieldUpdateOperationsInput | number
     tickets?: TicketUncheckedUpdateManyWithoutTicketTypeNestedInput
+    refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutTicketTypeNestedInput
+    waitingListTicketTypes?: WaitingListTicketTypeUncheckedUpdateManyWithoutTicketTypeNestedInput
   }
 
   export type TicketTypeUncheckedUpdateManyWithoutEventInput = {
@@ -10024,8 +14093,9 @@ export namespace Prisma {
   export type TicketUpdateWithoutEventInput = {
     id?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    totalPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -10038,8 +14108,9 @@ export namespace Prisma {
     customerId?: StringFieldUpdateOperationsInput | string
     ticketTypeId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    totalPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -10050,8 +14121,9 @@ export namespace Prisma {
     customerId?: StringFieldUpdateOperationsInput | string
     ticketTypeId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    totalPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -10059,32 +14131,61 @@ export namespace Prisma {
 
   export type WaitingListUpdateWithoutEventInput = {
     id?: StringFieldUpdateOperationsInput | string
-    requestedTickets?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
     notifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     customer?: CustomerUpdateOneRequiredWithoutWaitingListsNestedInput
+    waitingListTicketTypes?: WaitingListTicketTypeUpdateManyWithoutWaitingListNestedInput
   }
 
   export type WaitingListUncheckedUpdateWithoutEventInput = {
     id?: StringFieldUpdateOperationsInput | string
     customerId?: StringFieldUpdateOperationsInput | string
-    requestedTickets?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    waitingListTicketTypes?: WaitingListTicketTypeUncheckedUpdateManyWithoutWaitingListNestedInput
+  }
+
+  export type WaitingListUncheckedUpdateManyWithoutEventInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    customerId?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     notifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type WaitingListUncheckedUpdateManyWithoutEventInput = {
+  export type RefundedTicketUpdateWithoutEventInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
+    refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutRefundedTicketsNestedInput
+    ticketType?: TicketTypeUpdateOneRequiredWithoutRefundedTicketsNestedInput
+  }
+
+  export type RefundedTicketUncheckedUpdateWithoutEventInput = {
     id?: StringFieldUpdateOperationsInput | string
     customerId?: StringFieldUpdateOperationsInput | string
-    requestedTickets?: IntFieldUpdateOperationsInput | number
-    status?: StringFieldUpdateOperationsInput | string
-    notifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ticketTypeId?: StringFieldUpdateOperationsInput | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
+    refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RefundedTicketUncheckedUpdateManyWithoutEventInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    customerId?: StringFieldUpdateOperationsInput | string
+    ticketTypeId?: StringFieldUpdateOperationsInput | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
+    refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type TicketCreateManyTicketTypeInput = {
@@ -10092,9 +14193,28 @@ export namespace Prisma {
     customerId: string
     eventId: string
     quantity?: number
-    totalPrice: Decimal | DecimalJsLike | number | string
+    totalPrice: number
     status?: string
+    soldBy?: string | null
     purchaseDate?: Date | string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type RefundedTicketCreateManyTicketTypeInput = {
+    id?: string
+    customerId: string
+    eventId: string
+    totalPrice: number
+    refundDate?: Date | string
+    originalPurchaseDate: Date | string
+    createdAt?: Date | string
+  }
+
+  export type WaitingListTicketTypeCreateManyTicketTypeInput = {
+    id?: string
+    waitingListId: string
+    requestedTickets?: number
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -10102,8 +14222,9 @@ export namespace Prisma {
   export type TicketUpdateWithoutTicketTypeInput = {
     id?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    totalPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -10116,8 +14237,9 @@ export namespace Prisma {
     customerId?: StringFieldUpdateOperationsInput | string
     eventId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    totalPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -10128,9 +14250,96 @@ export namespace Prisma {
     customerId?: StringFieldUpdateOperationsInput | string
     eventId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
-    totalPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RefundedTicketUpdateWithoutTicketTypeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
+    refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    customer?: CustomerUpdateOneRequiredWithoutRefundedTicketsNestedInput
+    event?: EventUpdateOneRequiredWithoutRefundedTicketsNestedInput
+  }
+
+  export type RefundedTicketUncheckedUpdateWithoutTicketTypeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    customerId?: StringFieldUpdateOperationsInput | string
+    eventId?: StringFieldUpdateOperationsInput | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
+    refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RefundedTicketUncheckedUpdateManyWithoutTicketTypeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    customerId?: StringFieldUpdateOperationsInput | string
+    eventId?: StringFieldUpdateOperationsInput | string
+    totalPrice?: IntFieldUpdateOperationsInput | number
+    refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WaitingListTicketTypeUpdateWithoutTicketTypeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    requestedTickets?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    waitingList?: WaitingListUpdateOneRequiredWithoutWaitingListTicketTypesNestedInput
+  }
+
+  export type WaitingListTicketTypeUncheckedUpdateWithoutTicketTypeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    waitingListId?: StringFieldUpdateOperationsInput | string
+    requestedTickets?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WaitingListTicketTypeUncheckedUpdateManyWithoutTicketTypeInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    waitingListId?: StringFieldUpdateOperationsInput | string
+    requestedTickets?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WaitingListTicketTypeCreateManyWaitingListInput = {
+    id?: string
+    ticketTypeId: string
+    requestedTickets?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type WaitingListTicketTypeUpdateWithoutWaitingListInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    requestedTickets?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    ticketType?: TicketTypeUpdateOneRequiredWithoutWaitingListTicketTypesNestedInput
+  }
+
+  export type WaitingListTicketTypeUncheckedUpdateWithoutWaitingListInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    ticketTypeId?: StringFieldUpdateOperationsInput | string
+    requestedTickets?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type WaitingListTicketTypeUncheckedUpdateManyWithoutWaitingListInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    ticketTypeId?: StringFieldUpdateOperationsInput | string
+    requestedTickets?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

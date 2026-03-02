@@ -24,9 +24,12 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
 		notFound();
 	}
 
-	const nonRefundedTickets = customer.tickets.filter((ticket) => ticket.status !== "refunded");
-	const totalSpent = nonRefundedTickets.reduce((sum, ticket) => sum + Number(ticket.totalPrice), 0);
-	const maxTickets = nonRefundedTickets.reduce((sum, ticket) => sum + ticket.quantity, 0);
+	// Only count active and pending return tickets (not refunded)
+	const activeAndPendingTickets = customer.tickets.filter(
+		(ticket) => ticket.status === "active" || ticket.status === "rückgabe",
+	);
+	const totalSpent = activeAndPendingTickets.reduce((sum, ticket) => sum + Number(ticket.totalPrice), 0);
+	const maxTickets = activeAndPendingTickets.reduce((sum, ticket) => sum + ticket.quantity, 0);
 	const activeTickets = customer.tickets.filter((ticket) => ticket.status === "active");
 
 	return (
@@ -112,8 +115,8 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
 
 			<Card>
 				<CardHeader>
-					<CardTitle>Ticket-Historie</CardTitle>
-					<CardDescription>Alle Ticket-Käufe von diesem Kunden ({customer.tickets.length} Käufe)</CardDescription>
+					<CardTitle>Aktive Tickets</CardTitle>
+					<CardDescription>Aktuelle und ausstehende Tickets ({customer.tickets.length})</CardDescription>
 				</CardHeader>
 				<CardContent>
 					{customer.tickets.length === 0 ? (
@@ -152,16 +155,20 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
 												className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${
 													ticket.status === "active"
 														? "bg-green-50 text-green-700"
-														: ticket.status === "cancelled"
-															? "bg-red-50 text-red-700"
-															: "bg-yellow-50 text-yellow-700"
+														: ticket.status === "rückgabe"
+															? "bg-yellow-50 text-yellow-700"
+															: ticket.status === "refunded"
+																? "bg-gray-50 text-gray-700"
+																: "bg-red-50 text-red-700"
 												}`}
 											>
 												{ticket.status === "active"
 													? "Aktiv"
-													: ticket.status === "cancelled"
-														? "Storniert"
-														: "Erstattet"}
+													: ticket.status === "rückgabe"
+														? "Rückgabe"
+														: ticket.status === "refunded"
+															? "Erstattet"
+															: "Storniert"}
 											</span>
 										</TableCell>
 										<TableCell>{formatDate(ticket.purchaseDate)}</TableCell>
@@ -172,6 +179,54 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
 					)}
 				</CardContent>
 			</Card>
+
+			{customer.refundedTickets && customer.refundedTickets.length > 0 && (
+				<Card>
+					<CardHeader>
+						<CardTitle>Erstattete Tickets</CardTitle>
+						<CardDescription>Rückerstattete Tickets ({customer.refundedTickets.length})</CardDescription>
+					</CardHeader>
+					<CardContent>
+						<Table>
+							<TableHeader>
+								<TableRow>
+									<TableHead>Veranstaltung</TableHead>
+									<TableHead>Datum</TableHead>
+									<TableHead>Ticket-Typ</TableHead>
+									<TableHead>Preis</TableHead>
+									<TableHead>Kaufdatum</TableHead>
+									<TableHead>Rückerstattungsdatum</TableHead>
+								</TableRow>
+							</TableHeader>
+							<TableBody>
+								{customer.refundedTickets.map((refund) => (
+									<TableRow key={refund.id} className="opacity-60">
+										<TableCell>
+											<Link href={`/veranstaltungen/${refund.eventId}`} className="font-medium hover:underline">
+												{refund.event.title}
+											</Link>
+											<div className="text-sm text-muted-foreground">{refund.event.location}</div>
+										</TableCell>
+										<TableCell>
+											<div>{formatDate(refund.event.date)}</div>
+											<div className="text-sm text-muted-foreground">{refund.event.time}</div>
+										</TableCell>
+										<TableCell>{refund.ticketType.name}</TableCell>
+										<TableCell>{formatCurrency(Number(refund.totalPrice))}</TableCell>
+										<TableCell>{formatDate(refund.originalPurchaseDate)}</TableCell>
+										<TableCell>
+											<div>{formatDate(refund.refundDate)}</div>
+											<span className="inline-flex items-center rounded-full px-2 py-1 text-xs font-medium bg-gray-50 text-gray-700">
+												Erstattet
+											</span>
+										</TableCell>
+									</TableRow>
+								))}
+							</TableBody>
+						</Table>
+					</CardContent>
+				</Card>
+			)}
 		</div>
 	);
 }

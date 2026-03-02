@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import type * as z from "zod";
 import prisma from "@/prisma/client";
-import { createTicketSchema, updateTicketSchema } from "../schemas";
+import type { Prisma } from "../generated/prisma";
+import { createTicketSchema, sellTicketSchema, updateTicketSchema } from "../schemas";
 
 export const createTicketTypeAction = async (data: { eventId: string; title: string; price: string }) => {
 	try {
@@ -51,6 +53,30 @@ export const updateTicketTypeOrderAction = async (ticketTypeUpdates: { id: strin
 
 export const deleteTicketTypeAction = async (id: string, eventId: string) => {
 	try {
+		// Check if any tickets have been sold with this ticket type
+		const soldTicketsCount = await prisma.ticket.count({
+			where: { ticketTypeId: id },
+		});
+
+		if (soldTicketsCount > 0) {
+			return {
+				success: false,
+				error: `Dieser Ticket-Typ kann nicht gelöscht werden, da bereits ${soldTicketsCount} Ticket(s) verkauft wurden.`,
+			};
+		}
+
+		// Check if any waiting list entries reference this ticket type
+		const waitingListCount = await prisma.waitingListTicketType.count({
+			where: { ticketTypeId: id },
+		});
+
+		if (waitingListCount > 0) {
+			return {
+				success: false,
+				error: `Dieser Ticket-Typ kann nicht gelöscht werden, da er in ${waitingListCount} Wartelisten-Einträgen verwendet wird.`,
+			};
+		}
+
 		await prisma.ticketType.delete({
 			where: { id },
 		});
@@ -63,12 +89,7 @@ export const deleteTicketTypeAction = async (id: string, eventId: string) => {
 	}
 };
 
-export const updateTicketTypeAction = async (data: {
-	id: string;
-	eventId: string;
-	title: string;
-	price: string;
-}) => {
+export const updateTicketTypeAction = async (data: { id: string; eventId: string; title: string; price: string }) => {
 	try {
 		const validatedData = updateTicketSchema.parse(data);
 		const updatedTicketType = await prisma.ticketType.update({
@@ -84,5 +105,452 @@ export const updateTicketTypeAction = async (data: {
 	} catch (error) {
 		console.error("Error updating ticket type:", error);
 		return { success: false, error: "Fehler beim Aktualisieren des Ticket-Typs." };
+	}
+};
+
+export const sellTicket = async (data: z.infer<typeof sellTicketSchema>) => {
+	try {
+		// 1. Validate input
+		const validated = sellTicketSchema.parse(data);
+
+		// 2. Fetch event to check bus and capacity
+		const event = await prisma.event.findUnique({
+			where: { id: validated.eventId },
+			include: {
+				ticketTypes: true,
+				tickets: { select: { quantity: true, status: true } },
+			},
+		});
+
+		if (!event) return { success: false, error: "Event nicht gefunden" };
+
+		// 3. Get ticket type and calculate price
+		const ticketType = event.ticketTypes.find((t) => t.id === validated.ticketTypeId);
+		if (!ticketType) return { success: false, error: "Tickettyp nicht gefunden" };
+
+		// 4. Business rule: Check if bus tour and customer already has ticket
+		if (event.bus) {
+			const existingTicket = await prisma.ticket.findFirst({
+				where: {
+					eventId: validated.eventId,
+					customerId: validated.customerId,
+					status: "active",
+				},
+			});
+
+			if (existingTicket) {
+				return {
+					success: false,
+					error: "Dieser Kunde hat bereits ein Ticket für diese Busfahrt",
+				};
+			}
+		}
+
+		// 5. Check capacity (only count active tickets)
+		const soldCount = event.tickets.filter((t) => t.status === "active").reduce((sum, t) => sum + t.quantity, 0);
+		if (soldCount + validated.quantity > event.maxTickets) {
+			return {
+				success: false,
+				error: "Nicht genügend Tickets verfügbar",
+			};
+		}
+
+		// 6. Create individual tickets (one database record per ticket)
+		const purchaseDate = new Date();
+		const tickets = await prisma.$transaction(
+			Array.from({ length: validated.quantity }).map(() =>
+				prisma.ticket.create({
+					data: {
+						customerId: validated.customerId,
+						eventId: validated.eventId,
+						ticketTypeId: validated.ticketTypeId,
+						quantity: 1, // Always 1 per ticket
+						totalPrice: ticketType.price,
+						status: "active",
+						soldBy: validated.soldBy || null,
+						purchaseDate: purchaseDate,
+					},
+				}),
+			),
+		);
+
+		// 7. Revalidate page
+		revalidatePath(`/veranstaltungen/${validated.eventId}`);
+
+		return { success: true, tickets };
+	} catch (error) {
+		console.error("Error selling ticket:", error);
+		return { success: false, error: "Fehler beim Verkauf des Tickets" };
+	}
+};
+
+export const markTicketForReturn = async (ticketId: string, eventId: string) => {
+	try {
+		const ticket = await prisma.ticket.update({
+			where: { id: ticketId },
+			data: { status: "rückgabe" },
+		});
+
+		revalidatePath(`/veranstaltungen/${eventId}`);
+
+		return { success: true, ticket };
+	} catch (error) {
+		console.error("Error marking ticket for return:", error);
+		return { success: false, error: "Fehler beim Markieren des Tickets" };
+	}
+};
+
+export const markTicketsForReturn = async (ticketIds: string[], eventId: string) => {
+	try {
+		await prisma.ticket.updateMany({
+			where: { id: { in: ticketIds } },
+			data: { status: "rückgabe" },
+		});
+
+		revalidatePath(`/veranstaltungen/${eventId}`);
+
+		return { success: true };
+	} catch (error) {
+		console.error("Error marking tickets for return:", error);
+		return { success: false, error: "Fehler beim Markieren der Tickets" };
+	}
+};
+
+export const completeTicketRefund = async (data: {
+	ticketId: string;
+	eventId: string;
+	waitingListCustomerId: string;
+}) => {
+	try {
+		// Get the original ticket
+		const originalTicket = await prisma.ticket.findUnique({
+			where: { id: data.ticketId },
+			include: { ticketType: true },
+		});
+
+		if (!originalTicket) {
+			return { success: false, error: "Ticket nicht gefunden" };
+		}
+
+		if (originalTicket.status !== "rückgabe") {
+			return { success: false, error: "Ticket ist nicht als Rückgabe markiert" };
+		}
+
+		// Get waiting list entry with all ticket types
+		const waitingListEntry = await prisma.waitingList.findUnique({
+			where: {
+				customerId_eventId: {
+					customerId: data.waitingListCustomerId,
+					eventId: data.eventId,
+				},
+			},
+			include: {
+				waitingListTicketTypes: {
+					orderBy: { requestedTickets: "desc" },
+				},
+			},
+		});
+
+		if (!waitingListEntry) {
+			return { success: false, error: "Kunde nicht auf der Warteliste gefunden" };
+		}
+
+		// Calculate total requested tickets across all types
+		const totalRequested = waitingListEntry.waitingListTicketTypes.reduce(
+			(sum, wltt) => sum + wltt.requestedTickets,
+			0,
+		);
+
+		// Intelligent type matching: Try to find a match with the original ticket type first
+		let ticketTypeToAssign = waitingListEntry.waitingListTicketTypes.find(
+			(wltt) => wltt.ticketTypeId === originalTicket.ticketTypeId && wltt.requestedTickets > 0,
+		);
+
+		// If no match found, fall back to first available ticket type
+		if (!ticketTypeToAssign) {
+			ticketTypeToAssign = waitingListEntry.waitingListTicketTypes.find((wltt) => wltt.requestedTickets > 0);
+		}
+
+		if (!ticketTypeToAssign) {
+			return { success: false, error: "Keine Tickettypen in der Warteliste gefunden" };
+		}
+
+		// Get the ticket type details for price
+		const newTicketType = await prisma.ticketType.findUnique({
+			where: { id: ticketTypeToAssign.ticketTypeId },
+		});
+
+		if (!newTicketType) {
+			return { success: false, error: "Tickettyp nicht gefunden" };
+		}
+
+		// Transaction: Create refund record, transfer ticket to new customer with new type, update/remove from waiting list
+		const operations: Prisma.PrismaPromise<unknown>[] = [
+			// Create refunded ticket record for original customer's history
+			prisma.refundedTicket.create({
+				data: {
+					customerId: originalTicket.customerId,
+					eventId: data.eventId,
+					ticketTypeId: originalTicket.ticketTypeId,
+					totalPrice: originalTicket.totalPrice.valueOf(),
+					originalPurchaseDate: originalTicket.purchaseDate,
+					refundDate: new Date(),
+				},
+			}),
+			// Transfer ticket to waiting list customer and change to requested ticket type
+			prisma.ticket.update({
+				where: { id: data.ticketId },
+				data: {
+					customerId: data.waitingListCustomerId,
+					ticketTypeId: newTicketType.id,
+					totalPrice: newTicketType.price,
+					status: "active",
+				},
+			}),
+		];
+
+		// Handle partial fulfillment: reduce total by 1 ticket
+		if (totalRequested > 1) {
+			// Reduce the assigned ticket type
+			if (ticketTypeToAssign.requestedTickets > 1) {
+				// Reduce quantity by 1
+				operations.push(
+					prisma.waitingListTicketType.update({
+						where: { id: ticketTypeToAssign.id },
+						data: {
+							requestedTickets: ticketTypeToAssign.requestedTickets - 1,
+						},
+					}),
+				);
+			} else {
+				// Remove this ticket type (quantity is 1)
+				operations.push(
+					prisma.waitingListTicketType.delete({
+						where: { id: ticketTypeToAssign.id },
+					}),
+				);
+			}
+		} else {
+			// Fully satisfied - remove entire waiting list entry with all ticket types
+			operations.push(
+				prisma.waitingList.delete({
+					where: { id: waitingListEntry.id },
+				}),
+			);
+		}
+
+		await prisma.$transaction(operations);
+
+		revalidatePath(`/veranstaltungen/${data.eventId}`);
+
+		return { success: true };
+	} catch (error) {
+		console.error("Error completing refund:", error);
+		return { success: false, error: "Fehler beim Abschließen der Rückerstattung" };
+	}
+};
+
+export const completeTicketRefunds = async (data: {
+	ticketIds: string[];
+	eventId: string;
+	waitingListCustomerIds: string[];
+}) => {
+	try {
+		// Get all tickets being refunded and sort by purchase date to maintain ticket number order
+		const tickets = await prisma.ticket.findMany({
+			where: { id: { in: data.ticketIds } },
+			include: { ticketType: true },
+			orderBy: { purchaseDate: "asc" },
+		});
+
+		// Validate all tickets are marked for return
+		const invalidTickets = tickets.filter((t) => t.status !== "rückgabe");
+		if (invalidTickets.length > 0) {
+			return {
+				success: false,
+				error: "Alle Tickets müssen als Rückgabe markiert sein",
+			};
+		}
+
+		// Get waiting list entries for selected customers with all ticket types
+		const waitingListEntries = await prisma.waitingList.findMany({
+			where: {
+				customerId: { in: data.waitingListCustomerIds },
+				eventId: data.eventId,
+			},
+			include: {
+				waitingListTicketTypes: {
+					orderBy: { requestedTickets: "desc" },
+				},
+			},
+		});
+
+		// Calculate total requested tickets across all types for each entry
+		const entriesWithTotals = waitingListEntries.map((entry) => ({
+			...entry,
+			totalRequested: entry.waitingListTicketTypes.reduce((sum, wltt) => sum + wltt.requestedTickets, 0),
+		}));
+
+		// Calculate grand total requested
+		const totalRequested = entriesWithTotals.reduce((sum, entry) => sum + entry.totalRequested, 0);
+
+		// Fetch all ticket types to get prices
+		const ticketTypesMap = new Map();
+		const allTicketTypeIds = entriesWithTotals.flatMap((e) =>
+			e.waitingListTicketTypes.map((wltt) => wltt.ticketTypeId),
+		);
+		const ticketTypesData = await prisma.ticketType.findMany({
+			where: { id: { in: allTicketTypeIds } },
+		});
+		for (const tt of ticketTypesData) {
+			ticketTypesMap.set(tt.id, tt);
+		}
+
+		// Distribute tickets to customers based on their total requested amounts
+		// Supports partial fulfillment: if customer wants 2 but only 1 available, give 1 and update waiting list
+		const refundRecords: any[] = [];
+		const ticketTransfers: any[] = [];
+		const ticketTypeUpdates: any[] = [];
+		const ticketTypeDeletes: string[] = [];
+		const fulfilledCustomerIds: string[] = [];
+		let ticketIndex = 0;
+
+		for (const entry of entriesWithTotals) {
+			const ticketsToGive = Math.min(entry.totalRequested, tickets.length - ticketIndex);
+
+			// Track remaining quantities for each ticket type during this entry's processing
+			const remainingQuantities = new Map(
+				entry.waitingListTicketTypes.map((wltt) => [wltt.ticketTypeId, wltt.requestedTickets]),
+			);
+
+			let ticketsGivenForEntry = 0;
+
+			while (ticketsGivenForEntry < ticketsToGive && ticketIndex < tickets.length) {
+				const originalTicket = tickets[ticketIndex];
+
+				// Intelligent type matching: Try to find a match with the original ticket type first
+				let selectedWltt = entry.waitingListTicketTypes.find((wltt) => {
+					const qty = remainingQuantities.get(wltt.ticketTypeId) ?? 0;
+					return wltt.ticketTypeId === originalTicket.ticketTypeId && qty > 0;
+				});
+
+				// If no match found, fall back to first available ticket type with remaining quantity
+				if (!selectedWltt) {
+					selectedWltt = entry.waitingListTicketTypes.find((wltt) => {
+						const qty = remainingQuantities.get(wltt.ticketTypeId) ?? 0;
+						return qty > 0;
+					});
+				}
+
+				if (!selectedWltt) break;
+
+				// Reduce the remaining quantity for this ticket type
+				const currentRemaining = remainingQuantities.get(selectedWltt.ticketTypeId) ?? 0;
+				remainingQuantities.set(selectedWltt.ticketTypeId, currentRemaining - 1);
+
+				// Get the ticket type for this assignment
+				const newTicketType = ticketTypesMap.get(selectedWltt.ticketTypeId);
+				if (!newTicketType) {
+					ticketIndex++;
+					continue;
+				}
+
+				// Create refund record for original customer
+				refundRecords.push({
+					customerId: originalTicket.customerId,
+					eventId: data.eventId,
+					ticketTypeId: originalTicket.ticketTypeId,
+					totalPrice: originalTicket.totalPrice.valueOf(),
+					originalPurchaseDate: originalTicket.purchaseDate,
+					refundDate: new Date(),
+				});
+
+				// Transfer ticket to new customer with new ticket type
+				ticketTransfers.push(
+					prisma.ticket.update({
+						where: { id: originalTicket.id },
+						data: {
+							customerId: entry.customerId,
+							ticketTypeId: newTicketType.id,
+							totalPrice: newTicketType.price,
+							status: "active",
+						},
+					}),
+				);
+
+				ticketsGivenForEntry++;
+				ticketIndex++;
+			}
+
+			// Update or remove from waiting list based on fulfillment
+			if (ticketsToGive >= entry.totalRequested) {
+				// Fully satisfied - mark for removal from waiting list
+				fulfilledCustomerIds.push(entry.customerId);
+			} else {
+				// Partially satisfied - reduce ticket type quantities based on what was actually used
+				for (const wltt of entry.waitingListTicketTypes) {
+					const originalRequested = wltt.requestedTickets;
+					const remaining = remainingQuantities.get(wltt.ticketTypeId) || 0;
+					const consumed = originalRequested - remaining;
+
+					if (consumed <= 0) continue;
+
+					if (remaining <= 0) {
+						// Delete this ticket type entirely (all consumed)
+						ticketTypeDeletes.push(wltt.id);
+					} else {
+						// Reduce quantity to remaining amount
+						ticketTypeUpdates.push(
+							prisma.waitingListTicketType.update({
+								where: { id: wltt.id },
+								data: {
+									requestedTickets: remaining,
+								},
+							}),
+						);
+					}
+				}
+			}
+
+			if (ticketIndex >= tickets.length) break;
+		}
+
+		// Process refunds in a transaction
+		await prisma.$transaction([
+			// Create refund records for original customers' history
+			...refundRecords.map((refundData) => prisma.refundedTicket.create({ data: refundData })),
+			// Transfer tickets to new customers
+			...ticketTransfers,
+			// Update ticket type quantities for partially fulfilled requests
+			...ticketTypeUpdates,
+			// Delete fully consumed ticket types
+			...(ticketTypeDeletes.length > 0
+				? [
+						prisma.waitingListTicketType.deleteMany({
+							where: {
+								id: { in: ticketTypeDeletes },
+							},
+						}),
+					]
+				: []),
+			// Remove fully fulfilled customers from waiting list
+			...(fulfilledCustomerIds.length > 0
+				? [
+						prisma.waitingList.deleteMany({
+							where: {
+								customerId: { in: fulfilledCustomerIds },
+								eventId: data.eventId,
+							},
+						}),
+					]
+				: []),
+		]);
+
+		revalidatePath(`/veranstaltungen/${data.eventId}`);
+
+		return { success: true };
+	} catch (error) {
+		console.error("Error completing batch refund:", error);
+		return { success: false, error: "Fehler beim Abschließen der Rückerstattungen" };
 	}
 };

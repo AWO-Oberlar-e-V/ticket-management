@@ -60,7 +60,7 @@ export function DeleteConfirmationDialog({
 							handleConfirm();
 						}}
 						disabled={isDeleting}
-						className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+						className="bg-destructive text-background hover:bg-destructive/90"
 					>
 						{isDeleting ? "Wird gelöscht..." : "Löschen"}
 					</AlertDialogAction>

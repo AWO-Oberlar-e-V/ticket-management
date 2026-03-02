@@ -33,6 +33,7 @@ export function CustomerForm({
 					lastName: customer.lastName,
 					email: customer.email,
 					phone: customer.phone,
+					emergencyContact: customer.emergencyContact,
 					isMember: customer.isMember,
 					mobilityAid: customer.mobilityAid,
 				}
@@ -41,6 +42,7 @@ export function CustomerForm({
 			firstName: "",
 			lastName: "",
 			email: "",
+			emergencyContact: "",
 			phone: "",
 			isMember: false,
 			mobilityAid: "NONE",
@@ -97,6 +99,13 @@ export function CustomerForm({
 						label="Telefonnummer"
 						type="input"
 						inputProps={{ placeholder: "Telefonnummer eingeben", type: "tel" }}
+					/>
+					<FormField
+						control={form.control}
+						name="emergencyContact"
+						label="Notfallkontakt"
+						type="input"
+						inputProps={{ placeholder: "Notfallkontakt eingeben" }}
 					/>
 					<FormField
 						control={form.control}
