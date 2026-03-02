@@ -26,6 +26,7 @@ export default function CreateEventForm({ onSuccessAction: setOpen }: { onSucces
 			time: "",
 			location: "",
 			maxTickets: "",
+			bus: false,
 			ticketTypes: [{ name: "Erwachsene", price: "" }],
 		},
 	});
@@ -99,6 +100,7 @@ export default function CreateEventForm({ onSuccessAction: setOpen }: { onSucces
 							min: "1",
 						}}
 					/>
+					<FormField control={form.control} name="bus" label="Busfahrt" type="checkbox" />
 				</FieldGroup>
 
 				<Separator className="my-6" />

@@ -10,6 +10,21 @@ export const getCustomers = async () => {
 	return customers;
 };
 
+export const getCustomersForCombobox = async () => {
+	const customers = await prisma.customer.findMany({
+		select: {
+			id: true,
+			firstName: true,
+			lastName: true,
+			phone: true,
+			isMember: true,
+		},
+		orderBy: { lastName: "asc" },
+	});
+
+	return customers;
+};
+
 export const getCustomerById = async (customerId: string) => {
 	const customer = await prisma.customer.findUnique({
 		where: { id: customerId },
@@ -18,6 +33,15 @@ export const getCustomerById = async (customerId: string) => {
 				include: {
 					event: true,
 					ticketType: true,
+				},
+			},
+			refundedTickets: {
+				include: {
+					event: true,
+					ticketType: true,
+				},
+				orderBy: {
+					refundDate: "desc",
 				},
 			},
 		},

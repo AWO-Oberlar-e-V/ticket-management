@@ -1,0 +1,205 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
+import type * as z from "zod";
+import { CustomerCombobox } from "@/components/customer/customer-combobox";
+import { QuickCreateCustomerDialog } from "@/components/customer/quick-create-customer-dialog";
+import { Button } from "@/components/ui/button";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { getCustomersForCombobox } from "@/lib/actions/customers";
+import { sellTicket } from "@/lib/actions/tickets";
+import { sellTicketSchema } from "@/lib/schemas";
+
+type Customer = {
+	id: string;
+	firstName: string;
+	lastName: string;
+	phone: string;
+	isMember: boolean;
+};
+
+type TicketType = {
+	id: string;
+	name: string;
+	price: number;
+};
+
+type Event = {
+	id: string;
+	bus: boolean;
+	ticketTypes: TicketType[];
+	remainingCapacity: number;
+};
+
+interface SellTicketFormProps {
+	event: Event;
+	onSuccessAction?: (open: boolean) => void;
+}
+
+export default function SellTicketForm({ event, onSuccessAction }: SellTicketFormProps) {
+	const [customers, setCustomers] = useState<Customer[]>([]);
+	const [isLoading, setIsLoading] = useState(false);
+
+	const loadCustomers = async () => {
+		const data = await getCustomersForCombobox();
+		setCustomers(data);
+	};
+
+	useEffect(() => {
+		loadCustomers();
+	}, []);
+
+	const handleCustomerCreated = (customerId: string) => {
+		// Reload customers and select the newly created one
+		loadCustomers().then(() => {
+			form.setValue("customerId", customerId, { shouldValidate: false });
+			form.clearErrors("customerId");
+		});
+	};
+
+	const form = useForm<z.infer<typeof sellTicketSchema>>({
+		resolver: zodResolver(sellTicketSchema),
+		defaultValues: {
+			eventId: event.id,
+			customerId: "",
+			ticketTypeId: "",
+			quantity: event.bus ? 1 : 1,
+			soldBy: "",
+		},
+	});
+
+	const selectedTicketTypeId = form.watch("ticketTypeId");
+	const quantity = form.watch("quantity");
+
+	const selectedTicketType = event.ticketTypes.find((t) => t.id === selectedTicketTypeId);
+	const totalPrice = selectedTicketType ? selectedTicketType.price * quantity : 0;
+
+	const onSubmit = async (data: z.infer<typeof sellTicketSchema>) => {
+		setIsLoading(true);
+		try {
+			const result = await sellTicket(data);
+
+			if (result.success) {
+				toast.success("Ticket erfolgreich verkauft");
+				form.reset();
+				onSuccessAction?.(false);
+			} else {
+				toast.error(result.error || "Fehler beim Verkauf des Tickets");
+			}
+		} catch (error) {
+			console.error("Error selling ticket:", error);
+			toast.error("Ein unerwarteter Fehler ist aufgetreten");
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	return (
+		<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+			<Controller
+				control={form.control}
+				name="customerId"
+				render={({ field, fieldState }) => (
+					<Field data-invalid={fieldState.invalid}>
+						<div className="flex items-center justify-between">
+							<FieldLabel htmlFor={field.name}>Kunde</FieldLabel>
+							<QuickCreateCustomerDialog onCustomerCreated={handleCustomerCreated} />
+						</div>
+						<CustomerCombobox
+							customers={customers}
+							value={field.value}
+							onValueChange={field.onChange}
+							disabled={isLoading}
+						/>
+						{fieldState.invalid && <FieldError>{fieldState.error?.message}</FieldError>}
+					</Field>
+				)}
+			/>
+
+			<Controller
+				control={form.control}
+				name="ticketTypeId"
+				render={({ field, fieldState }) => (
+					<Field data-invalid={fieldState.invalid}>
+						<FieldLabel htmlFor={field.name}>Tickettyp</FieldLabel>
+						<Select onValueChange={field.onChange} value={field.value} disabled={isLoading}>
+							<SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
+								<SelectValue placeholder="Tickettyp auswählen" />
+							</SelectTrigger>
+							<SelectContent>
+								{event.ticketTypes.map((ticketType) => (
+									<SelectItem key={ticketType.id} value={ticketType.id}>
+										{ticketType.name} - {ticketType.price.toFixed(2)}€
+									</SelectItem>
+								))}
+							</SelectContent>
+						</Select>
+						{fieldState.invalid && <FieldError>{fieldState.error?.message}</FieldError>}
+					</Field>
+				)}
+			/>
+
+			<Controller
+				control={form.control}
+				name="quantity"
+				render={({ field, fieldState }) => (
+					<Field data-invalid={fieldState.invalid}>
+						<FieldLabel htmlFor={field.name}>Anzahl</FieldLabel>
+						<Input
+							type="number"
+							{...field}
+							id={field.name}
+							value={field.value}
+							onChange={(e) => field.onChange(Number(e.target.value))}
+							disabled={event.bus || isLoading}
+							min={1}
+							max={event.remainingCapacity}
+							aria-invalid={fieldState.invalid}
+						/>
+						{event.bus && <FieldDescription>Nur 1 Ticket pro Person bei Busfahrten</FieldDescription>}
+						{fieldState.invalid && <FieldError>{fieldState.error?.message}</FieldError>}
+					</Field>
+				)}
+			/>
+
+			<Controller
+				control={form.control}
+				name="soldBy"
+				render={({ field, fieldState }) => (
+					<Field data-invalid={fieldState.invalid}>
+						<FieldLabel htmlFor={field.name}>Verkauft von</FieldLabel>
+						<Input
+							{...field}
+							id={field.name}
+							placeholder="Name des Verkäufers"
+							disabled={isLoading}
+							aria-invalid={fieldState.invalid}
+						/>
+						{fieldState.invalid && <FieldError>{fieldState.error?.message}</FieldError>}
+					</Field>
+				)}
+			/>
+
+			<div className="rounded-md border p-4">
+				<div className="flex justify-between items-center">
+					<span className="font-semibold">Gesamtpreis:</span>
+					<span className="text-xl font-bold">{totalPrice.toFixed(2)}€</span>
+				</div>
+			</div>
+
+			<div className="flex justify-end gap-2">
+				<Button type="button" variant="outline" onClick={() => onSuccessAction?.(false)} disabled={isLoading}>
+					Abbrechen
+				</Button>
+				<Button type="submit" disabled={isLoading}>
+					{isLoading ? "Verkaufe..." : "Ticket verkaufen"}
+				</Button>
+			</div>
+		</form>
+	);
+}

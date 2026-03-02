@@ -1,0 +1,34 @@
+"use client";
+
+import { Pencil } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import EditEventForm from "./edit-event-form";
+
+type Event = {
+	id: string;
+	title: string;
+	description: string;
+	date: Date;
+	time: string;
+	location: string;
+	maxTickets: number;
+	bus: boolean;
+};
+
+export function EditEventDialog({ event }: { event: Event }) {
+	const [open, setOpen] = useState(false);
+
+	return (
+		<Dialog open={open} onOpenChange={setOpen}>
+			<DialogTrigger asChild>
+				<Button variant="outline" size="sm">
+					<Pencil className="h-4 w-4 mr-1" />
+					Bearbeiten
+				</Button>
+			</DialogTrigger>
+			<EditEventForm event={event} onSuccessAction={setOpen} />
+		</Dialog>
+	);
+}

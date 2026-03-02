@@ -1,7 +1,15 @@
 import { CalendarFold, Clock, House } from "lucide-react";
+import { AddToWaitingListDialog } from "@/components/event/add-to-waiting-list-dialog";
 import CreateTicketForm from "@/components/event/create-ticket-form";
+import { EditEventDialog } from "@/components/event/edit-event-dialog";
+import { ExportPdfDialog } from "@/components/event/export-pdf-dialog";
+import { SellTicketDialog } from "@/components/event/sell-ticket-dialog";
+import { SoldTicketsTable } from "@/components/event/sold-tickets-table";
 import { TicketDialog } from "@/components/event/ticket-dialog";
 import TicketTypes from "@/components/event/ticket-types";
+import { WaitingListTable } from "@/components/event/waiting-list-table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { getEventById } from "@/lib/actions/events";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -13,36 +21,85 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 	}
 
 	return (
-		<div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-			{/* Left Side */}
+		<div className="space-y-4">
+			{/* Section 1: Event Details */}
 			<div className="border border-border rounded-md p-4 shadow-sm">
-				<h2 className="text-2xl font-semibold">{event.title}</h2>
-				<p className="flex items-center gap-2">
-					<span>
-						<House className="size-4" />
-					</span>
-					{event.location}
-				</p>
-				<p className="flex items-center gap-2">
-					<span>
-						<CalendarFold className="size-4" />
-					</span>
-					{event.date.toLocaleDateString("de-DE")}
-				</p>
-				<p className="flex items-center gap-2">
-					<span>
-						<Clock className="size-4" />
-					</span>
-					{event.time}
-				</p>
+				<div className="flex items-start justify-between mb-2">
+					<div className="flex items-center gap-2">
+						<h2 className="text-2xl font-semibold">{event.title}</h2>
+						{event.bus && <Badge variant="secondary">Busfahrt</Badge>}
+					</div>
+					<div className="flex gap-2">
+						<ExportPdfDialog event={event} />
+						<EditEventDialog event={event} />
+					</div>
+				</div>
+				<p className="text-muted-foreground mb-4">{event.description}</p>
+				<div className="space-y-2">
+					<p className="flex items-center gap-2">
+						<span>
+							<House className="size-4" />
+						</span>
+						{event.location}
+					</p>
+					<p className="flex items-center gap-2">
+						<span>
+							<CalendarFold className="size-4" />
+						</span>
+						{event.date.toLocaleDateString("de-DE")}
+					</p>
+					<p className="flex items-center gap-2">
+						<span>
+							<Clock className="size-4" />
+						</span>
+						{event.time}
+					</p>
+					<p className="text-sm text-muted-foreground">
+						Kapazität: {event.soldTicketsCount} / {event.maxTickets} Tickets verkauft ({event.remainingCapacity}{" "}
+						verfügbar)
+					</p>
+				</div>
 			</div>
-			{/* Right Side */}
+
+			{/* Section 2: Ticket Types Configuration */}
 			<div className="border border-border rounded-md p-4 shadow-sm relative">
-				<h1 className="text-2xl font-bold absolute top-5">Tickets</h1>
+				<h1 className="text-2xl font-bold absolute top-5">Ticket-Typen</h1>
 				<TicketDialog title="Neues Ticket erstellen">
 					<CreateTicketForm eventId={event.id} />
 				</TicketDialog>
 				<TicketTypes types={event.ticketTypes} />
+			</div>
+
+			{/* Section 3: Sold Tickets */}
+			<div className="border border-border rounded-md p-4 shadow-sm">
+				<div className="flex justify-between items-center mb-4">
+					<h1 className="text-2xl font-bold">Verkaufte Tickets</h1>
+					<SellTicketDialog event={event}>
+						<Button>Ticket verkaufen</Button>
+					</SellTicketDialog>
+				</div>
+				<SoldTicketsTable
+					tickets={event.tickets}
+					eventId={event.id}
+					waitingList={event.waitingLists}
+					isBusTour={event.bus}
+				/>
+			</div>
+
+			{/* Section 4: Waiting List */}
+			<div className="border border-border rounded-md p-4 shadow-sm">
+				<div className="flex justify-between items-center mb-4">
+					<h1 className="text-2xl font-bold">Warteliste</h1>
+					<AddToWaitingListDialog eventId={event.id} isBusTour={event.bus} ticketTypes={event.ticketTypes}>
+						<Button variant="outline">Zur Warteliste hinzufügen</Button>
+					</AddToWaitingListDialog>
+				</div>
+				<WaitingListTable
+					entries={event.waitingLists}
+					eventId={event.id}
+					isBusTour={event.bus}
+					ticketTypes={event.ticketTypes}
+				/>
 			</div>
 		</div>
 	);

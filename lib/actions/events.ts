@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type * as z from "zod";
-import { createEventSchema } from "@/lib/schemas";
+import { createEventSchema, updateEventSchema } from "@/lib/schemas";
 import prisma from "@/prisma/client";
 
 export const getEventById = async (eventId: string) => {
@@ -10,13 +10,43 @@ export const getEventById = async (eventId: string) => {
 		where: { id: eventId },
 		include: {
 			ticketTypes: true,
+			tickets: {
+				include: {
+					customer: {
+						select: { id: true, firstName: true, lastName: true, phone: true, isMember: true },
+					},
+					ticketType: { select: { id: true, name: true, price: true } },
+				},
+				orderBy: { purchaseDate: "desc" },
+			},
+			waitingLists: {
+				include: {
+					customer: {
+						select: { id: true, firstName: true, lastName: true, phone: true, isMember: true },
+					},
+					waitingListTicketTypes: {
+						include: {
+							ticketType: {
+								select: { id: true, name: true, price: true },
+							},
+						},
+					},
+				},
+				orderBy: { createdAt: "asc" },
+			},
 		},
 	});
 	if (!event) {
 		return null;
 	}
+
+	const soldTicketsCount = event.tickets.reduce((sum, t) => sum + t.quantity, 0);
+	const remainingCapacity = event.maxTickets - soldTicketsCount;
+
 	return {
 		...event,
+		soldTicketsCount,
+		remainingCapacity,
 		ticketTypes: event.ticketTypes.map((ticketType) => ({
 			id: ticketType.id,
 			name: ticketType.name,
@@ -24,6 +54,11 @@ export const getEventById = async (eventId: string) => {
 			eventId: ticketType.eventId,
 			order: ticketType.order,
 		})),
+		tickets: event.tickets.map((t) => ({
+			...t,
+			totalPrice: t.totalPrice.valueOf(),
+		})),
+		waitingLists: event.waitingLists,
 	};
 };
 
@@ -31,6 +66,10 @@ export const getEvents = async () => {
 	const events = await prisma.event.findMany({
 		include: {
 			ticketTypes: true,
+			tickets: {
+				where: { status: "active" },
+				select: { quantity: true },
+			},
 		},
 	});
 	return events.map((event) => ({
@@ -40,6 +79,7 @@ export const getEvents = async () => {
 			name: ticketType.name,
 			price: ticketType.price.valueOf(),
 		})),
+		soldTickets: event.tickets.reduce((sum, t) => sum + t.quantity, 0),
 	}));
 };
 
@@ -55,6 +95,7 @@ export const createEvent = async (data: z.infer<typeof createEventSchema>) => {
 				time: validatedData.time,
 				location: validatedData.location,
 				maxTickets: Number(validatedData.maxTickets),
+				bus: validatedData.bus,
 				ticketTypes: {
 					create: validatedData.ticketTypes.map((ticketType) => ({
 						name: ticketType.name,
@@ -95,5 +136,31 @@ export const deleteSelectedEvents = async (eventIds: string[]) => {
 	} catch (error) {
 		console.error("Error deleting selected events:", error);
 		return { success: false, error: "Failed to delete selected events." };
+	}
+};
+
+export const updateEvent = async (eventId: string, data: z.infer<typeof updateEventSchema>) => {
+	try {
+		const validatedData = updateEventSchema.parse(data);
+
+		const updatedEvent = await prisma.event.update({
+			where: { id: eventId },
+			data: {
+				title: validatedData.title,
+				description: validatedData.description,
+				date: new Date(validatedData.date),
+				time: validatedData.time,
+				location: validatedData.location,
+				maxTickets: Number(validatedData.maxTickets),
+				bus: validatedData.bus,
+			},
+		});
+
+		revalidatePath("/veranstaltungen");
+		revalidatePath(`/veranstaltungen/${eventId}`);
+		return { success: true, event: updatedEvent };
+	} catch (error) {
+		console.error("Error updating event:", error);
+		return { success: false, error: "Failed to update event." };
 	}
 };

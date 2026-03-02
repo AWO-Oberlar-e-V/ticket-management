@@ -8,34 +8,38 @@ datasource db {
 }
 
 model Customer {
-  id           String        @id @default(cuid())
-  firstName    String
-  lastName     String
-  email        String        @unique
-  phone        String
-  isMember     Boolean       @default(false)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  mobilityAid  mobility_aid  @default(NONE)
-  tickets      Ticket[]
-  waitingLists WaitingList[]
+  id               String           @id @default(cuid())
+  firstName        String
+  lastName         String
+  phone            String
+  email            String           @unique
+  isMember         Boolean          @default(false)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  mobilityAid      mobility_aid     @default(NONE)
+  emergencyContact String
+  tickets          Ticket[]
+  waitingLists     WaitingList[]
+  refundedTickets  RefundedTicket[]
 
   @@map("customers")
 }
 
 model Event {
-  id           String        @id @default(cuid())
-  title        String
-  description  String
-  date         DateTime
-  time         String
-  location     String
-  maxTickets   Int
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  ticketTypes  TicketType[]
-  tickets      Ticket[]
-  waitingLists WaitingList[]
+  id              String           @id @default(cuid())
+  title           String
+  description     String
+  date            DateTime
+  time            String
+  location        String
+  maxTickets      Int
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  bus             Boolean          @default(false)
+  ticketTypes     TicketType[]
+  tickets         Ticket[]
+  waitingLists    WaitingList[]
+  refundedTickets RefundedTicket[]
 
   @@map("events")
 }
@@ -46,8 +50,9 @@ model Ticket {
   eventId      String
   ticketTypeId String
   quantity     Int        @default(1)
-  totalPrice   Decimal    @db.Decimal(10, 2)
+  totalPrice   Int
   status       String     @default("active")
+  soldBy       String?
   purchaseDate DateTime   @default(now())
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
@@ -59,31 +64,63 @@ model Ticket {
 }
 
 model TicketType {
-  id      String   @id @default(cuid())
-  name    String
-  price   Int
-  eventId String
-  event   Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  order   Int      @default(0)
-  tickets Ticket[]
+  id                      String                    @id @default(cuid())
+  name                    String
+  price                   Int
+  eventId                 String
+  order                   Int                       @default(0)
+  event                   Event                     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  tickets                 Ticket[]
+  refundedTickets         RefundedTicket[]
+  waitingListTicketTypes  WaitingListTicketType[]
 
   @@map("ticket_types")
 }
 
 model WaitingList {
-  id               String    @id @default(cuid())
-  customerId       String
-  eventId          String
-  requestedTickets Int       @default(1)
-  status           String    @default("waiting")
-  notifiedAt       DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-  customer         Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  event            Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  id                      String                    @id @default(cuid())
+  customerId              String
+  eventId                 String
+  status                  String                    @default("waiting")
+  notifiedAt              DateTime?
+  createdAt               DateTime                  @default(now())
+  updatedAt               DateTime                  @updatedAt
+  customer                Customer                  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  event                   Event                     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  waitingListTicketTypes  WaitingListTicketType[]
 
   @@unique([customerId, eventId])
   @@map("waiting_lists")
+}
+
+model WaitingListTicketType {
+  id               String      @id @default(cuid())
+  waitingListId    String
+  ticketTypeId     String
+  requestedTickets Int         @default(1)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  waitingList      WaitingList @relation(fields: [waitingListId], references: [id], onDelete: Cascade)
+  ticketType       TicketType  @relation(fields: [ticketTypeId], references: [id], onDelete: Cascade)
+
+  @@unique([waitingListId, ticketTypeId])
+  @@map("waiting_list_ticket_types")
+}
+
+model RefundedTicket {
+  id                   String     @id @default(cuid())
+  customerId           String
+  eventId              String
+  ticketTypeId         String
+  totalPrice           Int
+  refundDate           DateTime   @default(now())
+  originalPurchaseDate DateTime
+  createdAt            DateTime   @default(now())
+  customer             Customer   @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  event                Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticketType           TicketType @relation(fields: [ticketTypeId], references: [id], onDelete: Cascade)
+
+  @@map("refunded_tickets")
 }
 
 enum mobility_aid {

@@ -1,0 +1,116 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import type * as z from "zod";
+import prisma from "@/prisma/client";
+import { addToWaitingListSchema, updateWaitingListSchema } from "@/lib/schemas";
+
+export const addToWaitingList = async (data: z.infer<typeof addToWaitingListSchema>) => {
+	try {
+		// Validate input
+		const validated = addToWaitingListSchema.parse(data);
+
+		// Check if customer is already on the waiting list
+		const existingWaitingList = await prisma.waitingList.findUnique({
+			where: {
+				customerId_eventId: {
+					customerId: validated.customerId,
+					eventId: validated.eventId,
+				},
+			},
+		});
+
+		if (existingWaitingList) {
+			return {
+				success: false,
+				error: "Kunde steht bereits auf der Warteliste",
+			};
+		}
+
+		// Add to waiting list with ticket types
+		const waitingListEntry = await prisma.waitingList.create({
+			data: {
+				eventId: validated.eventId,
+				customerId: validated.customerId,
+				status: "waiting",
+				waitingListTicketTypes: {
+					create: validated.ticketTypes.map((tt) => ({
+						ticketTypeId: tt.ticketTypeId,
+						requestedTickets: tt.requestedTickets,
+					})),
+				},
+			},
+		});
+
+		revalidatePath(`/veranstaltungen/${validated.eventId}`);
+
+		return { success: true, waitingListEntry };
+	} catch (error) {
+		console.error("Error adding to waiting list:", error);
+		return { success: false, error: "Fehler beim Hinzufügen zur Warteliste" };
+	}
+};
+
+export const removeFromWaitingList = async (waitingListId: string, eventId: string) => {
+	try {
+		await prisma.waitingList.delete({
+			where: { id: waitingListId },
+		});
+
+		revalidatePath(`/veranstaltungen/${eventId}`);
+
+		return { success: true };
+	} catch (error) {
+		console.error("Error removing from waiting list:", error);
+		return { success: false, error: "Fehler beim Entfernen von der Warteliste" };
+	}
+};
+
+export const notifyWaitingListEntry = async (waitingListId: string, eventId: string) => {
+	try {
+		await prisma.waitingList.update({
+			where: { id: waitingListId },
+			data: {
+				notifiedAt: new Date(),
+				status: "notified",
+			},
+		});
+
+		revalidatePath(`/veranstaltungen/${eventId}`);
+
+		return { success: true };
+	} catch (error) {
+		console.error("Error notifying waiting list entry:", error);
+		return { success: false, error: "Fehler beim Benachrichtigen" };
+	}
+};
+
+export const updateWaitingListEntry = async (data: z.infer<typeof updateWaitingListSchema>) => {
+	try {
+		// Validate input
+		const validated = updateWaitingListSchema.parse(data);
+
+		// Delete existing ticket types and create new ones in a transaction
+		await prisma.$transaction([
+			// Delete all existing ticket types for this waiting list entry
+			prisma.waitingListTicketType.deleteMany({
+				where: { waitingListId: validated.waitingListId },
+			}),
+			// Create new ticket types
+			prisma.waitingListTicketType.createMany({
+				data: validated.ticketTypes.map((tt) => ({
+					waitingListId: validated.waitingListId,
+					ticketTypeId: tt.ticketTypeId,
+					requestedTickets: tt.requestedTickets,
+				})),
+			}),
+		]);
+
+		revalidatePath(`/veranstaltungen/${validated.eventId}`);
+
+		return { success: true };
+	} catch (error) {
+		console.error("Error updating waiting list entry:", error);
+		return { success: false, error: "Fehler beim Aktualisieren des Wartelisten-Eintrags" };
+	}
+};
