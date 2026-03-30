@@ -48,7 +48,8 @@ type Event = {
 	}>;
 };
 
-const columns: ColumnDef<Event>[] = [
+function getColumns(isAdmin: boolean): ColumnDef<Event>[] {
+	return [
 	{
 		id: "select",
 		header: ({ table }) => (
@@ -170,36 +171,45 @@ const columns: ColumnDef<Event>[] = [
 						<DropdownMenuContent align="end">
 							<DropdownMenuLabel>Aktionen</DropdownMenuLabel>
 							<DropdownMenuItem onClick={() => navigator.clipboard.writeText(event.id)}>ID kopieren</DropdownMenuItem>
-							<DropdownMenuSeparator />
-							<DropdownMenuItem
-								className="text-destructive focus:text-destructive"
-								onClick={() => setDeleteDialogOpen(true)}
-							>
-								<Trash2 className="mr-2 h-4 w-4" />
-								Löschen
-							</DropdownMenuItem>
+							{isAdmin && (
+								<>
+									<DropdownMenuSeparator />
+									<DropdownMenuItem
+										className="text-destructive focus:text-destructive"
+										onClick={() => setDeleteDialogOpen(true)}
+									>
+										<Trash2 className="mr-2 h-4 w-4" />
+										Löschen
+									</DropdownMenuItem>
+								</>
+							)}
 						</DropdownMenuContent>
 					</DropdownMenu>
 
-					<DeleteConfirmationDialog
-						open={deleteDialogOpen}
-						onOpenChange={setDeleteDialogOpen}
-						onConfirm={handleDelete}
-						itemName={event.title}
-						description="Möchten Sie diese Veranstaltung wirklich löschen? Alle zugehörigen Tickettypen und Tickets werden ebenfalls gelöscht. Diese Aktion kann nicht rückgängig gemacht werden."
-					/>
+					{isAdmin && (
+						<DeleteConfirmationDialog
+							open={deleteDialogOpen}
+							onOpenChange={setDeleteDialogOpen}
+							onConfirm={handleDelete}
+							itemName={event.title}
+							description="Möchten Sie diese Veranstaltung wirklich löschen? Alle zugehörigen Tickettypen und Tickets werden ebenfalls gelöscht. Diese Aktion kann nicht rückgängig gemacht werden."
+						/>
+					)}
 				</>
 			);
 		},
 	},
-];
+	];
+}
 
-export function EventsTable({ data }: { data: Event[] }) {
+export function EventsTable({ data, isAdmin }: { data: Event[]; isAdmin: boolean }) {
 	const [sorting, setSorting] = React.useState<SortingState>([]);
 	const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
 	const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
 	const [rowSelection, setRowSelection] = React.useState({});
 	const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = React.useState(false);
+
+	const columns = getColumns(isAdmin);
 
 	const table = useReactTable({
 		data,
@@ -244,7 +254,7 @@ export function EventsTable({ data }: { data: Event[] }) {
 					onChange={(event) => table.getColumn("title")?.setFilterValue(event.target.value)}
 					className="max-w-sm"
 				/>
-				{selectedCount > 0 && (
+				{selectedCount > 0 && isAdmin && (
 					<Button variant="destructive" size="sm" onClick={() => setBulkDeleteDialogOpen(true)}>
 						<Trash2 className="mr-2 h-4 w-4" />
 						{selectedCount} löschen

@@ -5,6 +5,7 @@ import type * as z from "zod";
 import prisma from "@/prisma/client";
 import type { Prisma } from "../generated/prisma";
 import { createTicketSchema, sellTicketSchema, updateTicketSchema } from "../schemas";
+import { isAdmin } from "@/lib/auth";
 
 export const createTicketTypeAction = async (data: { eventId: string; title: string; price: string }) => {
 	try {
@@ -52,6 +53,7 @@ export const updateTicketTypeOrderAction = async (ticketTypeUpdates: { id: strin
 };
 
 export const deleteTicketTypeAction = async (id: string, eventId: string) => {
+	if (!(await isAdmin())) return { success: false, error: "Keine Berechtigung zum Löschen." };
 	try {
 		// Check if any tickets have been sold with this ticket type
 		const soldTicketsCount = await prisma.ticket.count({
@@ -552,5 +554,51 @@ export const completeTicketRefunds = async (data: {
 	} catch (error) {
 		console.error("Error completing batch refund:", error);
 		return { success: false, error: "Fehler beim Abschließen der Rückerstattungen" };
+	}
+};
+
+export const updateRefundStatus = async (
+	refundedTicketId: string,
+	eventId: string,
+	status: "pending" | "completed",
+) => {
+	try {
+		await prisma.refundedTicket.update({
+			where: { id: refundedTicketId },
+			data: {
+				status,
+				completedAt: status === "completed" ? new Date() : null,
+			},
+		});
+
+		revalidatePath(`/veranstaltungen/${eventId}`);
+
+		return { success: true };
+	} catch (error) {
+		console.error("Error updating refund status:", error);
+		return { success: false, error: "Fehler beim Aktualisieren des Rückerstattungsstatus" };
+	}
+};
+
+export const updateRefundStatuses = async (
+	refundedTicketIds: string[],
+	eventId: string,
+	status: "pending" | "completed",
+) => {
+	try {
+		await prisma.refundedTicket.updateMany({
+			where: { id: { in: refundedTicketIds } },
+			data: {
+				status,
+				completedAt: status === "completed" ? new Date() : null,
+			},
+		});
+
+		revalidatePath(`/veranstaltungen/${eventId}`);
+
+		return { success: true };
+	} catch (error) {
+		console.error("Error updating refund statuses:", error);
+		return { success: false, error: "Fehler beim Aktualisieren der Rückerstattungsstatus" };
 	}
 };

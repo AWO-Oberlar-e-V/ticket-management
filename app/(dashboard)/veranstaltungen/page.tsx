@@ -1,10 +1,11 @@
 import { EventsTable } from "@/components/event/events-table";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getEvents } from "@/lib/actions/events";
+import { isAdmin } from "@/lib/auth";
 import { EventDialog } from "../../../components/event/event-dialog";
 
 export default async function EventsPage() {
-	const events = await getEvents();
+	const [events, admin] = await Promise.all([getEvents(), isAdmin()]);
 
 	return (
 		<div className="space-y-6">
@@ -22,7 +23,7 @@ export default async function EventsPage() {
 					<CardDescription>Eine Übersicht aller geplanten Veranstaltungen</CardDescription>
 				</CardHeader>
 				<CardContent>
-					<EventsTable data={events} />
+					<EventsTable data={events} isAdmin={admin} />
 				</CardContent>
 			</Card>
 		</div>

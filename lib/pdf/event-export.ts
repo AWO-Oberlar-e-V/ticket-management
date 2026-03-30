@@ -198,9 +198,12 @@ export function exportEventToPDF(event: EventData, sections: ExportSections): vo
 		yPosition += 5;
 
 		// Sort tickets by purchase date to get ticket numbers
-		const sortedTickets = [...event.tickets].sort(
-			(a, b) => new Date(a.purchaseDate).getTime() - new Date(b.purchaseDate).getTime()
-		);
+		// Secondary sort by ID ensures stable ordering for tickets with same purchaseDate (batch purchases)
+		const sortedTickets = [...event.tickets].sort((a, b) => {
+			const dateDiff = new Date(a.purchaseDate).getTime() - new Date(b.purchaseDate).getTime();
+			if (dateDiff !== 0) return dateDiff;
+			return a.id.localeCompare(b.id);
+		});
 
 		const ticketData = sortedTickets.map((ticket, index) => [
 			`#${index + 1}`,

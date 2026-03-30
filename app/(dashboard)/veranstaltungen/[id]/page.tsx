@@ -3,6 +3,7 @@ import { AddToWaitingListDialog } from "@/components/event/add-to-waiting-list-d
 import CreateTicketForm from "@/components/event/create-ticket-form";
 import { EditEventDialog } from "@/components/event/edit-event-dialog";
 import { ExportPdfDialog } from "@/components/event/export-pdf-dialog";
+import { RefundedTicketsTable } from "@/components/event/refunded-tickets-table";
 import { SellTicketDialog } from "@/components/event/sell-ticket-dialog";
 import { SoldTicketsTable } from "@/components/event/sold-tickets-table";
 import { TicketDialog } from "@/components/event/ticket-dialog";
@@ -100,6 +101,21 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 					isBusTour={event.bus}
 					ticketTypes={event.ticketTypes}
 				/>
+			</div>
+
+			{/* Section 5: Refunded Tickets */}
+			<div className="border border-border rounded-md p-4 shadow-sm">
+				<div className="flex justify-between items-center mb-4">
+					<div className="flex items-center gap-2">
+						<h1 className="text-2xl font-bold">Rückerstattungen</h1>
+						{event.refundedTickets.filter((r) => r.status === "pending").length > 0 && (
+							<Badge variant="secondary">
+								{event.refundedTickets.filter((r) => r.status === "pending").length} ausstehend
+							</Badge>
+						)}
+					</div>
+				</div>
+				<RefundedTicketsTable refundedTickets={event.refundedTickets} eventId={event.id} />
 			</div>
 		</div>
 	);

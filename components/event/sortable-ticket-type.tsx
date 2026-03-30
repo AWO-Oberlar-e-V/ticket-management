@@ -3,6 +3,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Edit, Euro, GripVertical } from "lucide-react";
+import { useIsAdmin } from "@/hooks/use-is-admin";
 import { Button } from "../ui/button";
 import { DeleteTicketTypeButton } from "./delete-ticket-type-button";
 import EditTicketForm from "./edit-ticket-form";
@@ -18,6 +19,7 @@ type SerializedTicketType = {
 
 export default function SortableTicketType({ type }: { type: SerializedTicketType }) {
 	const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: type.id });
+	const admin = useIsAdmin();
 
 	const style = {
 		transform: CSS.Transform.toString(transform),
@@ -47,7 +49,9 @@ export default function SortableTicketType({ type }: { type: SerializedTicketTyp
 					>
 						<EditTicketForm ticketType={type} />
 					</TicketDialog>
-					<DeleteTicketTypeButton ticketTypeId={type.id} ticketTypeName={type.name} eventId={type.eventId} />
+					{admin && (
+						<DeleteTicketTypeButton ticketTypeId={type.id} ticketTypeName={type.name} eventId={type.eventId} />
+					)}
 				</div>
 			</div>
 		</div>

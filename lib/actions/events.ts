@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import type * as z from "zod";
 import { createEventSchema, updateEventSchema } from "@/lib/schemas";
 import prisma from "@/prisma/client";
+import { isAdmin } from "@/lib/auth";
 
 export const getEventById = async (eventId: string) => {
 	const event = await prisma.event.findUnique({
@@ -34,6 +35,17 @@ export const getEventById = async (eventId: string) => {
 				},
 				orderBy: { createdAt: "asc" },
 			},
+			refundedTickets: {
+				include: {
+					customer: {
+						select: { id: true, firstName: true, lastName: true, phone: true, isMember: true },
+					},
+					ticketType: {
+						select: { id: true, name: true, price: true },
+					},
+				},
+				orderBy: { refundDate: "desc" },
+			},
 		},
 	});
 	if (!event) {
@@ -59,6 +71,10 @@ export const getEventById = async (eventId: string) => {
 			totalPrice: t.totalPrice.valueOf(),
 		})),
 		waitingLists: event.waitingLists,
+		refundedTickets: event.refundedTickets.map((r) => ({
+			...r,
+			totalPrice: r.totalPrice.valueOf(),
+		})),
 	};
 };
 
@@ -114,6 +130,7 @@ export const createEvent = async (data: z.infer<typeof createEventSchema>) => {
 };
 
 export const deleteEvent = async (eventId: string) => {
+	if (!(await isAdmin())) return { success: false, error: "Keine Berechtigung zum Löschen." };
 	try {
 		await prisma.event.delete({
 			where: { id: eventId },
@@ -127,6 +144,7 @@ export const deleteEvent = async (eventId: string) => {
 };
 
 export const deleteSelectedEvents = async (eventIds: string[]) => {
+	if (!(await isAdmin())) return { success: false, error: "Keine Berechtigung zum Löschen." };
 	try {
 		await prisma.event.deleteMany({
 			where: { id: { in: eventIds } },

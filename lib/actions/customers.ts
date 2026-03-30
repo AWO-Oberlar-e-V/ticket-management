@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import type * as z from "zod";
 import { createCustomerSchema } from "@/lib/schemas";
 import prisma from "@/prisma/client";
+import { isAdmin } from "@/lib/auth";
 
 export const getCustomers = async () => {
 	const customers = await prisma.customer.findMany();
@@ -79,6 +80,7 @@ export const updateCustomer = async (customerId: string, data: z.infer<typeof cr
 };
 
 export const deleteCustomer = async (customerId: string) => {
+	if (!(await isAdmin())) return { success: false, error: "Keine Berechtigung zum Löschen." };
 	try {
 		await prisma.customer.delete({
 			where: { id: customerId },
@@ -92,6 +94,7 @@ export const deleteCustomer = async (customerId: string) => {
 };
 
 export const deleteSelectedCustomers = async (customerIds: string[]) => {
+	if (!(await isAdmin())) return { success: false, error: "Keine Berechtigung zum Löschen." };
 	try {
 		await prisma.customer.deleteMany({
 			where: { id: { in: customerIds } },

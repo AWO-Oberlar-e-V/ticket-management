@@ -271,9 +271,15 @@ export function SoldTicketsTable({
 	const [batchRefundDialogOpen, setBatchRefundDialogOpen] = React.useState(false);
 
 	// Sort tickets by purchase date to assign ticket numbers
+	// Secondary sort by ID ensures stable ordering for tickets with same purchaseDate (batch purchases)
 	const ticketsWithNumbers = React.useMemo(() => {
 		return [...tickets]
-			.sort((a, b) => new Date(a.purchaseDate).getTime() - new Date(b.purchaseDate).getTime())
+			.sort((a, b) => {
+				const dateDiff = new Date(a.purchaseDate).getTime() - new Date(b.purchaseDate).getTime();
+				if (dateDiff !== 0) return dateDiff;
+				// Secondary sort by ID for tickets with same purchaseDate
+				return a.id.localeCompare(b.id);
+			})
 			.map((ticket, index) => ({
 				...ticket,
 				ticketNumber: index + 1,

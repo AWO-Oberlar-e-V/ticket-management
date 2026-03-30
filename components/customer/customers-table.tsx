@@ -35,7 +35,8 @@ import type { Customer } from "@/lib/generated/prisma";
 import { DeleteConfirmationDialog } from "../delete-confirmation-dialog";
 import { CustomerForm } from "./create-customer-form";
 
-const columns: ColumnDef<Customer>[] = [
+function getColumns(isAdmin: boolean): ColumnDef<Customer>[] {
+	return [
 	{
 		id: "select",
 		header: ({ table }) => (
@@ -150,41 +151,49 @@ const columns: ColumnDef<Customer>[] = [
 										Bearbeiten
 									</DropdownMenuItem>
 								</DialogTrigger>
-								<DropdownMenuItem
-									className="text-destructive focus:text-destructive"
-									onClick={() => setDeleteDialogOpen(true)}
-								>
-									<Trash2 className="mr-2 h-4 w-4" />
-									Löschen
-								</DropdownMenuItem>
+								{isAdmin && (
+									<DropdownMenuItem
+										className="text-destructive focus:text-destructive"
+										onClick={() => setDeleteDialogOpen(true)}
+									>
+										<Trash2 className="mr-2 h-4 w-4" />
+										Löschen
+									</DropdownMenuItem>
+								)}
 							</DropdownMenuContent>
 						</DropdownMenu>
 						<CustomerForm customer={customer} onSuccessAction={setEditDialogOpen} />
 					</Dialog>
 
-					<DeleteConfirmationDialog
-						open={deleteDialogOpen}
-						onOpenChange={setDeleteDialogOpen}
-						onConfirm={handleDelete}
-						itemName={`${customer.firstName} ${customer.lastName}`}
-					/>
+					{isAdmin && (
+						<DeleteConfirmationDialog
+							open={deleteDialogOpen}
+							onOpenChange={setDeleteDialogOpen}
+							onConfirm={handleDelete}
+							itemName={`${customer.firstName} ${customer.lastName}`}
+						/>
+					)}
 				</>
 			);
 		},
 	},
-];
+	];
+}
 
 interface CustomersTableProps {
 	data: Customer[];
+	isAdmin: boolean;
 }
 
-export function CustomersTable({ data }: CustomersTableProps) {
+export function CustomersTable({ data, isAdmin }: CustomersTableProps) {
 	const [sorting, setSorting] = React.useState<SortingState>([]);
 	const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
 	const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
 	const [rowSelection, setRowSelection] = React.useState({});
 	const [globalFilter, setGlobalFilter] = React.useState("");
 	const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = React.useState(false);
+
+	const columns = getColumns(isAdmin);
 
 	const table = useReactTable({
 		data,
@@ -232,7 +241,7 @@ export function CustomersTable({ data }: CustomersTableProps) {
 					onChange={(event) => setGlobalFilter(event.target.value)}
 					className="max-w-sm"
 				/>
-				{selectedCount > 0 && (
+				{selectedCount > 0 && isAdmin && (
 					<Button variant="destructive" size="sm" onClick={() => setBulkDeleteDialogOpen(true)}>
 						<Trash2 className="mr-2 h-4 w-4" />
 						{selectedCount} löschen
