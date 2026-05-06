@@ -87,6 +87,13 @@ export const sellTicketSchema = z.object({
 	soldBy: z.string().optional(),
 });
 
+export const editSoldTicketSchema = z.object({
+	ticketId: z.string().min(1),
+	eventId: z.string().min(1),
+	customerId: z.string().min(1, "Kunde ist erforderlich"),
+	ticketTypeId: z.string().min(1, "Tickettyp ist erforderlich"),
+});
+
 export const addToWaitingListSchema = z.object({
 	eventId: z.string().min(1, "Event-ID ist erforderlich"),
 	customerId: z.string().min(1, "Kunde ist erforderlich"),

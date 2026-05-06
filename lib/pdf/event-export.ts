@@ -2,302 +2,298 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
 type TicketType = {
-	id: string;
-	name: string;
-	price: number;
-	eventId: string;
-	order: number;
+  id: string;
+  name: string;
+  price: number;
+  eventId: string;
+  order: number;
 };
 
 type Ticket = {
-	id: string;
-	quantity: number;
-	totalPrice: number;
-	status: string;
-	purchaseDate: Date;
-	customer: {
-		id: string;
-		firstName: string;
-		lastName: string;
-		phone: string;
-		isMember: boolean;
-	};
-	ticketType: {
-		id: string;
-		name: string;
-		price: number;
-	};
+  id: string;
+  quantity: number;
+  totalPrice: number;
+  status: string;
+  purchaseDate: Date;
+  customer: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    phone: string;
+    isMember: boolean;
+  };
+  ticketType: {
+    id: string;
+    name: string;
+    price: number;
+  };
 };
 
 type WaitingListEntry = {
-	id: string;
-	status: string;
-	notifiedAt: Date | null;
-	createdAt: Date;
-	customer: {
-		id: string;
-		firstName: string;
-		lastName: string;
-		phone: string;
-		isMember: boolean;
-	};
-	waitingListTicketTypes: Array<{
-		id: string;
-		requestedTickets: number;
-		ticketType: {
-			id: string;
-			name: string;
-			price: number;
-		};
-	}>;
+  id: string;
+  status: string;
+  notifiedAt: Date | null;
+  createdAt: Date;
+  customer: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    phone: string;
+    isMember: boolean;
+  };
+  waitingListTicketTypes: Array<{
+    id: string;
+    requestedTickets: number;
+    ticketType: {
+      id: string;
+      name: string;
+      price: number;
+    };
+  }>;
 };
 
 type EventData = {
-	id: string;
-	title: string;
-	description: string;
-	date: Date;
-	time: string;
-	location: string;
-	maxTickets: number;
-	bus: boolean;
-	soldTicketsCount: number;
-	remainingCapacity: number;
-	ticketTypes: TicketType[];
-	tickets: Ticket[];
-	waitingLists: WaitingListEntry[];
+  id: string;
+  title: string;
+  description: string;
+  date: Date;
+  time: string;
+  location: string;
+  maxTickets: number;
+  bus: boolean;
+  soldTicketsCount: number;
+  remainingCapacity: number;
+  ticketTypes: TicketType[];
+  tickets: Ticket[];
+  waitingLists: WaitingListEntry[];
 };
 
 export type ExportSections = {
-	eventDetails: boolean;
-	ticketTypes: boolean;
-	soldTickets: boolean;
-	waitingList: boolean;
+  eventDetails: boolean;
+  ticketTypes: boolean;
+  soldTickets: boolean;
+  waitingList: boolean;
 };
 
 function formatDate(date: Date): string {
-	return new Date(date).toLocaleDateString("de-DE", {
-		day: "2-digit",
-		month: "2-digit",
-		year: "numeric",
-	});
+  return new Date(date).toLocaleDateString("de-DE", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
 }
 
 function formatDateTime(date: Date): string {
-	return new Date(date).toLocaleString("de-DE", {
-		day: "2-digit",
-		month: "2-digit",
-		year: "numeric",
-		hour: "2-digit",
-		minute: "2-digit",
-	});
+  return new Date(date).toLocaleString("de-DE", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 function formatPrice(price: number): string {
-	return `${price.toFixed(2)} €`;
+  return `${price.toFixed(2)} €`;
 }
 
 function getStatusLabel(status: string): string {
-	switch (status) {
-		case "active":
-			return "Aktiv";
-		case "rückgabe":
-			return "Rückgabe";
-		case "refunded":
-			return "Erstattet";
-		case "waiting":
-			return "Wartend";
-		case "notified":
-			return "Benachrichtigt";
-		default:
-			return status;
-	}
+  switch (status) {
+    case "active":
+      return "Aktiv";
+    case "rückgabe":
+      return "Rückgabe";
+    case "refunded":
+      return "Erstattet";
+    case "waiting":
+      return "Wartend";
+    case "notified":
+      return "Benachrichtigt";
+    default:
+      return status;
+  }
 }
 
 export function exportEventToPDF(event: EventData, sections: ExportSections): void {
-	const doc = new jsPDF();
-	let yPosition = 20;
+  const doc = new jsPDF();
+  let yPosition = 20;
 
-	// Title
-	doc.setFontSize(20);
-	doc.setFont("helvetica", "bold");
-	doc.text(event.title, 14, yPosition);
-	yPosition += 10;
+  // Title
+  doc.setFontSize(20);
+  doc.setFont("helvetica", "bold");
+  doc.text(event.title, 14, yPosition);
+  yPosition += 10;
 
-	// Bus badge if applicable
-	if (event.bus) {
-		doc.setFontSize(10);
-		doc.setFont("helvetica", "normal");
-		doc.setDrawColor(100);
-		doc.setFillColor(240, 240, 240);
-		doc.roundedRect(14, yPosition - 4, 20, 6, 1, 1, "FD");
-		doc.text("Busfahrt", 16, yPosition);
-		yPosition += 10;
-	}
+  // Bus badge if applicable
+  if (event.bus) {
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.setDrawColor(100);
+    doc.setFillColor(240, 240, 240);
+    doc.roundedRect(14, yPosition - 4, 20, 6, 1, 1, "FD");
+    doc.text("Busfahrt", 16, yPosition);
+    yPosition += 10;
+  }
 
-	// Event Details Section
-	if (sections.eventDetails) {
-		yPosition += 5;
-		doc.setFontSize(12);
-		doc.setFont("helvetica", "normal");
+  // Event Details Section
+  if (sections.eventDetails) {
+    yPosition += 5;
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "normal");
 
-		if (event.description) {
-			const descriptionLines = doc.splitTextToSize(event.description, 180);
-			doc.setTextColor(100);
-			doc.text(descriptionLines, 14, yPosition);
-			yPosition += descriptionLines.length * 5 + 5;
-		}
+    if (event.description) {
+      const descriptionLines = doc.splitTextToSize(event.description, 180);
+      doc.setTextColor(100);
+      doc.text(descriptionLines, 14, yPosition);
+      yPosition += descriptionLines.length * 5 + 5;
+    }
 
-		doc.setTextColor(0);
-		doc.text(`Ort: ${event.location}`, 14, yPosition);
-		yPosition += 7;
-		doc.text(`Datum: ${formatDate(event.date)}`, 14, yPosition);
-		yPosition += 7;
-		doc.text(`Uhrzeit: ${event.time}`, 14, yPosition);
-		yPosition += 7;
-		doc.text(
-			`Kapazität: ${event.soldTicketsCount} / ${event.maxTickets} Tickets verkauft (${event.remainingCapacity} verfügbar)`,
-			14,
-			yPosition
-		);
-		yPosition += 15;
-	}
+    doc.setTextColor(0);
+    doc.text(`Ort: ${event.location}`, 14, yPosition);
+    yPosition += 7;
+    doc.text(`Datum: ${formatDate(event.date)}`, 14, yPosition);
+    yPosition += 7;
+    doc.text(`Uhrzeit: ${event.time}`, 14, yPosition);
+    yPosition += 7;
+    doc.text(
+      `Kapazität: ${event.soldTicketsCount} / ${event.maxTickets} Tickets verkauft (${event.remainingCapacity} verfügbar)`,
+      14,
+      yPosition,
+    );
+    yPosition += 15;
+  }
 
-	// Ticket Types Section
-	if (sections.ticketTypes && event.ticketTypes.length > 0) {
-		doc.setFontSize(14);
-		doc.setFont("helvetica", "bold");
-		doc.text("Tickettypen", 14, yPosition);
-		yPosition += 5;
+  // Ticket Types Section
+  if (sections.ticketTypes && event.ticketTypes.length > 0) {
+    doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
+    doc.text("Tickettypen", 14, yPosition);
+    yPosition += 5;
 
-		const ticketTypeData = event.ticketTypes.map((type) => [type.name, formatPrice(type.price)]);
+    const ticketTypeData = event.ticketTypes.map((type) => [type.name, formatPrice(type.price)]);
 
-		autoTable(doc, {
-			startY: yPosition,
-			head: [["Name", "Preis"]],
-			body: ticketTypeData,
-			theme: "striped",
-			headStyles: { fillColor: [60, 60, 60] },
-			margin: { left: 14, right: 14 },
-		});
+    autoTable(doc, {
+      startY: yPosition,
+      head: [["Name", "Preis"]],
+      body: ticketTypeData,
+      theme: "striped",
+      headStyles: { fillColor: [60, 60, 60] },
+      margin: { left: 14, right: 14 },
+    });
 
-		yPosition = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 15;
-	}
+    yPosition = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 15;
+  }
 
-	// Sold Tickets Section
-	if (sections.soldTickets && event.tickets.length > 0) {
-		// Check if we need a new page
-		if (yPosition > 230) {
-			doc.addPage();
-			yPosition = 20;
-		}
+  // Sold Tickets Section
+  if (sections.soldTickets && event.tickets.length > 0) {
+    // Check if we need a new page
+    if (yPosition > 230) {
+      doc.addPage();
+      yPosition = 20;
+    }
 
-		doc.setFontSize(14);
-		doc.setFont("helvetica", "bold");
-		doc.text("Verkaufte Tickets", 14, yPosition);
-		yPosition += 5;
+    doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
+    doc.text("Verkaufte Tickets", 14, yPosition);
+    yPosition += 5;
 
-		// Sort tickets by purchase date to get ticket numbers
-		// Secondary sort by ID ensures stable ordering for tickets with same purchaseDate (batch purchases)
-		const sortedTickets = [...event.tickets].sort((a, b) => {
-			const dateDiff = new Date(a.purchaseDate).getTime() - new Date(b.purchaseDate).getTime();
-			if (dateDiff !== 0) return dateDiff;
-			return a.id.localeCompare(b.id);
-		});
+    // Sort tickets by purchase date to get ticket numbers
+    // Secondary sort by ID ensures stable ordering for tickets with same purchaseDate (batch purchases)
+    const sortedTickets = [...event.tickets].sort((a, b) => {
+      const dateDiff = new Date(a.purchaseDate).getTime() - new Date(b.purchaseDate).getTime();
+      if (dateDiff !== 0) return dateDiff;
+      return a.id.localeCompare(b.id);
+    });
 
-		const ticketData = sortedTickets.map((ticket, index) => [
-			`#${index + 1}`,
-			`${ticket.customer.firstName} ${ticket.customer.lastName}`,
-			ticket.ticketType.name,
-			`${ticket.quantity}x`,
-			formatPrice(ticket.totalPrice),
-			formatDate(ticket.purchaseDate),
-			getStatusLabel(ticket.status),
-		]);
+    const ticketData = sortedTickets.map((ticket, index) => [
+      `#${index + 1}`,
+      `${ticket.customer.firstName} ${ticket.customer.lastName}`,
+      ticket.ticketType.name,
+      `${ticket.quantity}x`,
+      ticket.customer.phone,
+    ]);
 
-		autoTable(doc, {
-			startY: yPosition,
-			head: [["Nr.", "Kunde", "Tickettyp", "Anzahl", "Preis", "Kaufdatum", "Status"]],
-			body: ticketData,
-			theme: "striped",
-			headStyles: { fillColor: [60, 60, 60] },
-			margin: { left: 14, right: 14 },
-			styles: { fontSize: 9 },
-			columnStyles: {
-				0: { cellWidth: 15 },
-				1: { cellWidth: 35 },
-				2: { cellWidth: 30 },
-				3: { cellWidth: 15 },
-				4: { cellWidth: 25 },
-				5: { cellWidth: 25 },
-				6: { cellWidth: 25 },
-			},
-		});
+    autoTable(doc, {
+      startY: yPosition,
+      head: [["Nr.", "Kunde", "Tickettyp", "Anzahl", "Telefon"]],
+      body: ticketData,
+      theme: "striped",
+      headStyles: { fillColor: [60, 60, 60] },
+      margin: { left: 14, right: 14 },
+      styles: { fontSize: 9 },
+      columnStyles: {
+        0: { cellWidth: 15 },
+        1: { cellWidth: 30 },
+        2: { cellWidth: 30 },
+        3: { cellWidth: 15 },
+        4: { cellWidth: 30 },
+      },
+    });
 
-		yPosition = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 15;
-	}
+    yPosition = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 15;
+  }
 
-	// Waiting List Section
-	if (sections.waitingList && event.waitingLists.length > 0) {
-		// Check if we need a new page
-		if (yPosition > 230) {
-			doc.addPage();
-			yPosition = 20;
-		}
+  // Waiting List Section
+  if (sections.waitingList && event.waitingLists.length > 0) {
+    // Check if we need a new page
+    if (yPosition > 230) {
+      doc.addPage();
+      yPosition = 20;
+    }
 
-		doc.setFontSize(14);
-		doc.setFont("helvetica", "bold");
-		doc.text("Warteliste", 14, yPosition);
-		yPosition += 5;
+    doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
+    doc.text("Warteliste", 14, yPosition);
+    yPosition += 5;
 
-		// Sort by createdAt to get positions
-		const sortedEntries = [...event.waitingLists].sort(
-			(a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-		);
+    // Sort by createdAt to get positions
+    const sortedEntries = [...event.waitingLists].sort(
+      (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+    );
 
-		const waitingListData = sortedEntries.map((entry, index) => {
-			const ticketInfo = entry.waitingListTicketTypes
-				.map((wlt) => `${wlt.requestedTickets}x ${wlt.ticketType.name}`)
-				.join(", ");
+    const waitingListData = sortedEntries.map((entry, index) => {
+      const ticketInfo = entry.waitingListTicketTypes
+        .map((wlt) => `${wlt.requestedTickets}x ${wlt.ticketType.name}`)
+        .join(", ");
 
-			return [
-				`#${index + 1}`,
-				`${entry.customer.firstName} ${entry.customer.lastName}`,
-				ticketInfo,
-				formatDate(entry.createdAt),
-				getStatusLabel(entry.status),
-			];
-		});
+      return [
+        `#${index + 1}`,
+        `${entry.customer.firstName} ${entry.customer.lastName}`,
+        ticketInfo,
+        formatDate(entry.createdAt),
+        getStatusLabel(entry.status),
+      ];
+    });
 
-		autoTable(doc, {
-			startY: yPosition,
-			head: [["Pos.", "Kunde", "Gewünschte Tickets", "Hinzugefügt", "Status"]],
-			body: waitingListData,
-			theme: "striped",
-			headStyles: { fillColor: [60, 60, 60] },
-			margin: { left: 14, right: 14 },
-			styles: { fontSize: 9 },
-		});
+    autoTable(doc, {
+      startY: yPosition,
+      head: [["Pos.", "Kunde", "Gewünschte Tickets", "Hinzugefügt", "Status"]],
+      body: waitingListData,
+      theme: "striped",
+      headStyles: { fillColor: [60, 60, 60] },
+      margin: { left: 14, right: 14 },
+      styles: { fontSize: 9 },
+    });
 
-		yPosition = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 15;
-	}
+    yPosition = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 15;
+  }
 
-	// Footer with export timestamp
-	const pageCount = doc.getNumberOfPages();
-	for (let i = 1; i <= pageCount; i++) {
-		doc.setPage(i);
-		doc.setFontSize(8);
-		doc.setFont("helvetica", "normal");
-		doc.setTextColor(128);
-		doc.text(`Exportiert am: ${formatDateTime(new Date())}`, 14, doc.internal.pageSize.height - 10);
-		doc.text(`Seite ${i} von ${pageCount}`, doc.internal.pageSize.width - 30, doc.internal.pageSize.height - 10);
-	}
+  // Footer with export timestamp
+  const pageCount = doc.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+    doc.setFontSize(8);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(128);
+    doc.text(`Exportiert am: ${formatDateTime(new Date())}`, 14, doc.internal.pageSize.height - 10);
+    doc.text(`Seite ${i} von ${pageCount}`, doc.internal.pageSize.width - 30, doc.internal.pageSize.height - 10);
+  }
 
-	// Generate filename
-	const sanitizedTitle = event.title.replace(/[^a-zA-Z0-9äöüÄÖÜß\s-]/g, "").replace(/\s+/g, "-");
-	const dateStr = formatDate(event.date).replace(/\./g, "-");
-	const filename = `${sanitizedTitle}_${dateStr}.pdf`;
+  // Generate filename
+  const sanitizedTitle = event.title.replace(/[^a-zA-Z0-9äöüÄÖÜß\s-]/g, "").replace(/\s+/g, "-");
+  const dateStr = formatDate(event.date).replace(/\./g, "-");
+  const filename = `${sanitizedTitle}_${dateStr}.pdf`;
 
-	// Save the PDF
-	doc.save(filename);
+  // Save the PDF
+  doc.save(filename);
 }

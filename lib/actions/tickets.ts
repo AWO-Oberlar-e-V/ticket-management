@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import type * as z from "zod";
 import prisma from "@/prisma/client";
 import type { Prisma } from "../generated/prisma";
-import { createTicketSchema, sellTicketSchema, updateTicketSchema } from "../schemas";
+import { createTicketSchema, editSoldTicketSchema, sellTicketSchema, updateTicketSchema } from "../schemas";
 import { isAdmin } from "@/lib/auth";
 
 export const createTicketTypeAction = async (data: { eventId: string; title: string; price: string }) => {
@@ -183,6 +183,75 @@ export const sellTicket = async (data: z.infer<typeof sellTicketSchema>) => {
 	} catch (error) {
 		console.error("Error selling ticket:", error);
 		return { success: false, error: "Fehler beim Verkauf des Tickets" };
+	}
+};
+
+export const updateSoldTicketAction = async (data: {
+	ticketId: string;
+	eventId: string;
+	customerId: string;
+	ticketTypeId: string;
+}) => {
+	try {
+		const validated = editSoldTicketSchema.parse(data);
+
+		// Fetch new ticket type to get the price
+		const ticketType = await prisma.ticketType.findUnique({
+			where: { id: validated.ticketTypeId },
+		});
+		if (!ticketType) return { success: false, error: "Tickettyp nicht gefunden" };
+
+		// Fetch event to check bus tour constraint
+		const event = await prisma.event.findUnique({
+			where: { id: validated.eventId },
+			select: { bus: true },
+		});
+		if (!event) return { success: false, error: "Event nicht gefunden" };
+
+		// Bus tour constraint: new customer must not already have a different active ticket
+		if (event.bus) {
+			const existingTicket = await prisma.ticket.findFirst({
+				where: {
+					eventId: validated.eventId,
+					customerId: validated.customerId,
+					status: "active",
+					id: { not: validated.ticketId },
+				},
+			});
+			if (existingTicket) {
+				return {
+					success: false,
+					error: "Dieser Kunde hat bereits ein Ticket für diese Busfahrt",
+				};
+			}
+		}
+
+		await prisma.ticket.update({
+			where: { id: validated.ticketId },
+			data: {
+				customerId: validated.customerId,
+				ticketTypeId: validated.ticketTypeId,
+				totalPrice: ticketType.price,
+			},
+		});
+
+		revalidatePath(`/veranstaltungen/${validated.eventId}`);
+		return { success: true };
+	} catch (error) {
+		console.error("Error updating sold ticket:", error);
+		return { success: false, error: "Fehler beim Bearbeiten des Tickets" };
+	}
+};
+
+export const deleteTicketAction = async (ticketId: string, eventId: string) => {
+	if (!(await isAdmin())) return { success: false, error: "Keine Berechtigung zum Löschen." };
+	try {
+		await prisma.ticket.delete({ where: { id: ticketId } });
+		revalidatePath(`/veranstaltungen/${eventId}`);
+		return { success: true };
+	} catch (error) {
+		console.error("Error deleting ticket:", error);
+		return { success: false, error: "Fehler beim Löschen des Tickets" };
 	}
 };
 

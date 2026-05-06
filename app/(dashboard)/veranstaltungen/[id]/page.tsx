@@ -12,111 +12,115 @@ import { WaitingListTable } from "@/components/event/waiting-list-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getEventById } from "@/lib/actions/events";
+import { isAdmin } from "@/lib/auth";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
-	const { id } = await params;
-	const event = await getEventById(id);
+  const { id } = await params;
+  const event = await getEventById(id);
+  const admin = await isAdmin();
 
-	if (!event) {
-		return <div>Event not found</div>;
-	}
+  if (!event) {
+    return <div>Event not found</div>;
+  }
 
-	return (
-		<div className="space-y-4">
-			{/* Section 1: Event Details */}
-			<div className="border border-border rounded-md p-4 shadow-sm">
-				<div className="flex items-start justify-between mb-2">
-					<div className="flex items-center gap-2">
-						<h2 className="text-2xl font-semibold">{event.title}</h2>
-						{event.bus && <Badge variant="secondary">Busfahrt</Badge>}
-					</div>
-					<div className="flex gap-2">
-						<ExportPdfDialog event={event} />
-						<EditEventDialog event={event} />
-					</div>
-				</div>
-				<p className="text-muted-foreground mb-4">{event.description}</p>
-				<div className="space-y-2">
-					<p className="flex items-center gap-2">
-						<span>
-							<House className="size-4" />
-						</span>
-						{event.location}
-					</p>
-					<p className="flex items-center gap-2">
-						<span>
-							<CalendarFold className="size-4" />
-						</span>
-						{event.date.toLocaleDateString("de-DE")}
-					</p>
-					<p className="flex items-center gap-2">
-						<span>
-							<Clock className="size-4" />
-						</span>
-						{event.time}
-					</p>
-					<p className="text-sm text-muted-foreground">
-						Kapazität: {event.soldTicketsCount} / {event.maxTickets} Tickets verkauft ({event.remainingCapacity}{" "}
-						verfügbar)
-					</p>
-				</div>
-			</div>
+  return (
+    <div className="space-y-4">
+      {/* Section 1: Event Details */}
+      <div className="border border-border rounded-md p-4 shadow-sm">
+        <div className="flex items-start justify-between mb-2">
+          <div className="flex items-center gap-2">
+            <h2 className="text-2xl font-semibold">{event.title}</h2>
+            {event.bus && <Badge variant="secondary">Busfahrt</Badge>}
+          </div>
+          <div className="flex gap-2">
+            <ExportPdfDialog event={event} />
+            <EditEventDialog event={event} />
+          </div>
+        </div>
+        <p className="text-muted-foreground mb-4">{event.description}</p>
+        <div className="space-y-2">
+          <p className="flex items-center gap-2">
+            <span>
+              <House className="size-4" />
+            </span>
+            {event.location}
+          </p>
+          <p className="flex items-center gap-2">
+            <span>
+              <CalendarFold className="size-4" />
+            </span>
+            {event.date.toLocaleDateString("de-DE")}
+          </p>
+          <p className="flex items-center gap-2">
+            <span>
+              <Clock className="size-4" />
+            </span>
+            {event.time}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Kapazität: {event.soldTicketsCount} / {event.maxTickets} Tickets verkauft ({event.remainingCapacity}{" "}
+            verfügbar)
+          </p>
+        </div>
+      </div>
 
-			{/* Section 2: Ticket Types Configuration */}
-			<div className="border border-border rounded-md p-4 shadow-sm relative">
-				<h1 className="text-2xl font-bold absolute top-5">Ticket-Typen</h1>
-				<TicketDialog title="Neues Ticket erstellen">
-					<CreateTicketForm eventId={event.id} />
-				</TicketDialog>
-				<TicketTypes types={event.ticketTypes} />
-			</div>
+      {/* Section 2: Ticket Types Configuration */}
+      <div className="border border-border rounded-md p-4 shadow-sm relative">
+        <h1 className="text-2xl font-bold absolute top-5">Ticket-Typen</h1>
+        {admin && (
+          <TicketDialog title="Neues Ticket erstellen">
+            <CreateTicketForm eventId={event.id} />
+          </TicketDialog>
+        )}
+        <TicketTypes types={event.ticketTypes} />
+      </div>
 
-			{/* Section 3: Sold Tickets */}
-			<div className="border border-border rounded-md p-4 shadow-sm">
-				<div className="flex justify-between items-center mb-4">
-					<h1 className="text-2xl font-bold">Verkaufte Tickets</h1>
-					<SellTicketDialog event={event}>
-						<Button>Ticket verkaufen</Button>
-					</SellTicketDialog>
-				</div>
-				<SoldTicketsTable
-					tickets={event.tickets}
-					eventId={event.id}
-					waitingList={event.waitingLists}
-					isBusTour={event.bus}
-				/>
-			</div>
+      {/* Section 3: Sold Tickets */}
+      <div className="border border-border rounded-md p-4 shadow-sm">
+        <div className="flex justify-between items-center mb-4">
+          <h1 className="text-2xl font-bold">Verkaufte Tickets</h1>
+          <SellTicketDialog event={event}>
+            <Button>Ticket verkaufen</Button>
+          </SellTicketDialog>
+        </div>
+        <SoldTicketsTable
+          tickets={event.tickets}
+          eventId={event.id}
+          waitingList={event.waitingLists}
+          isBusTour={event.bus}
+        />
+      </div>
 
-			{/* Section 4: Waiting List */}
-			<div className="border border-border rounded-md p-4 shadow-sm">
-				<div className="flex justify-between items-center mb-4">
-					<h1 className="text-2xl font-bold">Warteliste</h1>
-					<AddToWaitingListDialog eventId={event.id} isBusTour={event.bus} ticketTypes={event.ticketTypes}>
-						<Button variant="outline">Zur Warteliste hinzufügen</Button>
-					</AddToWaitingListDialog>
-				</div>
-				<WaitingListTable
-					entries={event.waitingLists}
-					eventId={event.id}
-					isBusTour={event.bus}
-					ticketTypes={event.ticketTypes}
-				/>
-			</div>
+      {/* Section 4: Waiting List */}
+      <div className="border border-border rounded-md p-4 shadow-sm">
+        <div className="flex justify-between items-center mb-4">
+          <h1 className="text-2xl font-bold">Warteliste</h1>
+          <AddToWaitingListDialog eventId={event.id} isBusTour={event.bus} ticketTypes={event.ticketTypes}>
+            <Button variant="outline">Zur Warteliste hinzufügen</Button>
+          </AddToWaitingListDialog>
+        </div>
+        <WaitingListTable
+          entries={event.waitingLists}
+          eventId={event.id}
+          isBusTour={event.bus}
+          ticketTypes={event.ticketTypes}
+        />
+      </div>
 
-			{/* Section 5: Refunded Tickets */}
-			<div className="border border-border rounded-md p-4 shadow-sm">
-				<div className="flex justify-between items-center mb-4">
-					<div className="flex items-center gap-2">
-						<h1 className="text-2xl font-bold">Rückerstattungen</h1>
-						{event.refundedTickets.filter((r) => r.status === "pending").length > 0 && (
-							<Badge variant="secondary">
-								{event.refundedTickets.filter((r) => r.status === "pending").length} ausstehend
-							</Badge>
-						)}
-					</div>
-				</div>
-				<RefundedTicketsTable refundedTickets={event.refundedTickets} eventId={event.id} />
-			</div>
-		</div>
-	);
+      {/* Section 5: Refunded Tickets */}
+      <div className="border border-border rounded-md p-4 shadow-sm">
+        <div className="flex justify-between items-center mb-4">
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold">Rückerstattungen</h1>
+            {event.refundedTickets.filter((r) => r.status === "pending").length > 0 && (
+              <Badge variant="secondary">
+                {event.refundedTickets.filter((r) => r.status === "pending").length} ausstehend
+              </Badge>
+            )}
+          </div>
+        </div>
+        <RefundedTicketsTable refundedTickets={event.refundedTickets} eventId={event.id} />
+      </div>
+    </div>
+  );
 }

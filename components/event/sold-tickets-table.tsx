@@ -12,15 +12,18 @@ import {
 	useReactTable,
 	type VisibilityState,
 } from "@tanstack/react-table";
-import { ArrowUpDown, ChevronDown, MoreHorizontal, RotateCcw, CheckCircle2 } from "lucide-react";
+import { ArrowUpDown, ChevronDown, MoreHorizontal, Pencil, RotateCcw, CheckCircle2, Trash2 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
 import { CompleteBatchRefundDialog } from "@/components/event/complete-batch-refund-dialog";
 import { CompleteRefundDialog } from "@/components/event/complete-refund-dialog";
+import EditSoldTicketForm from "@/components/event/edit-sold-ticket-form";
+import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import {
 	DropdownMenu,
 	DropdownMenuCheckboxItem,
@@ -32,7 +35,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { markTicketForReturn, markTicketsForReturn } from "@/lib/actions/tickets";
+import { deleteTicketAction, markTicketForReturn, markTicketsForReturn } from "@/lib/actions/tickets";
+
+type TicketType = {
+	id: string;
+	name: string;
+	price: number;
+};
 
 type Ticket = {
 	id: string;
@@ -81,12 +90,20 @@ function ActionsCell({
 	ticket,
 	eventId,
 	waitingList,
+	isAdmin,
+	ticketTypes,
+	isBusTour,
 }: {
 	ticket: TicketWithNumber;
 	eventId: string;
 	waitingList: WaitingListEntry[];
+	isAdmin: boolean;
+	ticketTypes: TicketType[];
+	isBusTour: boolean;
 }) {
 	const [refundDialogOpen, setRefundDialogOpen] = React.useState(false);
+	const [editDialogOpen, setEditDialogOpen] = React.useState(false);
+	const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
 	const [isMarking, setIsMarking] = React.useState(false);
 
 	const handleMarkForReturn = async () => {
@@ -99,6 +116,15 @@ function ActionsCell({
 			toast.error(result.error || "Fehler beim Markieren des Tickets");
 		}
 		setIsMarking(false);
+	};
+
+	const handleDelete = async () => {
+		const result = await deleteTicketAction(ticket.id, eventId);
+		if (result.success) {
+			toast.success("Ticket gelöscht");
+		} else {
+			toast.error(result.error || "Fehler beim Löschen des Tickets");
+		}
 	};
 
 	return (
@@ -114,6 +140,10 @@ function ActionsCell({
 					<DropdownMenuLabel>Aktionen</DropdownMenuLabel>
 					<DropdownMenuItem onClick={() => navigator.clipboard.writeText(ticket.id)}>ID kopieren</DropdownMenuItem>
 					<DropdownMenuSeparator />
+					<DropdownMenuItem onClick={() => setEditDialogOpen(true)}>
+						<Pencil className="mr-2 h-4 w-4" />
+						Bearbeiten
+					</DropdownMenuItem>
 					{ticket.status === "active" && (
 						<DropdownMenuItem onClick={handleMarkForReturn} disabled={isMarking}>
 							<RotateCcw className="mr-2 h-4 w-4" />
@@ -126,8 +156,37 @@ function ActionsCell({
 							Rückerstattung abschließen
 						</DropdownMenuItem>
 					)}
+					{isAdmin && (
+						<>
+							<DropdownMenuSeparator />
+							<DropdownMenuItem
+								onClick={() => setDeleteDialogOpen(true)}
+								className="text-destructive focus:text-destructive"
+							>
+								<Trash2 className="mr-2 h-4 w-4" />
+								Löschen
+							</DropdownMenuItem>
+						</>
+					)}
 				</DropdownMenuContent>
 			</DropdownMenu>
+
+			<Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+				<DialogContent>
+					<EditSoldTicketForm
+						ticket={{
+							id: ticket.id,
+							eventId,
+							customerId: ticket.customer.id,
+							ticketTypeId: ticket.ticketType.id,
+							totalPrice: ticket.totalPrice,
+							isBusTour,
+						}}
+						ticketTypes={ticketTypes}
+						onSuccessAction={setEditDialogOpen}
+					/>
+				</DialogContent>
+			</Dialog>
 
 			{ticket.status === "rückgabe" && (
 				<CompleteRefundDialog
@@ -138,6 +197,14 @@ function ActionsCell({
 					waitingList={waitingList}
 				/>
 			)}
+
+			<DeleteConfirmationDialog
+				open={deleteDialogOpen}
+				onOpenChange={setDeleteDialogOpen}
+				onConfirm={handleDelete}
+				title="Ticket löschen"
+				description="Möchten Sie dieses Ticket wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden."
+			/>
 		</>
 	);
 }
