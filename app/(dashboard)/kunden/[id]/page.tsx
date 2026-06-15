@@ -1,4 +1,4 @@
-import { ArrowLeft, Badge, CalendarIcon, EuroIcon, Mail, Phone, User } from "lucide-react";
+import { ArrowLeft, Badge, CalendarIcon, EuroIcon, Mail, Phone, Siren, User } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CustomerForm } from "@/components/customer/create-customer-form";
@@ -57,6 +57,10 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
               <div className="flex items-center gap-1">
                 <Phone className="h-4 w-4" />
                 {customer.phone}
+              </div>
+              <div className="flex items-center gap-1">
+                <Siren className="h-4 w-4" />
+                {customer.emergencyContact}
               </div>
             </div>
           </div>

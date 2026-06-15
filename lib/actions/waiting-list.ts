@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type * as z from "zod";
+import { getCurrentUserName } from "@/lib/auth";
 import prisma from "@/prisma/client";
 import { addToWaitingListSchema, updateWaitingListSchema } from "@/lib/schemas";
 
@@ -27,12 +28,14 @@ export const addToWaitingList = async (data: z.infer<typeof addToWaitingListSche
 			};
 		}
 
-		// Add to waiting list with ticket types
+		// Add to waiting list with ticket types.
+		// createdBy is taken from the signed-in user, not the client, so it can't be spoofed.
 		const waitingListEntry = await prisma.waitingList.create({
 			data: {
 				eventId: validated.eventId,
 				customerId: validated.customerId,
 				status: "waiting",
+				createdBy: await getCurrentUserName(),
 				waitingListTicketTypes: {
 					create: validated.ticketTypes.map((tt) => ({
 						ticketTypeId: tt.ticketTypeId,

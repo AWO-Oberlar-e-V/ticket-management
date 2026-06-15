@@ -91,6 +91,11 @@ function getColumns(isAdmin: boolean): ColumnDef<Customer>[] {
       cell: ({ row }) => <div>{row.getValue("phone")}</div>,
     },
     {
+      accessorKey: "emergencyContact",
+      header: "Notfallkontakt",
+      cell: ({ row }) => <div>{row.getValue("emergencyContact")}</div>,
+    },
+    {
       accessorKey: "isMember",
       header: "Mitglied",
       cell: ({ row }) => (
@@ -103,14 +108,7 @@ function getColumns(isAdmin: boolean): ColumnDef<Customer>[] {
         </div>
       ),
     },
-    {
-      accessorKey: "createdAt",
-      header: "Erstellt am",
-      cell: ({ row }) => {
-        const date = new Date(row.getValue("createdAt"));
-        return <div>{date.toLocaleDateString("de-DE")}</div>;
-      },
-    },
+
     {
       id: "actions",
       enableHiding: false,
@@ -141,9 +139,6 @@ function getColumns(isAdmin: boolean): ColumnDef<Customer>[] {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuLabel>Aktionen</DropdownMenuLabel>
-                  <DropdownMenuItem onClick={() => navigator.clipboard.writeText(customer.email)}>
-                    E-Mail kopieren
-                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DialogTrigger asChild>
                     <DropdownMenuItem>

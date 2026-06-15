@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import CreateEventForm from "./create-event-form";
 
 export function EventDialog() {
   const [open, setOpen] = useState(false);
@@ -16,6 +17,7 @@ export function EventDialog() {
           Neue Veranstaltung
         </Button>
       </DialogTrigger>
+      <CreateEventForm onSuccessAction={setOpen} />
     </Dialog>
   );
 }

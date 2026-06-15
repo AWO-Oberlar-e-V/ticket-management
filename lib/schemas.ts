@@ -85,6 +85,7 @@ export const sellTicketSchema = z.object({
 		.min(1, "Mindestens 1 Ticket erforderlich")
 		.max(100, "Maximal 100 Tickets pro Kauf"),
 	soldBy: z.string().optional(),
+	notes: z.string().max(1000, "Bemerkungen dürfen maximal 1000 Zeichen lang sein").optional(),
 });
 
 export const editSoldTicketSchema = z.object({
@@ -92,6 +93,7 @@ export const editSoldTicketSchema = z.object({
 	eventId: z.string().min(1),
 	customerId: z.string().min(1, "Kunde ist erforderlich"),
 	ticketTypeId: z.string().min(1, "Tickettyp ist erforderlich"),
+	notes: z.string().max(1000, "Bemerkungen dürfen maximal 1000 Zeichen lang sein").optional(),
 });
 
 export const addToWaitingListSchema = z.object({

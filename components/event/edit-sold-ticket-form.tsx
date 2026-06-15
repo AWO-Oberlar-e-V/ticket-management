@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { getCustomersForCombobox } from "@/lib/actions/customers";
 import { updateSoldTicketAction } from "@/lib/actions/tickets";
 import { editSoldTicketSchema } from "@/lib/schemas";
@@ -36,6 +37,7 @@ interface EditSoldTicketFormProps {
 		ticketTypeId: string;
 		totalPrice: number;
 		isBusTour: boolean;
+		notes?: string | null;
 	};
 	ticketTypes: TicketType[];
 	onSuccessAction?: (open: boolean) => void;
@@ -56,6 +58,7 @@ export default function EditSoldTicketForm({ ticket, ticketTypes, onSuccessActio
 			eventId: ticket.eventId,
 			customerId: ticket.customerId,
 			ticketTypeId: ticket.ticketTypeId,
+			notes: ticket.notes ?? "",
 		},
 	});
 
@@ -120,6 +123,25 @@ export default function EditSoldTicketForm({ ticket, ticketTypes, onSuccessActio
 									))}
 								</SelectContent>
 							</Select>
+							{fieldState.invalid && <FieldError>{fieldState.error?.message}</FieldError>}
+						</Field>
+					)}
+				/>
+
+				<Controller
+					control={form.control}
+					name="notes"
+					render={({ field, fieldState }) => (
+						<Field data-invalid={fieldState.invalid}>
+							<FieldLabel htmlFor={field.name}>Bemerkungen</FieldLabel>
+							<Textarea
+								{...field}
+								id={field.name}
+								placeholder="Optionale Bemerkungen zum Ticket"
+								rows={3}
+								disabled={isLoading}
+								aria-invalid={fieldState.invalid}
+							/>
 							{fieldState.invalid && <FieldError>{fieldState.error?.message}</FieldError>}
 						</Field>
 					)}

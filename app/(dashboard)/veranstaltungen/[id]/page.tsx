@@ -86,8 +86,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         <SoldTicketsTable
           tickets={event.tickets}
           eventId={event.id}
+          eventTitle={event.title}
+          eventDate={event.date}
           waitingList={event.waitingLists}
           isBusTour={event.bus}
+          ticketTypes={event.ticketTypes}
+          isAdmin={admin}
         />
       </div>
 

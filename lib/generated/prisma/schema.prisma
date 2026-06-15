@@ -53,6 +53,7 @@ model Ticket {
   totalPrice   Int
   status       String     @default("active")
   soldBy       String?
+  notes        String?
   purchaseDate DateTime   @default(now())
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
@@ -83,6 +84,7 @@ model WaitingList {
   eventId                String
   status                 String                  @default("waiting")
   notifiedAt             DateTime?
+  createdBy              String?
   createdAt              DateTime                @default(now())
   updatedAt              DateTime                @updatedAt
   customer               Customer                @relation(fields: [customerId], references: [id], onDelete: Cascade)
@@ -117,6 +119,7 @@ model RefundedTicket {
   originalPurchaseDate DateTime
   status               String     @default("pending")
   completedAt          DateTime?
+  refundedBy           String?
   createdAt            DateTime   @default(now())
   customer             Customer   @relation(fields: [customerId], references: [id], onDelete: Cascade)
   event                Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
