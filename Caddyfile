@@ -1,0 +1,38 @@
+tickets.it-awo.de {
+	# Proxy to Next.js server
+	reverse_proxy localhost:3000 {
+		# Keep websocket connections alive
+		header_upstream -Connection
+		header_upstream Connection "upgrade"
+		header_upstream -X-Forwarded-Proto
+		header_upstream X-Forwarded-Proto {http.request.proto}
+		header_upstream -X-Forwarded-For
+		header_upstream X-Forwarded-For {http.request.header.CF-Connecting-IP}
+		
+		# Preserve original request headers
+		header_upstream X-Real-IP {http.request.remote}
+		header_upstream X-Forwarded-Host {http.request.host}
+	}
+
+	# Enable gzip compression
+	encode gzip
+
+	# Security headers
+	header {
+		# Prevent clickjacking
+		X-Frame-Options "SAMEORIGIN"
+		# Enable XSS protection
+		X-Content-Type-Options "nosniff"
+		X-XSS-Protection "1; mode=block"
+		# Referrer policy
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
+	# HTTPS is automatically enabled by Caddy
+	# TLS certificates are automatically provisioned and renewed from Let's Encrypt
+}
+
+# Optional: Redirect www subdomain to main domain
+www.tickets.it-awo.de {
+	redir https://tickets.it-awo.de{uri} permanent
+}
