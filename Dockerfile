@@ -2,11 +2,11 @@
 FROM node:22-alpine AS builder
 WORKDIR /app
 
-# Prisma needs these native dependencies
-RUN apk add --no-cache openssl
+# Prisma needs these native dependencies; python3/make/g++ for native modules
+RUN apk add --no-cache openssl python3 make g++
 
-COPY package.json ./
-RUN npm install
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev=false
 
 # Generate Prisma client before copying source (better layer caching)
 COPY prisma ./prisma/
