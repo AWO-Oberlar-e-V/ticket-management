@@ -13,6 +13,22 @@ services:
     networks:
       - ticket-network
 
+  app:
+    build: .
+    container_name: ticket-management-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Override DB host to reach the db container inside the Docker network
+      DATABASE_HOST: db
+      DATABASE_URL: postgresql://${DATABASE_USER}:${DATABASE_PASSWORD}@db:5432/${DATABASE_NAME}
+    depends_on:
+      db:
+        condition: service_started
+    networks:
+      - ticket-network
+
   caddy:
     image: caddy:latest
     restart: unless-stopped
@@ -28,7 +44,7 @@ services:
     networks:
       - ticket-network
     depends_on:
-      - db
+      - app
 
 volumes:
   pgdata:
