@@ -5,8 +5,8 @@ WORKDIR /app
 # Prisma needs these native dependencies; python3/make/g++ for native modules
 RUN apk add --no-cache openssl python3 make g++
 
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev=false
+COPY package*.json ./
+RUN npm install
 
 # Generate Prisma client before copying source (better layer caching)
 COPY prisma ./prisma/
