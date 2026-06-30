@@ -1,6 +1,6 @@
-tickets.it-awo.de {
-	# Proxy to Next.js server
-	reverse_proxy localhost:3000 {
+ticket.it-awo.de {
+	# Proxy to Next.js app container
+	reverse_proxy app:3000 {
 		# Keep websocket connections alive
 		header_upstream -Connection
 		header_upstream Connection "upgrade"
@@ -33,6 +33,6 @@ tickets.it-awo.de {
 }
 
 # Optional: Redirect www subdomain to main domain
-www.tickets.it-awo.de {
-	redir https://tickets.it-awo.de{uri} permanent
+www.ticket.it-awo.de {
+	redir https://ticket.it-awo.de{uri} permanent
 }
