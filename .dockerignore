@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.gitignore
+*.md
+.env
+.env.local
+.env.development
+.env.production
+Dockerfile
+.dockerignore
+docker-compose.yml
+Caddyfile
+biome.json
+.vercel
