@@ -11,13 +11,10 @@ RUN npm install --legacy-peer-deps
 # Generate Prisma client before copying source (better layer caching)
 COPY prisma ./prisma/
 COPY prisma.config.ts ./
-RUN DATABASE_URL="postgresql://dummy:dummy@localhost:5432/dummy" npx prisma generate
+RUN npx prisma generate
 
 # Copy source and build
 COPY . .
-ARG NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
-ENV NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
-
 RUN npm run build
 
 # Stage 2: Production runner
