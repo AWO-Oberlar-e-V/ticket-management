@@ -6,7 +6,7 @@ WORKDIR /app
 RUN apk add --no-cache openssl python3 make g++
 
 COPY package*.json ./
-RUN npm install
+RUN npm install --legacy-peer-deps
 
 # Generate Prisma client before copying source (better layer caching)
 COPY prisma ./prisma/
