@@ -2,6 +2,10 @@
 FROM node:22-alpine AS builder
 WORKDIR /app
 
+# Build-time args (passed via docker-compose or --build-arg)
+ARG NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+ENV NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+
 # Prisma needs these native dependencies; python3/make/g++ for native modules
 RUN apk add --no-cache openssl python3 make g++
 
