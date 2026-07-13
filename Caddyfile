@@ -28,8 +28,3 @@ ticket.it-awo.de {
 	# HTTPS is automatically enabled by Caddy
 	# TLS certificates are automatically provisioned and renewed from Let's Encrypt
 }
-
-# Optional: Redirect www subdomain to main domain
-www.ticket.it-awo.de {
-	redir https://ticket.it-awo.de{uri} permanent
-}
