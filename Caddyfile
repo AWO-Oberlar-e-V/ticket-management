@@ -1,19 +1,14 @@
 ticket.it-awo.de {
 	# Proxy to Next.js app container
 	reverse_proxy app:3000 {
-		# Keep websocket connections alive
-		header_upstream -Connection
-		header_upstream Connection "upgrade"
-		header_upstream -X-Forwarded-Proto
-		header_upstream X-Forwarded-Proto {http.request.proto}
-		header_upstream -X-Forwarded-For
-		header_upstream X-Forwarded-For {http.request.header.CF-Connecting-IP}
-		header_upstream X-Real-IP {http.request.remote}
-		header_upstream X-Forwarded-Host {http.request.host}
-		
-		# Preserve original request headers
-		header_upstream X-Real-IP {http.request.remote}
-		header_upstream X-Forwarded-Host {http.request.host}
+		header_up -Connection
+		header_up Connection "upgrade"
+		header_up -X-Forwarded-Proto
+		header_up X-Forwarded-Proto {http.request.proto}
+		header_up -X-Forwarded-For
+		header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+		header_up X-Real-IP {http.request.remote}
+		header_up X-Forwarded-Host {http.request.host}
 	}
 
 	# Enable gzip compression
