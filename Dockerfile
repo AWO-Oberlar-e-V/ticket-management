@@ -32,6 +32,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN apk add --no-cache openssl
 
+# Install prisma CLI and dotenv for migrations at runtime
+RUN npm install --legacy-peer-deps prisma@7.8.0 dotenv@17.4.2
+
 # Create non-root user
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
@@ -44,9 +47,6 @@ COPY --from=builder /app/public ./public
 # Prisma needs these at runtime for migrations
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/prisma.config.ts ./
-COPY --from=builder /app/node_modules/dotenv ./node_modules/dotenv
-COPY --from=builder /app/node_modules/prisma ./node_modules/prisma
-COPY --from=builder /app/node_modules/.bin/prisma ./node_modules/.bin/prisma
 
 # Copy package.json for scripts
 COPY --from=builder /app/package.json ./package.json
