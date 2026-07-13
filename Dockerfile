@@ -11,6 +11,8 @@ RUN npm install --legacy-peer-deps
 # Generate Prisma client before copying source (better layer caching)
 COPY prisma ./prisma/
 COPY prisma.config.ts ./
+# Dummy DATABASE_URL needed for config loading only (not used during generate)
+ENV DATABASE_URL=postgresql://dummy:dummy@localhost:5432/dummy
 RUN npx prisma generate
 
 # Copy source and build
