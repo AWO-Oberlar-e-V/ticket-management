@@ -44,6 +44,8 @@ COPY --from=builder /app/public ./public
 # Prisma needs these at runtime for migrations
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/prisma.config.ts ./
+COPY --from=builder /app/node_modules/dotenv ./node_modules/dotenv
+COPY --from=builder /app/node_modules/prisma ./node_modules/prisma
 
 # Copy package.json for scripts
 COPY --from=builder /app/package.json ./package.json
