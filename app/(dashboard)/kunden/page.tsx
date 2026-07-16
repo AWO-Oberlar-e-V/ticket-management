@@ -1,5 +1,4 @@
 import { Plus } from "lucide-react";
-
 import { CustomerForm } from "@/components/customer/create-customer-form";
 import { CustomerDialog } from "@/components/customer/customer-dialog";
 import { CustomersTable } from "@/components/customer/customers-table";
