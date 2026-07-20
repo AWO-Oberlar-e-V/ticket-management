@@ -1,5 +1,4 @@
 import { Plus } from "lucide-react";
-import { CustomerForm } from "@/components/customer/create-customer-form";
 import { CustomerDialog } from "@/components/customer/customer-dialog";
 import { CustomersTable } from "@/components/customer/customers-table";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,9 +24,7 @@ export default async function CustomersPage() {
           <h1 className="text-3xl font-bold tracking-tight">Kunden</h1>
           <p className="text-muted-foreground">Verwalten Sie Ihre Kundendaten</p>
         </div>
-        <CustomerDialog icon={<Plus />} title="Neuen Kunden erstellen">
-          <CustomerForm />
-        </CustomerDialog>
+        <CustomerDialog icon={<Plus />} title="Neuen Kunden erstellen" />
       </div>
 
       <Card>

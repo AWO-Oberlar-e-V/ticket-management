@@ -1,17 +1,19 @@
 "use client";
 
-import { cloneElement, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { CustomerForm } from "./create-customer-form";
+import type { Customer } from "@/lib/generated/prisma";
 
 export function CustomerDialog({
-	children,
 	icon,
 	title,
+	customer,
 }: {
-	children: React.ReactElement<{ onSuccessAction: (open: boolean) => void }>;
 	icon?: React.ReactElement;
 	title: string;
+	customer?: Customer;
 }) {
 	const [open, setOpen] = useState(false);
 
@@ -23,7 +25,7 @@ export function CustomerDialog({
 					{title}
 				</Button>
 			</DialogTrigger>
-			{cloneElement(children, { onSuccessAction: setOpen })}
+			<CustomerForm customer={customer} onSuccessAction={setOpen} />
 		</Dialog>
 	);
 }

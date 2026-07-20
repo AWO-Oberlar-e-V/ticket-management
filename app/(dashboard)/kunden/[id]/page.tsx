@@ -1,7 +1,6 @@
 import { ArrowLeft, Badge, CalendarIcon, EuroIcon, Mail, Phone, Siren, User } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CustomerForm } from "@/components/customer/create-customer-form";
 import { CustomerDialog } from "@/components/customer/customer-dialog";
 import { DeleteCustomerButton } from "@/components/customer/delete-customer-button";
 import { Button } from "@/components/ui/button";
@@ -71,9 +70,7 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
             </div>
           )}
           <div className="flex gap-2">
-            <CustomerDialog icon={<User />} title="Kundendaten bearbeiten">
-              <CustomerForm customer={customer} />
-            </CustomerDialog>
+            <CustomerDialog icon={<User />} title="Kundendaten bearbeiten" customer={customer} />
             {admin && (
               <DeleteCustomerButton
                 customerId={customer.id}
