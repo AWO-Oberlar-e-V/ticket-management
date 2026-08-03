@@ -9,9 +9,10 @@ export default clerkMiddleware(async (auth, req) => {
 
 	const { sessionClaims } = await auth.protect();
 
-	// Users created by an admin start with a temporary password. They stay
-	// locked to the password page until they have set one of their own.
-	if (sessionClaims?.metadata?.mustChangePassword && !isPasswordChangeRoute(req)) {
+	// Gated on the absence of the marker, not on a flag someone has to remember
+	// to set: a freshly created user has no metadata at all and is locked to the
+	// password page until they have chosen a password of their own.
+	if (!sessionClaims?.metadata?.passwordSetAt && !isPasswordChangeRoute(req)) {
 		return NextResponse.redirect(new URL("/passwort-aendern", req.url));
 	}
 });

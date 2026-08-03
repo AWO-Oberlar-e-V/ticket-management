@@ -1,6 +1,7 @@
 export {};
 declare global {
 	interface CustomJwtSessionClaims {
-		metadata?: { role?: "admin" | "staff"; mustChangePassword?: boolean };
+		/** `passwordSetAt` is absent until the user has chosen their own password. */
+		metadata?: { role?: "admin" | "staff"; passwordSetAt?: number };
 	}
 }

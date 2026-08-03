@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuth, useUser } from "@clerk/nextjs";
+import { isClerkAPIResponseError } from "@clerk/nextjs/errors";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -10,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { changeOwnPassword } from "@/lib/actions/account";
+import { completePasswordChange } from "@/lib/actions/account";
 
 const changePasswordSchema = z
 	.object({
@@ -21,6 +22,12 @@ const changePasswordSchema = z
 	.refine((data) => data.newPassword === data.confirmPassword, {
 		message: "Die Passwörter stimmen nicht überein",
 		path: ["confirmPassword"],
+	})
+	// The point of the gate is that the password the admin handed out does not
+	// survive, so keeping it is not an option.
+	.refine((data) => data.newPassword !== data.currentPassword, {
+		message: "Das neue Passwort muss sich vom aktuellen unterscheiden",
+		path: ["newPassword"],
 	});
 
 type ChangePasswordFormData = z.infer<typeof changePasswordSchema>;
@@ -40,16 +47,43 @@ export default function Page() {
 	});
 
 	const handleSubmit = async (data: ChangePasswordFormData) => {
-		const result = await changeOwnPassword(data.currentPassword, data.newPassword);
+		if (!user) return;
 
+		// Runs client-side straight against Clerk: the password never reaches our
+		// server, where Next.js would log it as a server action argument in dev.
+		try {
+			await user.updatePassword({
+				currentPassword: data.currentPassword,
+				newPassword: data.newPassword,
+				signOutOfOtherSessions: true,
+			});
+		} catch (error) {
+			if (isClerkAPIResponseError(error)) {
+				const first = error.errors[0];
+				const field = first?.code === "form_password_incorrect" ? "currentPassword" : "newPassword";
+				form.setError(field, {
+					type: "manual",
+					message:
+						first?.code === "form_password_incorrect"
+							? "Das aktuelle Passwort ist nicht korrekt."
+							: first?.longMessage || first?.message || "Passwort konnte nicht gesetzt werden.",
+				});
+				return;
+			}
+			console.error("Failed to update password:", error);
+			form.setError("currentPassword", { type: "manual", message: "Passwort konnte nicht gesetzt werden. Bitte versuche es erneut." });
+			return;
+		}
+
+		const result = await completePasswordChange();
 		if (!result.success) {
-			form.setError(result.field ?? "currentPassword", { type: "manual", message: result.error });
+			form.setError("currentPassword", { type: "manual", message: result.error ?? "Unbekannter Fehler." });
 			return;
 		}
 
 		// The session token only picks up the cleared flag every ~60s on its own.
 		// Force a refresh, otherwise the middleware bounces us straight back here.
-		await user?.reload();
+		await user.reload();
 		await getToken({ skipCache: true });
 
 		router.push("/");
