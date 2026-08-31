@@ -88,12 +88,12 @@ export function TicketDetailsDialog({
           </p>
           <p className="flex items-center gap-2">
             <CalendarFold className="size-4" />
-            Gekauft am {formatDate(ticket.purchaseDate)} Uhr
+            Reserviert am {formatDate(ticket.purchaseDate)} Uhr
           </p>
           {ticket.soldBy && (
             <p className="flex items-center gap-2">
               <UserCheck className="size-4" />
-              Verkauft von {ticket.soldBy}
+              Reserviert bei {ticket.soldBy}
             </p>
           )}
           {ticket.paymentStatus === "PAID" && ticket.paidAt && (
@@ -101,7 +101,7 @@ export function TicketDetailsDialog({
               <BanknoteArrowUp className="size-4" />
               {ticket.paymentMethod ? `${PAYMENT_METHOD_LABELS[ticket.paymentMethod]} ` : ""}bezahlt am{" "}
               {formatDate(ticket.paidAt)} Uhr
-              {ticket.paidBy && ` von ${ticket.paidBy}`}
+              {ticket.paidBy && ` bei ${ticket.paidBy}`}
             </p>
           )}
         </div>

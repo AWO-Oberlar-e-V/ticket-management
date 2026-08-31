@@ -98,7 +98,7 @@ export default async function SingleTicketRoute({ params }: { params: Promise<{ 
             <span>
               <CalendarFold className="size-4" />
             </span>
-            Gekauft am {formatDate(ticket.purchaseDate)} Uhr
+            Reserviert am {formatDate(ticket.purchaseDate)} Uhr
           </p>
           {ticket.soldBy && (
             <p className="flex items-center gap-2">

@@ -114,7 +114,7 @@ export const addToWaitingListSchema = z.object({
           .int("Muss eine ganze Zahl sein")
           .min(1, "Mindestens 1 Ticket erforderlich")
           .max(100, "Maximal 100 Tickets"),
-      })
+      }),
     )
     .min(1, "Mindestens ein Tickettyp muss ausgewählt werden"),
 });
@@ -131,7 +131,7 @@ export const updateWaitingListSchema = z.object({
           .int("Muss eine ganze Zahl sein")
           .min(1, "Mindestens 1 Ticket erforderlich")
           .max(100, "Maximal 100 Tickets"),
-      })
+      }),
     )
     .min(1, "Mindestens ein Tickettyp muss ausgewählt werden"),
 });

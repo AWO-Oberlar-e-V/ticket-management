@@ -1,6 +1,6 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import type { payment_method, payment_status } from "@/lib/generated/prisma";
+import type { mobility_aid, payment_method, payment_status } from "@/lib/generated/prisma";
 import { formatPayment, PAYMENT_METHOD_LABELS } from "@/lib/utils";
 
 type TicketType = {
@@ -25,6 +25,8 @@ type Ticket = {
     lastName: string;
     phone: string;
     isMember: boolean;
+    mobilityAid: string;
+    emergencyContact: string;
   };
   ticketType: {
     id: string;
@@ -188,7 +190,7 @@ export function exportEventToPDF(event: EventData, sections: ExportSections): vo
     doc.text(
       `Kapazität: ${event.soldTicketsCount} / ${event.maxTickets} Tickets verkauft (${event.remainingCapacity} verfügbar)`,
       14,
-      yPosition
+      yPosition,
     );
     yPosition += 15;
   }
@@ -241,6 +243,8 @@ export function exportEventToPDF(event: EventData, sections: ExportSections): vo
       ticket.ticketType.name,
       `${ticket.quantity}x`,
       ticket.customer.phone,
+      ticket.customer.emergencyContact,
+      ticket.customer.mobilityAid,
       formatPayment(ticket.paymentStatus, ticket.paymentMethod),
     ]);
 
@@ -280,7 +284,7 @@ export function exportEventToPDF(event: EventData, sections: ExportSections): vo
 
     // Sort by createdAt to get positions
     const sortedEntries = [...event.waitingLists].sort(
-      (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+      (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
     );
 
     const waitingListData = sortedEntries.map((entry, index) => {
