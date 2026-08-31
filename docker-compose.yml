@@ -6,8 +6,12 @@ services:
       POSTGRES_USER: ${DATABASE_USER}
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
       POSTGRES_DB: ${DATABASE_NAME}
+      # Name der Dev-Datenbank, wird vom initdb-Skript angelegt
+      DEV_DATABASE_NAME: ${DEV_DATABASE_NAME:-dev_ticket}
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # Läuft nur bei komplett leerem Volume (Erstinitialisierung)
+      - ./docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
     networks:
       - ticket-network
 
@@ -16,6 +20,8 @@ services:
       context: .
       args:
         NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+        NEXT_PUBLIC_CLERK_SIGN_IN_URL: ${NEXT_PUBLIC_CLERK_SIGN_IN_URL:-/sign-in}
+        NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL: ${NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL:-/}
     container_name: ticket-management-app
     restart: unless-stopped
     env_file:
@@ -57,4 +63,7 @@ volumes:
 
 networks:
   ticket-network:
+    # Expliziter Name, damit der Dev-Stack (docker-compose.dev.yml)
+    # dieses Netzwerk als "external" referenzieren kann.
+    name: ticket-network
     driver: bridge

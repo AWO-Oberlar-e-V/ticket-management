@@ -1,0 +1,46 @@
+# Dev-/Staging-Stack für https://dev.ticket.it-awo.de/
+#
+# Läuft neben dem Prod-Stack auf demselben Host und nutzt dessen
+# Postgres-Container (`db`) sowie dessen Caddy-Container mit. Deshalb enthält
+# dieser Stack nur den App-Container und hängt sich in das bereits vorhandene
+# Netzwerk `ticket-network` ein.
+#
+# WICHTIG: immer mit --env-file .env.dev starten, sonst werden die Werte aus
+# .env (= Prod) für die Build-Args interpoliert:
+#
+#   docker compose -f docker-compose.dev.yml --env-file .env.dev up -d --build
+#
+# Voraussetzungen:
+#   1. Prod-Stack läuft (liefert Netzwerk `ticket-network`, `db` und `caddy`)
+#   2. Datenbank `dev_ticket` existiert (siehe docs/dev-environment.md)
+#   3. DNS-A-Record dev.ticket.it-awo.de zeigt auf diesen Host
+
+name: ticket-management-dev
+
+services:
+  app-dev:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
+        NEXT_PUBLIC_CLERK_SIGN_IN_URL: ${NEXT_PUBLIC_CLERK_SIGN_IN_URL:-/sign-in}
+        NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL: ${NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL:-/}
+    image: ticket-management-dev:latest
+    container_name: ticket-management-app-dev
+    restart: unless-stopped
+    env_file:
+      - .env.dev
+    environment:
+      # DB-Host auf den Postgres-Container des Prod-Stacks umbiegen.
+      # Die Datenbank selbst ist eine andere (DEV_DATABASE_NAME).
+      DATABASE_HOST: db
+      DATABASE_URL: postgresql://${DATABASE_USER}:${DATABASE_PASSWORD}@db:5432/${DEV_DATABASE_NAME:-dev_ticket}
+    networks:
+      ticket-network:
+        aliases:
+          - app-dev
+
+networks:
+  ticket-network:
+    external: true
+    name: ticket-network

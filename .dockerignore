@@ -7,9 +7,13 @@ node_modules
 .env.local
 .env.development
 .env.production
+.env.dev
+.env.dev.example
 Dockerfile
 .dockerignore
 docker-compose.yml
+docker-compose.dev.yml
+docker
 Caddyfile
 biome.json
 .vercel
