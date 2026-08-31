@@ -1,14 +1,15 @@
-import { ArrowLeft, Badge, CalendarIcon, EuroIcon, Mail, Phone, Siren, User } from "lucide-react";
+import { ArrowLeft, Badge, CalendarIcon, EuroIcon, Mail, Siren, Smartphone, User } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CustomerDialog } from "@/components/customer/customer-dialog";
 import { DeleteCustomerButton } from "@/components/customer/delete-customer-button";
+import { PaymentBadge } from "@/components/ticket/payment-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getCustomerById } from "@/lib/actions/customers";
 import { isAdmin } from "@/lib/auth";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, PAYMENT_METHOD_LABELS } from "@/lib/utils";
 
 interface CustomerPageProps {
   params: Promise<{
@@ -28,7 +29,7 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
 
   // Only count active and pending return tickets (not refunded)
   const activeAndPendingTickets = customer.tickets.filter(
-    (ticket) => ticket.status === "active" || ticket.status === "rückgabe",
+    (ticket) => ticket.status === "active" || ticket.status === "rückgabe"
   );
   const totalSpent = activeAndPendingTickets.reduce((sum, ticket) => sum + Number(ticket.totalPrice), 0);
   const maxTickets = activeAndPendingTickets.reduce((sum, ticket) => sum + ticket.quantity, 0);
@@ -54,7 +55,7 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
                 {customer.email}
               </div>
               <div className="flex items-center gap-1">
-                <Phone className="h-4 w-4" />
+                <Smartphone className="h-4 w-4" />
                 {customer.phone}
               </div>
               <div className="flex items-center gap-1">
@@ -137,6 +138,7 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
                   <TableHead>Anzahl</TableHead>
                   <TableHead>Gesamtpreis</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Zahlung</TableHead>
                   <TableHead>Kaufdatum</TableHead>
                 </TableRow>
               </TableHeader>
@@ -177,6 +179,9 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
                               : "Storniert"}
                       </span>
                     </TableCell>
+                    <TableCell>
+                      <PaymentBadge paymentStatus={ticket.paymentStatus} paymentMethod={ticket.paymentMethod} />
+                    </TableCell>
                     <TableCell>{formatDate(ticket.purchaseDate)}</TableCell>
                   </TableRow>
                 ))}
@@ -200,6 +205,7 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
                   <TableHead>Datum</TableHead>
                   <TableHead>Ticket-Typ</TableHead>
                   <TableHead>Preis</TableHead>
+                  <TableHead>Zahlungsart</TableHead>
                   <TableHead>Kaufdatum</TableHead>
                   <TableHead>Rückerstattungsdatum</TableHead>
                 </TableRow>
@@ -219,6 +225,13 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
                     </TableCell>
                     <TableCell>{refund.ticketType.name}</TableCell>
                     <TableCell>{formatCurrency(Number(refund.totalPrice))}</TableCell>
+                    <TableCell>
+                      {refund.paymentMethod ? (
+                        PAYMENT_METHOD_LABELS[refund.paymentMethod]
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
                     <TableCell>{formatDate(refund.originalPurchaseDate)}</TableCell>
                     <TableCell>
                       <div>{formatDate(refund.refundDate)}</div>

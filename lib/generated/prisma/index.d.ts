@@ -62,11 +62,36 @@ export namespace $Enums {
 
 export type mobility_aid = (typeof mobility_aid)[keyof typeof mobility_aid]
 
+
+export const payment_status: {
+  RESERVED: 'RESERVED',
+  PAID: 'PAID'
+};
+
+export type payment_status = (typeof payment_status)[keyof typeof payment_status]
+
+
+export const payment_method: {
+  CASH: 'CASH',
+  CARD: 'CARD',
+  PAYPAL: 'PAYPAL'
+};
+
+export type payment_method = (typeof payment_method)[keyof typeof payment_method]
+
 }
 
 export type mobility_aid = $Enums.mobility_aid
 
 export const mobility_aid: typeof $Enums.mobility_aid
+
+export type payment_status = $Enums.payment_status
+
+export const payment_status: typeof $Enums.payment_status
+
+export type payment_method = $Enums.payment_method
+
+export const payment_method: typeof $Enums.payment_method
 
 /**
  * ##  Prisma Client ʲˢ
@@ -4101,6 +4126,10 @@ export namespace Prisma {
     quantity: number | null
     totalPrice: number | null
     status: string | null
+    paymentStatus: $Enums.payment_status | null
+    paymentMethod: $Enums.payment_method | null
+    paidAt: Date | null
+    paidBy: string | null
     soldBy: string | null
     notes: string | null
     purchaseDate: Date | null
@@ -4116,6 +4145,10 @@ export namespace Prisma {
     quantity: number | null
     totalPrice: number | null
     status: string | null
+    paymentStatus: $Enums.payment_status | null
+    paymentMethod: $Enums.payment_method | null
+    paidAt: Date | null
+    paidBy: string | null
     soldBy: string | null
     notes: string | null
     purchaseDate: Date | null
@@ -4131,6 +4164,10 @@ export namespace Prisma {
     quantity: number
     totalPrice: number
     status: number
+    paymentStatus: number
+    paymentMethod: number
+    paidAt: number
+    paidBy: number
     soldBy: number
     notes: number
     purchaseDate: number
@@ -4158,6 +4195,10 @@ export namespace Prisma {
     quantity?: true
     totalPrice?: true
     status?: true
+    paymentStatus?: true
+    paymentMethod?: true
+    paidAt?: true
+    paidBy?: true
     soldBy?: true
     notes?: true
     purchaseDate?: true
@@ -4173,6 +4214,10 @@ export namespace Prisma {
     quantity?: true
     totalPrice?: true
     status?: true
+    paymentStatus?: true
+    paymentMethod?: true
+    paidAt?: true
+    paidBy?: true
     soldBy?: true
     notes?: true
     purchaseDate?: true
@@ -4188,6 +4233,10 @@ export namespace Prisma {
     quantity?: true
     totalPrice?: true
     status?: true
+    paymentStatus?: true
+    paymentMethod?: true
+    paidAt?: true
+    paidBy?: true
     soldBy?: true
     notes?: true
     purchaseDate?: true
@@ -4290,6 +4339,10 @@ export namespace Prisma {
     quantity: number
     totalPrice: number
     status: string
+    paymentStatus: $Enums.payment_status
+    paymentMethod: $Enums.payment_method | null
+    paidAt: Date | null
+    paidBy: string | null
     soldBy: string | null
     notes: string | null
     purchaseDate: Date
@@ -4324,6 +4377,10 @@ export namespace Prisma {
     quantity?: boolean
     totalPrice?: boolean
     status?: boolean
+    paymentStatus?: boolean
+    paymentMethod?: boolean
+    paidAt?: boolean
+    paidBy?: boolean
     soldBy?: boolean
     notes?: boolean
     purchaseDate?: boolean
@@ -4342,6 +4399,10 @@ export namespace Prisma {
     quantity?: boolean
     totalPrice?: boolean
     status?: boolean
+    paymentStatus?: boolean
+    paymentMethod?: boolean
+    paidAt?: boolean
+    paidBy?: boolean
     soldBy?: boolean
     notes?: boolean
     purchaseDate?: boolean
@@ -4360,6 +4421,10 @@ export namespace Prisma {
     quantity?: boolean
     totalPrice?: boolean
     status?: boolean
+    paymentStatus?: boolean
+    paymentMethod?: boolean
+    paidAt?: boolean
+    paidBy?: boolean
     soldBy?: boolean
     notes?: boolean
     purchaseDate?: boolean
@@ -4378,6 +4443,10 @@ export namespace Prisma {
     quantity?: boolean
     totalPrice?: boolean
     status?: boolean
+    paymentStatus?: boolean
+    paymentMethod?: boolean
+    paidAt?: boolean
+    paidBy?: boolean
     soldBy?: boolean
     notes?: boolean
     purchaseDate?: boolean
@@ -4385,7 +4454,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type TicketOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "customerId" | "eventId" | "ticketTypeId" | "quantity" | "totalPrice" | "status" | "soldBy" | "notes" | "purchaseDate" | "createdAt" | "updatedAt", ExtArgs["result"]["ticket"]>
+  export type TicketOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "customerId" | "eventId" | "ticketTypeId" | "quantity" | "totalPrice" | "status" | "paymentStatus" | "paymentMethod" | "paidAt" | "paidBy" | "soldBy" | "notes" | "purchaseDate" | "createdAt" | "updatedAt", ExtArgs["result"]["ticket"]>
   export type TicketInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     customer?: boolean | CustomerDefaultArgs<ExtArgs>
     event?: boolean | EventDefaultArgs<ExtArgs>
@@ -4417,6 +4486,10 @@ export namespace Prisma {
       quantity: number
       totalPrice: number
       status: string
+      paymentStatus: $Enums.payment_status
+      paymentMethod: $Enums.payment_method | null
+      paidAt: Date | null
+      paidBy: string | null
       soldBy: string | null
       notes: string | null
       purchaseDate: Date
@@ -4855,6 +4928,10 @@ export namespace Prisma {
     readonly quantity: FieldRef<"Ticket", 'Int'>
     readonly totalPrice: FieldRef<"Ticket", 'Int'>
     readonly status: FieldRef<"Ticket", 'String'>
+    readonly paymentStatus: FieldRef<"Ticket", 'payment_status'>
+    readonly paymentMethod: FieldRef<"Ticket", 'payment_method'>
+    readonly paidAt: FieldRef<"Ticket", 'DateTime'>
+    readonly paidBy: FieldRef<"Ticket", 'String'>
     readonly soldBy: FieldRef<"Ticket", 'String'>
     readonly notes: FieldRef<"Ticket", 'String'>
     readonly purchaseDate: FieldRef<"Ticket", 'DateTime'>
@@ -8750,6 +8827,7 @@ export namespace Prisma {
     eventId: string | null
     ticketTypeId: string | null
     totalPrice: number | null
+    paymentMethod: $Enums.payment_method | null
     refundDate: Date | null
     originalPurchaseDate: Date | null
     status: string | null
@@ -8764,6 +8842,7 @@ export namespace Prisma {
     eventId: string | null
     ticketTypeId: string | null
     totalPrice: number | null
+    paymentMethod: $Enums.payment_method | null
     refundDate: Date | null
     originalPurchaseDate: Date | null
     status: string | null
@@ -8778,6 +8857,7 @@ export namespace Prisma {
     eventId: number
     ticketTypeId: number
     totalPrice: number
+    paymentMethod: number
     refundDate: number
     originalPurchaseDate: number
     status: number
@@ -8802,6 +8882,7 @@ export namespace Prisma {
     eventId?: true
     ticketTypeId?: true
     totalPrice?: true
+    paymentMethod?: true
     refundDate?: true
     originalPurchaseDate?: true
     status?: true
@@ -8816,6 +8897,7 @@ export namespace Prisma {
     eventId?: true
     ticketTypeId?: true
     totalPrice?: true
+    paymentMethod?: true
     refundDate?: true
     originalPurchaseDate?: true
     status?: true
@@ -8830,6 +8912,7 @@ export namespace Prisma {
     eventId?: true
     ticketTypeId?: true
     totalPrice?: true
+    paymentMethod?: true
     refundDate?: true
     originalPurchaseDate?: true
     status?: true
@@ -8931,6 +9014,7 @@ export namespace Prisma {
     eventId: string
     ticketTypeId: string
     totalPrice: number
+    paymentMethod: $Enums.payment_method | null
     refundDate: Date
     originalPurchaseDate: Date
     status: string
@@ -8964,6 +9048,7 @@ export namespace Prisma {
     eventId?: boolean
     ticketTypeId?: boolean
     totalPrice?: boolean
+    paymentMethod?: boolean
     refundDate?: boolean
     originalPurchaseDate?: boolean
     status?: boolean
@@ -8981,6 +9066,7 @@ export namespace Prisma {
     eventId?: boolean
     ticketTypeId?: boolean
     totalPrice?: boolean
+    paymentMethod?: boolean
     refundDate?: boolean
     originalPurchaseDate?: boolean
     status?: boolean
@@ -8998,6 +9084,7 @@ export namespace Prisma {
     eventId?: boolean
     ticketTypeId?: boolean
     totalPrice?: boolean
+    paymentMethod?: boolean
     refundDate?: boolean
     originalPurchaseDate?: boolean
     status?: boolean
@@ -9015,6 +9102,7 @@ export namespace Prisma {
     eventId?: boolean
     ticketTypeId?: boolean
     totalPrice?: boolean
+    paymentMethod?: boolean
     refundDate?: boolean
     originalPurchaseDate?: boolean
     status?: boolean
@@ -9023,7 +9111,7 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type RefundedTicketOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "customerId" | "eventId" | "ticketTypeId" | "totalPrice" | "refundDate" | "originalPurchaseDate" | "status" | "completedAt" | "refundedBy" | "createdAt", ExtArgs["result"]["refundedTicket"]>
+  export type RefundedTicketOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "customerId" | "eventId" | "ticketTypeId" | "totalPrice" | "paymentMethod" | "refundDate" | "originalPurchaseDate" | "status" | "completedAt" | "refundedBy" | "createdAt", ExtArgs["result"]["refundedTicket"]>
   export type RefundedTicketInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     customer?: boolean | CustomerDefaultArgs<ExtArgs>
     event?: boolean | EventDefaultArgs<ExtArgs>
@@ -9053,6 +9141,7 @@ export namespace Prisma {
       eventId: string
       ticketTypeId: string
       totalPrice: number
+      paymentMethod: $Enums.payment_method | null
       refundDate: Date
       originalPurchaseDate: Date
       status: string
@@ -9490,6 +9579,7 @@ export namespace Prisma {
     readonly eventId: FieldRef<"RefundedTicket", 'String'>
     readonly ticketTypeId: FieldRef<"RefundedTicket", 'String'>
     readonly totalPrice: FieldRef<"RefundedTicket", 'Int'>
+    readonly paymentMethod: FieldRef<"RefundedTicket", 'payment_method'>
     readonly refundDate: FieldRef<"RefundedTicket", 'DateTime'>
     readonly originalPurchaseDate: FieldRef<"RefundedTicket", 'DateTime'>
     readonly status: FieldRef<"RefundedTicket", 'String'>
@@ -9969,6 +10059,10 @@ export namespace Prisma {
     quantity: 'quantity',
     totalPrice: 'totalPrice',
     status: 'status',
+    paymentStatus: 'paymentStatus',
+    paymentMethod: 'paymentMethod',
+    paidAt: 'paidAt',
+    paidBy: 'paidBy',
     soldBy: 'soldBy',
     notes: 'notes',
     purchaseDate: 'purchaseDate',
@@ -10022,6 +10116,7 @@ export namespace Prisma {
     eventId: 'eventId',
     ticketTypeId: 'ticketTypeId',
     totalPrice: 'totalPrice',
+    paymentMethod: 'paymentMethod',
     refundDate: 'refundDate',
     originalPurchaseDate: 'originalPurchaseDate',
     status: 'status',
@@ -10122,6 +10217,34 @@ export namespace Prisma {
    * Reference to a field of type 'Int[]'
    */
   export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'payment_status'
+   */
+  export type Enumpayment_statusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'payment_status'>
+    
+
+
+  /**
+   * Reference to a field of type 'payment_status[]'
+   */
+  export type ListEnumpayment_statusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'payment_status[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'payment_method'
+   */
+  export type Enumpayment_methodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'payment_method'>
+    
+
+
+  /**
+   * Reference to a field of type 'payment_method[]'
+   */
+  export type ListEnumpayment_methodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'payment_method[]'>
     
 
 
@@ -10330,6 +10453,10 @@ export namespace Prisma {
     quantity?: IntFilter<"Ticket"> | number
     totalPrice?: IntFilter<"Ticket"> | number
     status?: StringFilter<"Ticket"> | string
+    paymentStatus?: Enumpayment_statusFilter<"Ticket"> | $Enums.payment_status
+    paymentMethod?: Enumpayment_methodNullableFilter<"Ticket"> | $Enums.payment_method | null
+    paidAt?: DateTimeNullableFilter<"Ticket"> | Date | string | null
+    paidBy?: StringNullableFilter<"Ticket"> | string | null
     soldBy?: StringNullableFilter<"Ticket"> | string | null
     notes?: StringNullableFilter<"Ticket"> | string | null
     purchaseDate?: DateTimeFilter<"Ticket"> | Date | string
@@ -10348,6 +10475,10 @@ export namespace Prisma {
     quantity?: SortOrder
     totalPrice?: SortOrder
     status?: SortOrder
+    paymentStatus?: SortOrder
+    paymentMethod?: SortOrderInput | SortOrder
+    paidAt?: SortOrderInput | SortOrder
+    paidBy?: SortOrderInput | SortOrder
     soldBy?: SortOrderInput | SortOrder
     notes?: SortOrderInput | SortOrder
     purchaseDate?: SortOrder
@@ -10369,6 +10500,10 @@ export namespace Prisma {
     quantity?: IntFilter<"Ticket"> | number
     totalPrice?: IntFilter<"Ticket"> | number
     status?: StringFilter<"Ticket"> | string
+    paymentStatus?: Enumpayment_statusFilter<"Ticket"> | $Enums.payment_status
+    paymentMethod?: Enumpayment_methodNullableFilter<"Ticket"> | $Enums.payment_method | null
+    paidAt?: DateTimeNullableFilter<"Ticket"> | Date | string | null
+    paidBy?: StringNullableFilter<"Ticket"> | string | null
     soldBy?: StringNullableFilter<"Ticket"> | string | null
     notes?: StringNullableFilter<"Ticket"> | string | null
     purchaseDate?: DateTimeFilter<"Ticket"> | Date | string
@@ -10387,6 +10522,10 @@ export namespace Prisma {
     quantity?: SortOrder
     totalPrice?: SortOrder
     status?: SortOrder
+    paymentStatus?: SortOrder
+    paymentMethod?: SortOrderInput | SortOrder
+    paidAt?: SortOrderInput | SortOrder
+    paidBy?: SortOrderInput | SortOrder
     soldBy?: SortOrderInput | SortOrder
     notes?: SortOrderInput | SortOrder
     purchaseDate?: SortOrder
@@ -10410,6 +10549,10 @@ export namespace Prisma {
     quantity?: IntWithAggregatesFilter<"Ticket"> | number
     totalPrice?: IntWithAggregatesFilter<"Ticket"> | number
     status?: StringWithAggregatesFilter<"Ticket"> | string
+    paymentStatus?: Enumpayment_statusWithAggregatesFilter<"Ticket"> | $Enums.payment_status
+    paymentMethod?: Enumpayment_methodNullableWithAggregatesFilter<"Ticket"> | $Enums.payment_method | null
+    paidAt?: DateTimeNullableWithAggregatesFilter<"Ticket"> | Date | string | null
+    paidBy?: StringNullableWithAggregatesFilter<"Ticket"> | string | null
     soldBy?: StringNullableWithAggregatesFilter<"Ticket"> | string | null
     notes?: StringNullableWithAggregatesFilter<"Ticket"> | string | null
     purchaseDate?: DateTimeWithAggregatesFilter<"Ticket"> | Date | string
@@ -10635,6 +10778,7 @@ export namespace Prisma {
     eventId?: StringFilter<"RefundedTicket"> | string
     ticketTypeId?: StringFilter<"RefundedTicket"> | string
     totalPrice?: IntFilter<"RefundedTicket"> | number
+    paymentMethod?: Enumpayment_methodNullableFilter<"RefundedTicket"> | $Enums.payment_method | null
     refundDate?: DateTimeFilter<"RefundedTicket"> | Date | string
     originalPurchaseDate?: DateTimeFilter<"RefundedTicket"> | Date | string
     status?: StringFilter<"RefundedTicket"> | string
@@ -10652,6 +10796,7 @@ export namespace Prisma {
     eventId?: SortOrder
     ticketTypeId?: SortOrder
     totalPrice?: SortOrder
+    paymentMethod?: SortOrderInput | SortOrder
     refundDate?: SortOrder
     originalPurchaseDate?: SortOrder
     status?: SortOrder
@@ -10672,6 +10817,7 @@ export namespace Prisma {
     eventId?: StringFilter<"RefundedTicket"> | string
     ticketTypeId?: StringFilter<"RefundedTicket"> | string
     totalPrice?: IntFilter<"RefundedTicket"> | number
+    paymentMethod?: Enumpayment_methodNullableFilter<"RefundedTicket"> | $Enums.payment_method | null
     refundDate?: DateTimeFilter<"RefundedTicket"> | Date | string
     originalPurchaseDate?: DateTimeFilter<"RefundedTicket"> | Date | string
     status?: StringFilter<"RefundedTicket"> | string
@@ -10689,6 +10835,7 @@ export namespace Prisma {
     eventId?: SortOrder
     ticketTypeId?: SortOrder
     totalPrice?: SortOrder
+    paymentMethod?: SortOrderInput | SortOrder
     refundDate?: SortOrder
     originalPurchaseDate?: SortOrder
     status?: SortOrder
@@ -10711,6 +10858,7 @@ export namespace Prisma {
     eventId?: StringWithAggregatesFilter<"RefundedTicket"> | string
     ticketTypeId?: StringWithAggregatesFilter<"RefundedTicket"> | string
     totalPrice?: IntWithAggregatesFilter<"RefundedTicket"> | number
+    paymentMethod?: Enumpayment_methodNullableWithAggregatesFilter<"RefundedTicket"> | $Enums.payment_method | null
     refundDate?: DateTimeWithAggregatesFilter<"RefundedTicket"> | Date | string
     originalPurchaseDate?: DateTimeWithAggregatesFilter<"RefundedTicket"> | Date | string
     status?: StringWithAggregatesFilter<"RefundedTicket"> | string
@@ -10934,6 +11082,10 @@ export namespace Prisma {
     quantity?: number
     totalPrice: number
     status?: string
+    paymentStatus?: $Enums.payment_status
+    paymentMethod?: $Enums.payment_method | null
+    paidAt?: Date | string | null
+    paidBy?: string | null
     soldBy?: string | null
     notes?: string | null
     purchaseDate?: Date | string
@@ -10952,6 +11104,10 @@ export namespace Prisma {
     quantity?: number
     totalPrice: number
     status?: string
+    paymentStatus?: $Enums.payment_status
+    paymentMethod?: $Enums.payment_method | null
+    paidAt?: Date | string | null
+    paidBy?: string | null
     soldBy?: string | null
     notes?: string | null
     purchaseDate?: Date | string
@@ -10964,6 +11120,10 @@ export namespace Prisma {
     quantity?: IntFieldUpdateOperationsInput | number
     totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: Enumpayment_statusFieldUpdateOperationsInput | $Enums.payment_status
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paidBy?: NullableStringFieldUpdateOperationsInput | string | null
     soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -10982,6 +11142,10 @@ export namespace Prisma {
     quantity?: IntFieldUpdateOperationsInput | number
     totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: Enumpayment_statusFieldUpdateOperationsInput | $Enums.payment_status
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paidBy?: NullableStringFieldUpdateOperationsInput | string | null
     soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -10997,6 +11161,10 @@ export namespace Prisma {
     quantity?: number
     totalPrice: number
     status?: string
+    paymentStatus?: $Enums.payment_status
+    paymentMethod?: $Enums.payment_method | null
+    paidAt?: Date | string | null
+    paidBy?: string | null
     soldBy?: string | null
     notes?: string | null
     purchaseDate?: Date | string
@@ -11009,6 +11177,10 @@ export namespace Prisma {
     quantity?: IntFieldUpdateOperationsInput | number
     totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: Enumpayment_statusFieldUpdateOperationsInput | $Enums.payment_status
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paidBy?: NullableStringFieldUpdateOperationsInput | string | null
     soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -11024,6 +11196,10 @@ export namespace Prisma {
     quantity?: IntFieldUpdateOperationsInput | number
     totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: Enumpayment_statusFieldUpdateOperationsInput | $Enums.payment_status
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paidBy?: NullableStringFieldUpdateOperationsInput | string | null
     soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -11241,6 +11417,7 @@ export namespace Prisma {
   export type RefundedTicketCreateInput = {
     id?: string
     totalPrice: number
+    paymentMethod?: $Enums.payment_method | null
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
@@ -11258,6 +11435,7 @@ export namespace Prisma {
     eventId: string
     ticketTypeId: string
     totalPrice: number
+    paymentMethod?: $Enums.payment_method | null
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
@@ -11269,6 +11447,7 @@ export namespace Prisma {
   export type RefundedTicketUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     totalPrice?: IntFieldUpdateOperationsInput | number
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
@@ -11286,6 +11465,7 @@ export namespace Prisma {
     eventId?: StringFieldUpdateOperationsInput | string
     ticketTypeId?: StringFieldUpdateOperationsInput | string
     totalPrice?: IntFieldUpdateOperationsInput | number
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
@@ -11300,6 +11480,7 @@ export namespace Prisma {
     eventId: string
     ticketTypeId: string
     totalPrice: number
+    paymentMethod?: $Enums.payment_method | null
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
@@ -11311,6 +11492,7 @@ export namespace Prisma {
   export type RefundedTicketUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     totalPrice?: IntFieldUpdateOperationsInput | number
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
@@ -11325,6 +11507,7 @@ export namespace Prisma {
     eventId?: StringFieldUpdateOperationsInput | string
     ticketTypeId?: StringFieldUpdateOperationsInput | string
     totalPrice?: IntFieldUpdateOperationsInput | number
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
@@ -11574,6 +11757,31 @@ export namespace Prisma {
     _max?: NestedIntFilter<$PrismaModel>
   }
 
+  export type Enumpayment_statusFilter<$PrismaModel = never> = {
+    equals?: $Enums.payment_status | Enumpayment_statusFieldRefInput<$PrismaModel>
+    in?: $Enums.payment_status[] | ListEnumpayment_statusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.payment_status[] | ListEnumpayment_statusFieldRefInput<$PrismaModel>
+    not?: NestedEnumpayment_statusFilter<$PrismaModel> | $Enums.payment_status
+  }
+
+  export type Enumpayment_methodNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.payment_method | Enumpayment_methodFieldRefInput<$PrismaModel> | null
+    in?: $Enums.payment_method[] | ListEnumpayment_methodFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.payment_method[] | ListEnumpayment_methodFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumpayment_methodNullableFilter<$PrismaModel> | $Enums.payment_method | null
+  }
+
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
   export type StringNullableFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
     in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
@@ -11617,6 +11825,10 @@ export namespace Prisma {
     quantity?: SortOrder
     totalPrice?: SortOrder
     status?: SortOrder
+    paymentStatus?: SortOrder
+    paymentMethod?: SortOrder
+    paidAt?: SortOrder
+    paidBy?: SortOrder
     soldBy?: SortOrder
     notes?: SortOrder
     purchaseDate?: SortOrder
@@ -11637,6 +11849,10 @@ export namespace Prisma {
     quantity?: SortOrder
     totalPrice?: SortOrder
     status?: SortOrder
+    paymentStatus?: SortOrder
+    paymentMethod?: SortOrder
+    paidAt?: SortOrder
+    paidBy?: SortOrder
     soldBy?: SortOrder
     notes?: SortOrder
     purchaseDate?: SortOrder
@@ -11652,6 +11868,10 @@ export namespace Prisma {
     quantity?: SortOrder
     totalPrice?: SortOrder
     status?: SortOrder
+    paymentStatus?: SortOrder
+    paymentMethod?: SortOrder
+    paidAt?: SortOrder
+    paidBy?: SortOrder
     soldBy?: SortOrder
     notes?: SortOrder
     purchaseDate?: SortOrder
@@ -11662,6 +11882,40 @@ export namespace Prisma {
   export type TicketSumOrderByAggregateInput = {
     quantity?: SortOrder
     totalPrice?: SortOrder
+  }
+
+  export type Enumpayment_statusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.payment_status | Enumpayment_statusFieldRefInput<$PrismaModel>
+    in?: $Enums.payment_status[] | ListEnumpayment_statusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.payment_status[] | ListEnumpayment_statusFieldRefInput<$PrismaModel>
+    not?: NestedEnumpayment_statusWithAggregatesFilter<$PrismaModel> | $Enums.payment_status
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumpayment_statusFilter<$PrismaModel>
+    _max?: NestedEnumpayment_statusFilter<$PrismaModel>
+  }
+
+  export type Enumpayment_methodNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.payment_method | Enumpayment_methodFieldRefInput<$PrismaModel> | null
+    in?: $Enums.payment_method[] | ListEnumpayment_methodFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.payment_method[] | ListEnumpayment_methodFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumpayment_methodNullableWithAggregatesFilter<$PrismaModel> | $Enums.payment_method | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumpayment_methodNullableFilter<$PrismaModel>
+    _max?: NestedEnumpayment_methodNullableFilter<$PrismaModel>
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -11726,17 +11980,6 @@ export namespace Prisma {
     order?: SortOrder
   }
 
-  export type DateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
-  }
-
   export type WaitingListCustomerIdEventIdCompoundUniqueInput = {
     customerId: string
     eventId: string
@@ -11773,20 +12016,6 @@ export namespace Prisma {
     createdBy?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-  }
-
-  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type WaitingListScalarRelationFilter = {
@@ -11840,6 +12069,7 @@ export namespace Prisma {
     eventId?: SortOrder
     ticketTypeId?: SortOrder
     totalPrice?: SortOrder
+    paymentMethod?: SortOrder
     refundDate?: SortOrder
     originalPurchaseDate?: SortOrder
     status?: SortOrder
@@ -11858,6 +12088,7 @@ export namespace Prisma {
     eventId?: SortOrder
     ticketTypeId?: SortOrder
     totalPrice?: SortOrder
+    paymentMethod?: SortOrder
     refundDate?: SortOrder
     originalPurchaseDate?: SortOrder
     status?: SortOrder
@@ -11872,6 +12103,7 @@ export namespace Prisma {
     eventId?: SortOrder
     ticketTypeId?: SortOrder
     totalPrice?: SortOrder
+    paymentMethod?: SortOrder
     refundDate?: SortOrder
     originalPurchaseDate?: SortOrder
     status?: SortOrder
@@ -12220,6 +12452,18 @@ export namespace Prisma {
     connect?: TicketTypeWhereUniqueInput
   }
 
+  export type Enumpayment_statusFieldUpdateOperationsInput = {
+    set?: $Enums.payment_status
+  }
+
+  export type NullableEnumpayment_methodFieldUpdateOperationsInput = {
+    set?: $Enums.payment_method | null
+  }
+
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
+  }
+
   export type NullableStringFieldUpdateOperationsInput = {
     set?: string | null
   }
@@ -12412,10 +12656,6 @@ export namespace Prisma {
     connectOrCreate?: WaitingListTicketTypeCreateOrConnectWithoutWaitingListInput | WaitingListTicketTypeCreateOrConnectWithoutWaitingListInput[]
     createMany?: WaitingListTicketTypeCreateManyWaitingListInputEnvelope
     connect?: WaitingListTicketTypeWhereUniqueInput | WaitingListTicketTypeWhereUniqueInput[]
-  }
-
-  export type NullableDateTimeFieldUpdateOperationsInput = {
-    set?: Date | string | null
   }
 
   export type CustomerUpdateOneRequiredWithoutWaitingListsNestedInput = {
@@ -12656,6 +12896,31 @@ export namespace Prisma {
     not?: NestedFloatFilter<$PrismaModel> | number
   }
 
+  export type NestedEnumpayment_statusFilter<$PrismaModel = never> = {
+    equals?: $Enums.payment_status | Enumpayment_statusFieldRefInput<$PrismaModel>
+    in?: $Enums.payment_status[] | ListEnumpayment_statusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.payment_status[] | ListEnumpayment_statusFieldRefInput<$PrismaModel>
+    not?: NestedEnumpayment_statusFilter<$PrismaModel> | $Enums.payment_status
+  }
+
+  export type NestedEnumpayment_methodNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.payment_method | Enumpayment_methodFieldRefInput<$PrismaModel> | null
+    in?: $Enums.payment_method[] | ListEnumpayment_methodFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.payment_method[] | ListEnumpayment_methodFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumpayment_methodNullableFilter<$PrismaModel> | $Enums.payment_method | null
+  }
+
+  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
   export type NestedStringNullableFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel> | null
     in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
@@ -12668,6 +12933,51 @@ export namespace Prisma {
     startsWith?: string | StringFieldRefInput<$PrismaModel>
     endsWith?: string | StringFieldRefInput<$PrismaModel>
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
+  export type NestedEnumpayment_statusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.payment_status | Enumpayment_statusFieldRefInput<$PrismaModel>
+    in?: $Enums.payment_status[] | ListEnumpayment_statusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.payment_status[] | ListEnumpayment_statusFieldRefInput<$PrismaModel>
+    not?: NestedEnumpayment_statusWithAggregatesFilter<$PrismaModel> | $Enums.payment_status
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumpayment_statusFilter<$PrismaModel>
+    _max?: NestedEnumpayment_statusFilter<$PrismaModel>
+  }
+
+  export type NestedEnumpayment_methodNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.payment_method | Enumpayment_methodFieldRefInput<$PrismaModel> | null
+    in?: $Enums.payment_method[] | ListEnumpayment_methodFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.payment_method[] | ListEnumpayment_methodFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumpayment_methodNullableWithAggregatesFilter<$PrismaModel> | $Enums.payment_method | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumpayment_methodNullableFilter<$PrismaModel>
+    _max?: NestedEnumpayment_methodNullableFilter<$PrismaModel>
+  }
+
+  export type NestedIntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -12687,47 +12997,15 @@ export namespace Prisma {
     _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
-  export type NestedIntNullableFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableFilter<$PrismaModel> | number | null
-  }
-
-  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
-  }
-
-  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
-  }
-
   export type TicketCreateWithoutCustomerInput = {
     id?: string
     quantity?: number
     totalPrice: number
     status?: string
+    paymentStatus?: $Enums.payment_status
+    paymentMethod?: $Enums.payment_method | null
+    paidAt?: Date | string | null
+    paidBy?: string | null
     soldBy?: string | null
     notes?: string | null
     purchaseDate?: Date | string
@@ -12744,6 +13022,10 @@ export namespace Prisma {
     quantity?: number
     totalPrice: number
     status?: string
+    paymentStatus?: $Enums.payment_status
+    paymentMethod?: $Enums.payment_method | null
+    paidAt?: Date | string | null
+    paidBy?: string | null
     soldBy?: string | null
     notes?: string | null
     purchaseDate?: Date | string
@@ -12796,6 +13078,7 @@ export namespace Prisma {
   export type RefundedTicketCreateWithoutCustomerInput = {
     id?: string
     totalPrice: number
+    paymentMethod?: $Enums.payment_method | null
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
@@ -12811,6 +13094,7 @@ export namespace Prisma {
     eventId: string
     ticketTypeId: string
     totalPrice: number
+    paymentMethod?: $Enums.payment_method | null
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
@@ -12856,6 +13140,10 @@ export namespace Prisma {
     quantity?: IntFilter<"Ticket"> | number
     totalPrice?: IntFilter<"Ticket"> | number
     status?: StringFilter<"Ticket"> | string
+    paymentStatus?: Enumpayment_statusFilter<"Ticket"> | $Enums.payment_status
+    paymentMethod?: Enumpayment_methodNullableFilter<"Ticket"> | $Enums.payment_method | null
+    paidAt?: DateTimeNullableFilter<"Ticket"> | Date | string | null
+    paidBy?: StringNullableFilter<"Ticket"> | string | null
     soldBy?: StringNullableFilter<"Ticket"> | string | null
     notes?: StringNullableFilter<"Ticket"> | string | null
     purchaseDate?: DateTimeFilter<"Ticket"> | Date | string
@@ -12918,6 +13206,7 @@ export namespace Prisma {
     eventId?: StringFilter<"RefundedTicket"> | string
     ticketTypeId?: StringFilter<"RefundedTicket"> | string
     totalPrice?: IntFilter<"RefundedTicket"> | number
+    paymentMethod?: Enumpayment_methodNullableFilter<"RefundedTicket"> | $Enums.payment_method | null
     refundDate?: DateTimeFilter<"RefundedTicket"> | Date | string
     originalPurchaseDate?: DateTimeFilter<"RefundedTicket"> | Date | string
     status?: StringFilter<"RefundedTicket"> | string
@@ -12961,6 +13250,10 @@ export namespace Prisma {
     quantity?: number
     totalPrice: number
     status?: string
+    paymentStatus?: $Enums.payment_status
+    paymentMethod?: $Enums.payment_method | null
+    paidAt?: Date | string | null
+    paidBy?: string | null
     soldBy?: string | null
     notes?: string | null
     purchaseDate?: Date | string
@@ -12977,6 +13270,10 @@ export namespace Prisma {
     quantity?: number
     totalPrice: number
     status?: string
+    paymentStatus?: $Enums.payment_status
+    paymentMethod?: $Enums.payment_method | null
+    paidAt?: Date | string | null
+    paidBy?: string | null
     soldBy?: string | null
     notes?: string | null
     purchaseDate?: Date | string
@@ -13029,6 +13326,7 @@ export namespace Prisma {
   export type RefundedTicketCreateWithoutEventInput = {
     id?: string
     totalPrice: number
+    paymentMethod?: $Enums.payment_method | null
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
@@ -13044,6 +13342,7 @@ export namespace Prisma {
     customerId: string
     ticketTypeId: string
     totalPrice: number
+    paymentMethod?: $Enums.payment_method | null
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
@@ -13391,6 +13690,10 @@ export namespace Prisma {
     quantity?: number
     totalPrice: number
     status?: string
+    paymentStatus?: $Enums.payment_status
+    paymentMethod?: $Enums.payment_method | null
+    paidAt?: Date | string | null
+    paidBy?: string | null
     soldBy?: string | null
     notes?: string | null
     purchaseDate?: Date | string
@@ -13407,6 +13710,10 @@ export namespace Prisma {
     quantity?: number
     totalPrice: number
     status?: string
+    paymentStatus?: $Enums.payment_status
+    paymentMethod?: $Enums.payment_method | null
+    paidAt?: Date | string | null
+    paidBy?: string | null
     soldBy?: string | null
     notes?: string | null
     purchaseDate?: Date | string
@@ -13427,6 +13734,7 @@ export namespace Prisma {
   export type RefundedTicketCreateWithoutTicketTypeInput = {
     id?: string
     totalPrice: number
+    paymentMethod?: $Enums.payment_method | null
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
@@ -13442,6 +13750,7 @@ export namespace Prisma {
     customerId: string
     eventId: string
     totalPrice: number
+    paymentMethod?: $Enums.payment_method | null
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
@@ -14122,6 +14431,10 @@ export namespace Prisma {
     quantity?: number
     totalPrice: number
     status?: string
+    paymentStatus?: $Enums.payment_status
+    paymentMethod?: $Enums.payment_method | null
+    paidAt?: Date | string | null
+    paidBy?: string | null
     soldBy?: string | null
     notes?: string | null
     purchaseDate?: Date | string
@@ -14144,6 +14457,7 @@ export namespace Prisma {
     eventId: string
     ticketTypeId: string
     totalPrice: number
+    paymentMethod?: $Enums.payment_method | null
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
@@ -14157,6 +14471,10 @@ export namespace Prisma {
     quantity?: IntFieldUpdateOperationsInput | number
     totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: Enumpayment_statusFieldUpdateOperationsInput | $Enums.payment_status
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paidBy?: NullableStringFieldUpdateOperationsInput | string | null
     soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14173,6 +14491,10 @@ export namespace Prisma {
     quantity?: IntFieldUpdateOperationsInput | number
     totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: Enumpayment_statusFieldUpdateOperationsInput | $Enums.payment_status
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paidBy?: NullableStringFieldUpdateOperationsInput | string | null
     soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14187,6 +14509,10 @@ export namespace Prisma {
     quantity?: IntFieldUpdateOperationsInput | number
     totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: Enumpayment_statusFieldUpdateOperationsInput | $Enums.payment_status
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paidBy?: NullableStringFieldUpdateOperationsInput | string | null
     soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14229,6 +14555,7 @@ export namespace Prisma {
   export type RefundedTicketUpdateWithoutCustomerInput = {
     id?: StringFieldUpdateOperationsInput | string
     totalPrice?: IntFieldUpdateOperationsInput | number
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
@@ -14244,6 +14571,7 @@ export namespace Prisma {
     eventId?: StringFieldUpdateOperationsInput | string
     ticketTypeId?: StringFieldUpdateOperationsInput | string
     totalPrice?: IntFieldUpdateOperationsInput | number
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
@@ -14257,6 +14585,7 @@ export namespace Prisma {
     eventId?: StringFieldUpdateOperationsInput | string
     ticketTypeId?: StringFieldUpdateOperationsInput | string
     totalPrice?: IntFieldUpdateOperationsInput | number
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
@@ -14279,6 +14608,10 @@ export namespace Prisma {
     quantity?: number
     totalPrice: number
     status?: string
+    paymentStatus?: $Enums.payment_status
+    paymentMethod?: $Enums.payment_method | null
+    paidAt?: Date | string | null
+    paidBy?: string | null
     soldBy?: string | null
     notes?: string | null
     purchaseDate?: Date | string
@@ -14301,6 +14634,7 @@ export namespace Prisma {
     customerId: string
     ticketTypeId: string
     totalPrice: number
+    paymentMethod?: $Enums.payment_method | null
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
@@ -14341,6 +14675,10 @@ export namespace Prisma {
     quantity?: IntFieldUpdateOperationsInput | number
     totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: Enumpayment_statusFieldUpdateOperationsInput | $Enums.payment_status
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paidBy?: NullableStringFieldUpdateOperationsInput | string | null
     soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14357,6 +14695,10 @@ export namespace Prisma {
     quantity?: IntFieldUpdateOperationsInput | number
     totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: Enumpayment_statusFieldUpdateOperationsInput | $Enums.payment_status
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paidBy?: NullableStringFieldUpdateOperationsInput | string | null
     soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14371,6 +14713,10 @@ export namespace Prisma {
     quantity?: IntFieldUpdateOperationsInput | number
     totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: Enumpayment_statusFieldUpdateOperationsInput | $Enums.payment_status
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paidBy?: NullableStringFieldUpdateOperationsInput | string | null
     soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14413,6 +14759,7 @@ export namespace Prisma {
   export type RefundedTicketUpdateWithoutEventInput = {
     id?: StringFieldUpdateOperationsInput | string
     totalPrice?: IntFieldUpdateOperationsInput | number
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
@@ -14428,6 +14775,7 @@ export namespace Prisma {
     customerId?: StringFieldUpdateOperationsInput | string
     ticketTypeId?: StringFieldUpdateOperationsInput | string
     totalPrice?: IntFieldUpdateOperationsInput | number
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
@@ -14441,6 +14789,7 @@ export namespace Prisma {
     customerId?: StringFieldUpdateOperationsInput | string
     ticketTypeId?: StringFieldUpdateOperationsInput | string
     totalPrice?: IntFieldUpdateOperationsInput | number
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
@@ -14456,6 +14805,10 @@ export namespace Prisma {
     quantity?: number
     totalPrice: number
     status?: string
+    paymentStatus?: $Enums.payment_status
+    paymentMethod?: $Enums.payment_method | null
+    paidAt?: Date | string | null
+    paidBy?: string | null
     soldBy?: string | null
     notes?: string | null
     purchaseDate?: Date | string
@@ -14468,6 +14821,7 @@ export namespace Prisma {
     customerId: string
     eventId: string
     totalPrice: number
+    paymentMethod?: $Enums.payment_method | null
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
@@ -14489,6 +14843,10 @@ export namespace Prisma {
     quantity?: IntFieldUpdateOperationsInput | number
     totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: Enumpayment_statusFieldUpdateOperationsInput | $Enums.payment_status
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paidBy?: NullableStringFieldUpdateOperationsInput | string | null
     soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14505,6 +14863,10 @@ export namespace Prisma {
     quantity?: IntFieldUpdateOperationsInput | number
     totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: Enumpayment_statusFieldUpdateOperationsInput | $Enums.payment_status
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paidBy?: NullableStringFieldUpdateOperationsInput | string | null
     soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14519,6 +14881,10 @@ export namespace Prisma {
     quantity?: IntFieldUpdateOperationsInput | number
     totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
+    paymentStatus?: Enumpayment_statusFieldUpdateOperationsInput | $Enums.payment_status
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paidBy?: NullableStringFieldUpdateOperationsInput | string | null
     soldBy?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     purchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -14529,6 +14895,7 @@ export namespace Prisma {
   export type RefundedTicketUpdateWithoutTicketTypeInput = {
     id?: StringFieldUpdateOperationsInput | string
     totalPrice?: IntFieldUpdateOperationsInput | number
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
@@ -14544,6 +14911,7 @@ export namespace Prisma {
     customerId?: StringFieldUpdateOperationsInput | string
     eventId?: StringFieldUpdateOperationsInput | string
     totalPrice?: IntFieldUpdateOperationsInput | number
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
@@ -14557,6 +14925,7 @@ export namespace Prisma {
     customerId?: StringFieldUpdateOperationsInput | string
     eventId?: StringFieldUpdateOperationsInput | string
     totalPrice?: IntFieldUpdateOperationsInput | number
+    paymentMethod?: NullableEnumpayment_methodFieldUpdateOperationsInput | $Enums.payment_method | null
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string

@@ -12,7 +12,17 @@ import {
   useReactTable,
   type VisibilityState,
 } from "@tanstack/react-table";
-import { ArrowUpDown, CheckCircle2, ChevronDown, MoreHorizontal, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import {
+  ArrowUpDown,
+  BanknoteArrowUp,
+  CheckCircle2,
+  ChevronDown,
+  MoreHorizontal,
+  Pencil,
+  RotateCcw,
+  Trash2,
+  Undo2,
+} from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
@@ -20,6 +30,8 @@ import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialo
 import { CompleteBatchRefundDialog } from "@/components/event/complete-batch-refund-dialog";
 import { CompleteRefundDialog } from "@/components/event/complete-refund-dialog";
 import EditSoldTicketForm from "@/components/event/edit-sold-ticket-form";
+import { MarkAsPaidDialog } from "@/components/event/mark-as-paid-dialog";
+import { PaymentBadge } from "@/components/ticket/payment-badge";
 import { TicketDetailsDialog } from "@/components/ticket/ticket-details-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,7 +48,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { deleteTicketAction, markTicketForReturn, markTicketsForReturn } from "@/lib/actions/tickets";
+import {
+  deleteTicketAction,
+  markTicketAsUnpaid,
+  markTicketForReturn,
+  markTicketsForReturn,
+} from "@/lib/actions/tickets";
+import type { payment_method, payment_status } from "@/lib/generated/prisma";
 
 type TicketType = {
   id: string;
@@ -49,6 +67,10 @@ type Ticket = {
   quantity: number;
   totalPrice: number;
   status: string;
+  paymentStatus: payment_status;
+  paymentMethod: payment_method | null;
+  paidAt: Date | null;
+  paidBy: string | null;
   purchaseDate: Date;
   notes: string | null;
   soldBy: string | null;
@@ -115,6 +137,10 @@ function TicketNumberCell({
         ticket={{
           ticketNumber: ticket.ticketNumber,
           status: ticket.status,
+          paymentStatus: ticket.paymentStatus,
+          paymentMethod: ticket.paymentMethod,
+          paidAt: ticket.paidAt,
+          paidBy: ticket.paidBy,
           quantity: ticket.quantity,
           totalPrice: ticket.totalPrice,
           purchaseDate: ticket.purchaseDate,
@@ -147,7 +173,21 @@ function ActionsCell({
   const [refundDialogOpen, setRefundDialogOpen] = React.useState(false);
   const [editDialogOpen, setEditDialogOpen] = React.useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
+  const [paidDialogOpen, setPaidDialogOpen] = React.useState(false);
   const [isMarking, setIsMarking] = React.useState(false);
+  const [isResettingPayment, setIsResettingPayment] = React.useState(false);
+
+  const handleMarkAsUnpaid = async () => {
+    setIsResettingPayment(true);
+    const result = await markTicketAsUnpaid(ticket.id, eventId);
+
+    if (result.success) {
+      toast.success("Ticket wieder als reserviert markiert");
+    } else {
+      toast.error(result.error || "Fehler beim Zurücksetzen der Zahlung");
+    }
+    setIsResettingPayment(false);
+  };
 
   const handleMarkForReturn = async () => {
     setIsMarking(true);
@@ -187,6 +227,17 @@ function ActionsCell({
             <Pencil className="mr-2 h-4 w-4" />
             Bearbeiten
           </DropdownMenuItem>
+          {ticket.paymentStatus === "RESERVED" ? (
+            <DropdownMenuItem onClick={() => setPaidDialogOpen(true)}>
+              <BanknoteArrowUp className="mr-2 h-4 w-4" />
+              Als bezahlt markieren
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem onClick={handleMarkAsUnpaid} disabled={isResettingPayment}>
+              <Undo2 className="mr-2 h-4 w-4" />
+              Als reserviert zurücksetzen
+            </DropdownMenuItem>
+          )}
           {ticket.status === "active" && (
             <DropdownMenuItem onClick={handleMarkForReturn} disabled={isMarking}>
               <RotateCcw className="mr-2 h-4 w-4" />
@@ -232,6 +283,13 @@ function ActionsCell({
         </DialogContent>
       </Dialog>
 
+      <MarkAsPaidDialog
+        open={paidDialogOpen}
+        onOpenChange={setPaidDialogOpen}
+        ticketIds={[ticket.id]}
+        eventId={eventId}
+      />
+
       {ticket.status === "rückgabe" && (
         <CompleteRefundDialog
           open={refundDialogOpen}
@@ -260,7 +318,7 @@ const createColumns = (
   waitingList: WaitingListEntry[],
   isBusTour: boolean,
   ticketTypes: TicketType[],
-  isAdmin: boolean,
+  isAdmin: boolean
 ): ColumnDef<TicketWithNumber>[] => [
   {
     id: "select",
@@ -385,6 +443,13 @@ const createColumns = (
     },
   },
   {
+    accessorKey: "paymentStatus",
+    header: "Zahlung",
+    cell: ({ row }) => (
+      <PaymentBadge paymentStatus={row.original.paymentStatus} paymentMethod={row.original.paymentMethod} />
+    ),
+  },
+  {
     id: "actions",
     enableHiding: false,
     cell: ({ row }) => (
@@ -424,6 +489,7 @@ export function SoldTicketsTable({
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
   const [batchRefundDialogOpen, setBatchRefundDialogOpen] = React.useState(false);
+  const [batchPaidDialogOpen, setBatchPaidDialogOpen] = React.useState(false);
 
   // Sort tickets by purchase date to assign ticket numbers
   // Secondary sort by ID ensures stable ordering for tickets with same purchaseDate (batch purchases)
@@ -464,6 +530,7 @@ export function SoldTicketsTable({
   const selectedTickets = selectedRows.map((row) => row.original);
   const activeSelectedTickets = selectedTickets.filter((t) => t.status === "active");
   const returnSelectedTickets = selectedTickets.filter((t) => t.status === "rückgabe");
+  const unpaidSelectedTickets = selectedTickets.filter((t) => t.paymentStatus === "RESERVED");
 
   const handleBatchMarkForReturn = async () => {
     const ticketIds = activeSelectedTickets.map((t) => t.id);
@@ -486,6 +553,12 @@ export function SoldTicketsTable({
           onChange={(event) => table.getColumn("customer")?.setFilterValue(event.target.value)}
           className="max-w-sm"
         />
+        {unpaidSelectedTickets.length > 0 && (
+          <Button variant="outline" size="sm" onClick={() => setBatchPaidDialogOpen(true)}>
+            <BanknoteArrowUp className="mr-2 h-4 w-4" />
+            {unpaidSelectedTickets.length} als bezahlt markieren
+          </Button>
+        )}
         {activeSelectedTickets.length > 0 && (
           <Button variant="outline" size="sm" onClick={handleBatchMarkForReturn}>
             <RotateCcw className="mr-2 h-4 w-4" />
@@ -523,6 +596,14 @@ export function SoldTicketsTable({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      <MarkAsPaidDialog
+        open={batchPaidDialogOpen}
+        onOpenChange={setBatchPaidDialogOpen}
+        ticketIds={unpaidSelectedTickets.map((t) => t.id)}
+        eventId={eventId}
+        onSuccess={() => table.resetRowSelection()}
+      />
 
       <CompleteBatchRefundDialog
         open={batchRefundDialogOpen}

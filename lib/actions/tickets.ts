@@ -4,8 +4,14 @@ import { revalidatePath } from "next/cache";
 import type * as z from "zod";
 import { getCurrentUserName, isAdmin } from "@/lib/auth";
 import prisma from "@/prisma/client";
-import type { Prisma } from "../generated/prisma";
-import { createTicketSchema, editSoldTicketSchema, sellTicketSchema, updateTicketSchema } from "../schemas";
+import type { payment_method, Prisma } from "../generated/prisma";
+import {
+  createTicketSchema,
+  editSoldTicketSchema,
+  markAsPaidSchema,
+  sellTicketSchema,
+  updateTicketSchema,
+} from "../schemas";
 
 export const getAllTickets = async () => {
   const tickets = await prisma.ticket.findMany({
@@ -29,6 +35,10 @@ export const getAllTickets = async () => {
     quantity: t.quantity,
     totalPrice: t.totalPrice.valueOf(),
     status: t.status,
+    paymentStatus: t.paymentStatus,
+    paymentMethod: t.paymentMethod,
+    paidAt: t.paidAt,
+    paidBy: t.paidBy,
     purchaseDate: t.purchaseDate,
     soldBy: t.soldBy,
     notes: t.notes,
@@ -89,8 +99,8 @@ export const updateTicketTypeOrderAction = async (ticketTypeUpdates: { id: strin
         prisma.ticketType.update({
           where: { id },
           data: { order },
-        }),
-      ),
+        })
+      )
     );
 
     revalidatePath("/veranstaltungen/[id]", "page");
@@ -224,8 +234,8 @@ export const sellTicket = async (data: z.infer<typeof sellTicketSchema>) => {
             notes: validated.notes?.trim() || null,
             purchaseDate: purchaseDate,
           },
-        }),
-      ),
+        })
+      )
     );
 
     // 7. Revalidate page
@@ -309,6 +319,62 @@ export const deleteTicketAction = async (ticketId: string, eventId: string) => {
   }
 };
 
+export const markTicketsAsPaid = async (data: {
+  ticketIds: string[];
+  eventId: string;
+  paymentMethod: payment_method;
+}) => {
+  try {
+    const validated = markAsPaidSchema.parse(data);
+
+    // paidBy is taken from the signed-in user, not the client, so it can't be spoofed.
+    const paidBy = await getCurrentUserName();
+
+    const { count } = await prisma.ticket.updateMany({
+      where: { id: { in: validated.ticketIds }, eventId: validated.eventId },
+      data: {
+        paymentStatus: "PAID",
+        paymentMethod: validated.paymentMethod,
+        paidAt: new Date(),
+        paidBy,
+      },
+    });
+
+    revalidatePath(`/veranstaltungen/${validated.eventId}`);
+    revalidatePath("/tickets");
+
+    return { success: true, count };
+  } catch (error) {
+    console.error("Error marking tickets as paid:", error);
+    return { success: false, error: "Fehler beim Markieren der Zahlung" };
+  }
+};
+
+export const markTicketAsPaid = async (ticketId: string, eventId: string, paymentMethod: payment_method) =>
+  markTicketsAsPaid({ ticketIds: [ticketId], eventId, paymentMethod });
+
+export const markTicketAsUnpaid = async (ticketId: string, eventId: string) => {
+  try {
+    await prisma.ticket.update({
+      where: { id: ticketId },
+      data: {
+        paymentStatus: "RESERVED",
+        paymentMethod: null,
+        paidAt: null,
+        paidBy: null,
+      },
+    });
+
+    revalidatePath(`/veranstaltungen/${eventId}`);
+    revalidatePath("/tickets");
+
+    return { success: true };
+  } catch (error) {
+    console.error("Error resetting ticket payment:", error);
+    return { success: false, error: "Fehler beim Zurücksetzen der Zahlung" };
+  }
+};
+
 export const markTicketForReturn = async (ticketId: string, eventId: string) => {
   try {
     const ticket = await prisma.ticket.update({
@@ -383,12 +449,12 @@ export const completeTicketRefund = async (data: {
     // Calculate total requested tickets across all types
     const totalRequested = waitingListEntry.waitingListTicketTypes.reduce(
       (sum, wltt) => sum + wltt.requestedTickets,
-      0,
+      0
     );
 
     // Intelligent type matching: Try to find a match with the original ticket type first
     let ticketTypeToAssign = waitingListEntry.waitingListTicketTypes.find(
-      (wltt) => wltt.ticketTypeId === originalTicket.ticketTypeId && wltt.requestedTickets > 0,
+      (wltt) => wltt.ticketTypeId === originalTicket.ticketTypeId && wltt.requestedTickets > 0
     );
 
     // If no match found, fall back to first available ticket type
@@ -421,12 +487,15 @@ export const completeTicketRefund = async (data: {
           eventId: data.eventId,
           ticketTypeId: originalTicket.ticketTypeId,
           totalPrice: originalTicket.totalPrice.valueOf(),
+          // Keep how the original customer paid, so the payout can use the same route.
+          paymentMethod: originalTicket.paymentMethod,
           originalPurchaseDate: originalTicket.purchaseDate,
           refundDate: new Date(),
           refundedBy,
         },
       }),
-      // Transfer ticket to waiting list customer and change to requested ticket type
+      // Transfer ticket to waiting list customer and change to requested ticket type.
+      // The new owner hasn't paid yet, so the payment is reset along with it.
       prisma.ticket.update({
         where: { id: data.ticketId },
         data: {
@@ -434,6 +503,10 @@ export const completeTicketRefund = async (data: {
           ticketTypeId: newTicketType.id,
           totalPrice: newTicketType.price,
           status: "active",
+          paymentStatus: "RESERVED",
+          paymentMethod: null,
+          paidAt: null,
+          paidBy: null,
         },
       }),
     ];
@@ -449,14 +522,14 @@ export const completeTicketRefund = async (data: {
             data: {
               requestedTickets: ticketTypeToAssign.requestedTickets - 1,
             },
-          }),
+          })
         );
       } else {
         // Remove this ticket type (quantity is 1)
         operations.push(
           prisma.waitingListTicketType.delete({
             where: { id: ticketTypeToAssign.id },
-          }),
+          })
         );
       }
     } else {
@@ -464,7 +537,7 @@ export const completeTicketRefund = async (data: {
       operations.push(
         prisma.waitingList.delete({
           where: { id: waitingListEntry.id },
-        }),
+        })
       );
     }
 
@@ -526,7 +599,7 @@ export const completeTicketRefunds = async (data: {
     // Fetch all ticket types to get prices
     const ticketTypesMap = new Map();
     const allTicketTypeIds = entriesWithTotals.flatMap((e) =>
-      e.waitingListTicketTypes.map((wltt) => wltt.ticketTypeId),
+      e.waitingListTicketTypes.map((wltt) => wltt.ticketTypeId)
     );
     const ticketTypesData = await prisma.ticketType.findMany({
       where: { id: { in: allTicketTypeIds } },
@@ -552,7 +625,7 @@ export const completeTicketRefunds = async (data: {
 
       // Track remaining quantities for each ticket type during this entry's processing
       const remainingQuantities = new Map(
-        entry.waitingListTicketTypes.map((wltt) => [wltt.ticketTypeId, wltt.requestedTickets]),
+        entry.waitingListTicketTypes.map((wltt) => [wltt.ticketTypeId, wltt.requestedTickets])
       );
 
       let ticketsGivenForEntry = 0;
@@ -593,12 +666,15 @@ export const completeTicketRefunds = async (data: {
           eventId: data.eventId,
           ticketTypeId: originalTicket.ticketTypeId,
           totalPrice: originalTicket.totalPrice.valueOf(),
+          // Keep how the original customer paid, so the payout can use the same route.
+          paymentMethod: originalTicket.paymentMethod,
           originalPurchaseDate: originalTicket.purchaseDate,
           refundDate: new Date(),
           refundedBy,
         });
 
-        // Transfer ticket to new customer with new ticket type
+        // Transfer ticket to new customer with new ticket type.
+        // The new owner hasn't paid yet, so the payment is reset along with it.
         ticketTransfers.push(
           prisma.ticket.update({
             where: { id: originalTicket.id },
@@ -607,8 +683,12 @@ export const completeTicketRefunds = async (data: {
               ticketTypeId: newTicketType.id,
               totalPrice: newTicketType.price,
               status: "active",
+              paymentStatus: "RESERVED",
+              paymentMethod: null,
+              paidAt: null,
+              paidBy: null,
             },
-          }),
+          })
         );
 
         ticketsGivenForEntry++;
@@ -639,7 +719,7 @@ export const completeTicketRefunds = async (data: {
                 data: {
                   requestedTickets: remaining,
                 },
-              }),
+              })
             );
           }
         }
@@ -691,7 +771,7 @@ export const completeTicketRefunds = async (data: {
 export const updateRefundStatus = async (
   refundedTicketId: string,
   eventId: string,
-  status: "pending" | "completed" | "benachrichtigt",
+  status: "pending" | "completed" | "benachrichtigt"
 ) => {
   try {
     await prisma.refundedTicket.update({
@@ -714,7 +794,7 @@ export const updateRefundStatus = async (
 export const updateRefundStatuses = async (
   refundedTicketIds: string[],
   eventId: string,
-  status: "pending" | "completed" | "benachrichtigt",
+  status: "pending" | "completed" | "benachrichtigt"
 ) => {
   try {
     await prisma.refundedTicket.updateMany({

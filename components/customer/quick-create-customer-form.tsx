@@ -66,7 +66,7 @@ export default function QuickCreateCustomerForm({ onSuccess, onCancel }: QuickCr
 					type="input"
 					inputProps={{ placeholder: "Nachname" }}
 				/>
-				<FormField control={form.control} name="phone" label="Telefon" type="input" inputProps={{ type: "tel" }} />
+				<FormField control={form.control} name="phone" label="Handynummer" type="input" inputProps={{ type: "tel" }} />
 				<FormField
 					control={form.control}
 					name="email"

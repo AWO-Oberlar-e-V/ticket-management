@@ -96,9 +96,9 @@ export function CustomerForm({
 					<FormField
 						control={form.control}
 						name="phone"
-						label="Telefonnummer"
+						label="Handynummer"
 						type="input"
-						inputProps={{ placeholder: "Telefonnummer eingeben", type: "tel" }}
+						inputProps={{ placeholder: "Handynummer eingeben", type: "tel" }}
 					/>
 					<FormField
 						control={form.control}

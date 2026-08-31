@@ -1,5 +1,7 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import type { payment_method, payment_status } from "@/lib/generated/prisma";
+import { formatPayment, PAYMENT_METHOD_LABELS } from "@/lib/utils";
 
 type TicketType = {
   id: string;
@@ -14,12 +16,33 @@ type Ticket = {
   quantity: number;
   totalPrice: number;
   status: string;
+  paymentStatus: payment_status;
+  paymentMethod: payment_method | null;
   purchaseDate: Date;
   customer: {
     id: string;
     firstName: string;
     lastName: string;
     phone: string;
+    isMember: boolean;
+  };
+  ticketType: {
+    id: string;
+    name: string;
+    price: number;
+  };
+};
+
+type RefundedTicket = {
+  id: string;
+  totalPrice: number;
+  status: string;
+  paymentMethod: payment_method | null;
+  refundDate: Date;
+  customer: {
+    id: string;
+    firstName: string;
+    lastName: string;
     isMember: boolean;
   };
   ticketType: {
@@ -66,6 +89,7 @@ type EventData = {
   ticketTypes: TicketType[];
   tickets: Ticket[];
   waitingLists: WaitingListEntry[];
+  refundedTickets: RefundedTicket[];
 };
 
 export type ExportSections = {
@@ -73,6 +97,7 @@ export type ExportSections = {
   ticketTypes: boolean;
   soldTickets: boolean;
   waitingList: boolean;
+  refunds: boolean;
 };
 
 function formatDate(date: Date): string {
@@ -108,7 +133,12 @@ function getStatusLabel(status: string): string {
     case "waiting":
       return "Wartend";
     case "notified":
+    case "benachrichtigt":
       return "Benachrichtigt";
+    case "pending":
+      return "Ausstehend";
+    case "completed":
+      return "Abgeschlossen";
     default:
       return status;
   }
@@ -158,7 +188,7 @@ export function exportEventToPDF(event: EventData, sections: ExportSections): vo
     doc.text(
       `Kapazität: ${event.soldTicketsCount} / ${event.maxTickets} Tickets verkauft (${event.remainingCapacity} verfügbar)`,
       14,
-      yPosition,
+      yPosition
     );
     yPosition += 15;
   }
@@ -211,22 +241,24 @@ export function exportEventToPDF(event: EventData, sections: ExportSections): vo
       ticket.ticketType.name,
       `${ticket.quantity}x`,
       ticket.customer.phone,
+      formatPayment(ticket.paymentStatus, ticket.paymentMethod),
     ]);
 
     autoTable(doc, {
       startY: yPosition,
-      head: [["Nr.", "Kunde", "Tickettyp", "Anzahl", "Telefon"]],
+      head: [["Nr.", "Kunde", "Tickettyp", "Anzahl", "Handynummer", "Zahlung"]],
       body: ticketData,
       theme: "striped",
       headStyles: { fillColor: [60, 60, 60] },
       margin: { left: 14, right: 14 },
       styles: { fontSize: 9 },
       columnStyles: {
-        0: { cellWidth: 15 },
+        0: { cellWidth: 13 },
         1: { cellWidth: 30 },
-        2: { cellWidth: 30 },
+        2: { cellWidth: 28 },
         3: { cellWidth: 15 },
         4: { cellWidth: 30 },
+        5: { cellWidth: 36 },
       },
     });
 
@@ -248,7 +280,7 @@ export function exportEventToPDF(event: EventData, sections: ExportSections): vo
 
     // Sort by createdAt to get positions
     const sortedEntries = [...event.waitingLists].sort(
-      (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+      (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
     );
 
     const waitingListData = sortedEntries.map((entry, index) => {
@@ -269,6 +301,48 @@ export function exportEventToPDF(event: EventData, sections: ExportSections): vo
       startY: yPosition,
       head: [["Pos.", "Kunde", "Gewünschte Tickets", "Hinzugefügt", "Status"]],
       body: waitingListData,
+      theme: "striped",
+      headStyles: { fillColor: [60, 60, 60] },
+      margin: { left: 14, right: 14 },
+      styles: { fontSize: 9 },
+    });
+
+    yPosition = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 15;
+  }
+
+  // Refunds Section
+  if (sections.refunds && event.refundedTickets.length > 0) {
+    // Check if we need a new page
+    if (yPosition > 230) {
+      doc.addPage();
+      yPosition = 20;
+    }
+
+    doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
+    doc.text("Rückerstattungen", 14, yPosition);
+    yPosition += 5;
+
+    // Sort by refund date to get numbers, matching the table in the web app
+    const sortedRefunds = [...event.refundedTickets].sort((a, b) => {
+      const dateDiff = new Date(a.refundDate).getTime() - new Date(b.refundDate).getTime();
+      if (dateDiff !== 0) return dateDiff;
+      return a.id.localeCompare(b.id);
+    });
+
+    const refundData = sortedRefunds.map((refund, index) => [
+      `#${index + 1}`,
+      `${refund.customer.firstName} ${refund.customer.lastName}`,
+      refund.ticketType.name,
+      formatPrice(refund.totalPrice),
+      refund.paymentMethod ? PAYMENT_METHOD_LABELS[refund.paymentMethod] : "—",
+      getStatusLabel(refund.status),
+    ]);
+
+    autoTable(doc, {
+      startY: yPosition,
+      head: [["Nr.", "Kunde", "Tickettyp", "Betrag", "Zahlungsart", "Status"]],
+      body: refundData,
       theme: "striped",
       headStyles: { fillColor: [60, 60, 60] },
       margin: { left: 14, right: 14 },

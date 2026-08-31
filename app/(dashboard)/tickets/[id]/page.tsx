@@ -1,10 +1,20 @@
-import { ArrowLeft, CalendarFold, Euro, Hash, Ticket as TicketIcon, User, UserCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  BanknoteArrowUp,
+  CalendarFold,
+  Euro,
+  Hash,
+  Ticket as TicketIcon,
+  User,
+  UserCheck,
+} from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PaymentBadge } from "@/components/ticket/payment-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getTicketById } from "@/lib/actions/tickets";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, PAYMENT_METHOD_LABELS } from "@/lib/utils";
 
 const statusConfig: Record<string, { label: string; className: string }> = {
   active: { label: "Aktiv", className: "bg-green-50 text-green-700" },
@@ -42,6 +52,7 @@ export default async function SingleTicketRoute({ params }: { params: Promise<{ 
             <span className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${status.className}`}>
               {status.label}
             </span>
+            <PaymentBadge paymentStatus={ticket.paymentStatus} paymentMethod={ticket.paymentMethod} />
             {ticket.event.bus && <Badge variant="secondary">Busfahrt</Badge>}
           </div>
         </div>
@@ -95,6 +106,16 @@ export default async function SingleTicketRoute({ params }: { params: Promise<{ 
                 <UserCheck className="size-4" />
               </span>
               Verkauft von {ticket.soldBy}
+            </p>
+          )}
+          {ticket.paymentStatus === "PAID" && ticket.paidAt && (
+            <p className="flex items-center gap-2">
+              <span>
+                <BanknoteArrowUp className="size-4" />
+              </span>
+              {ticket.paymentMethod ? `${PAYMENT_METHOD_LABELS[ticket.paymentMethod]} ` : ""}bezahlt am{" "}
+              {formatDate(ticket.paidAt)} Uhr
+              {ticket.paidBy && ` von ${ticket.paidBy}`}
             </p>
           )}
         </div>

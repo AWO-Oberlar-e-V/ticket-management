@@ -87,7 +87,7 @@ function getColumns(isAdmin: boolean): ColumnDef<Customer>[] {
     },
     {
       accessorKey: "phone",
-      header: "Telefon",
+      header: "Handynummer",
       cell: ({ row }) => <div>{row.getValue("phone")}</div>,
     },
     {

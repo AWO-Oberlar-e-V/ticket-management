@@ -32,11 +32,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { updateRefundStatus, updateRefundStatuses } from "@/lib/actions/tickets";
+import type { payment_method } from "@/lib/generated/prisma";
+import { PAYMENT_METHOD_LABELS } from "@/lib/utils";
 
 type RefundedTicket = {
   id: string;
   totalPrice: number;
   status: string;
+  paymentMethod: payment_method | null;
   refundDate: Date;
   originalPurchaseDate: Date;
   completedAt: Date | null;
@@ -82,6 +85,7 @@ function RefundNumberCell({ refundedTicket }: { refundedTicket: RefundedTicketWi
           refundNumber: refundedTicket.refundNumber,
           status: refundedTicket.status,
           totalPrice: refundedTicket.totalPrice,
+          paymentMethod: refundedTicket.paymentMethod,
           refundDate: refundedTicket.refundDate,
           originalPurchaseDate: refundedTicket.originalPurchaseDate,
           completedAt: refundedTicket.completedAt,
@@ -210,6 +214,15 @@ const createColumns = (eventId: string): ColumnDef<RefundedTicketWithNumber>[] =
     cell: ({ row }) => {
       const price = row.getValue("totalPrice") as number;
       return <div>{price.toFixed(2)}€</div>;
+    },
+  },
+  {
+    accessorKey: "paymentMethod",
+    header: "Zahlungsart",
+    cell: ({ row }) => {
+      const method = row.original.paymentMethod;
+      if (!method) return <span className="text-muted-foreground">—</span>;
+      return <div>{PAYMENT_METHOD_LABELS[method]}</div>;
     },
   },
   {
