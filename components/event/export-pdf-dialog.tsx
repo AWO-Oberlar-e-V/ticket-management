@@ -39,6 +39,8 @@ type Ticket = {
     lastName: string;
     phone: string;
     isMember: boolean;
+    emergencyContact: string;
+    mobilityAid: string;
   };
   ticketType: {
     id: string;
