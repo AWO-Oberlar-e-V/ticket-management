@@ -4,7 +4,6 @@ import { useAuth, useUser } from "@clerk/nextjs";
 import { isClerkAPIResponseError } from "@clerk/nextjs/errors";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
@@ -33,7 +32,6 @@ const changePasswordSchema = z
 type ChangePasswordFormData = z.infer<typeof changePasswordSchema>;
 
 export default function Page() {
-	const router = useRouter();
 	const { user } = useUser();
 	const { getToken } = useAuth();
 
@@ -86,8 +84,9 @@ export default function Page() {
 		await user.reload();
 		await getToken({ skipCache: true });
 
-		router.push("/");
-		router.refresh();
+		// Hard navigation: the client router cache may still hold the earlier
+		// "/" -> "/passwort-aendern" redirect, so router.push can bounce back.
+		window.location.assign("/");
 	};
 
 	return (
