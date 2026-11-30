@@ -1,27 +1,44 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
 
-const isPublicRoute = createRouteMatcher(["/sign-in(.*)", "/api/cleanup(.*)"]);
-const isPasswordChangeRoute = createRouteMatcher(["/passwort-aendern"]);
+// Routes that work without a session.
+const PUBLIC_PREFIXES = ["/sign-in", "/api/auth", "/api/cleanup"];
+const PASSWORD_CHANGE_PATH = "/passwort-aendern";
 
-export default clerkMiddleware(async (auth, req) => {
-	if (isPublicRoute(req)) return;
+function isPublic(pathname: string) {
+  return PUBLIC_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
 
-	const { sessionClaims } = await auth.protect();
+export default async function proxy(req: NextRequest) {
+  const { pathname, search } = req.nextUrl;
+  if (isPublic(pathname)) return NextResponse.next();
 
-	// Gated on the absence of the marker, not on a flag someone has to remember
-	// to set: a freshly created user has no metadata at all and is locked to the
-	// password page until they have chosen a password of their own.
-	if (!sessionClaims?.metadata?.passwordSetAt && !isPasswordChangeRoute(req)) {
-		return NextResponse.redirect(new URL("/passwort-aendern", req.url));
-	}
-});
+  // The session is checked against the database, not just the cookie: a forged
+  // or revoked cookie must not get past this point.
+  const session = await auth.api.getSession({ headers: req.headers });
+
+  if (!session || session.user.banned) {
+    const signIn = new URL("/sign-in", req.url);
+    if (pathname !== "/")
+      signIn.searchParams.set("redirect", `${pathname}${search}`);
+    return NextResponse.redirect(signIn);
+  }
+
+  // Users handed a password by an admin must choose their own first.
+  if (session.user.mustChangePassword && pathname !== PASSWORD_CHANGE_PATH) {
+    return NextResponse.redirect(new URL(PASSWORD_CHANGE_PATH, req.url));
+  }
+
+  return NextResponse.next();
+}
 
 export const config = {
-	matcher: [
-		// Skip Next.js internals and all static files, unless found in search params
-		"/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-		// Always run for API routes
-		"/(api|trpc)(.*)",
-	],
+  matcher: [
+    // Skip Next.js internals and all static files, unless found in search params
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    // Always run for API routes
+    "/(api|trpc)(.*)",
+  ],
 };

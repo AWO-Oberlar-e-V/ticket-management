@@ -46,8 +46,10 @@ cp .env.dev.example .env.dev
 $EDITOR .env.dev
 ```
 
-Eigene Clerk-Dev-Keys eintragen. `DATABASE_USER` / `DATABASE_PASSWORD` müssen
-mit `.env` übereinstimmen, weil derselbe Postgres-Server genutzt wird.
+`BETTER_AUTH_SECRET` eintragen (erzeugen mit `openssl rand -base64 32`), dazu
+`INITIAL_ADMIN_USERNAME` und `INITIAL_ADMIN_PASSWORD` für den ersten Admin.
+`DATABASE_USER` / `DATABASE_PASSWORD` müssen mit `.env` übereinstimmen, weil
+derselbe Postgres-Server genutzt wird.
 
 **4. Prod-Stack neu starten** (übernimmt den expliziten Netzwerknamen und die
 neue Caddy-Konfiguration):
@@ -66,12 +68,15 @@ git checkout dev && git pull
 docker compose -f docker-compose.dev.yml --env-file .env.dev up -d --build
 ```
 
-Migrationen einspielen:
+Schema einspielen:
 
 ```bash
 docker compose -f docker-compose.dev.yml --env-file .env.dev \
-  exec app-dev npx prisma migrate deploy
+  exec app-dev npx prisma db push
 ```
+
+Das Repo hat noch keine Migrationsdateien, deshalb `db push`. Vorher immer ein
+Backup der Dev-Datenbank ziehen, `db push` kann Spalten ändern.
 
 Logs / Stoppen:
 
@@ -79,6 +84,16 @@ Logs / Stoppen:
 docker compose -f docker-compose.dev.yml --env-file .env.dev logs -f app-dev
 docker compose -f docker-compose.dev.yml --env-file .env.dev down
 ```
+
+## Erster Admin
+
+Beim Start legt die App automatisch einen Admin an, solange es noch keinen
+gibt und `INITIAL_ADMIN_USERNAME` / `INITIAL_ADMIN_PASSWORD` gesetzt sind. Das
+Passwort ist beim ersten Anmelden zu ändern.
+
+Danach beide Zeilen aus `.env.dev` entfernen und den Container neu starten.
+
+Weitere Benutzer legt ein Admin unter **Benutzer** in der Seitenleiste an.
 
 ## Caddy-Konfiguration ändern
 
@@ -98,8 +113,6 @@ docker compose exec caddy caddy validate --config /etc/caddy/Caddyfile
 ## Hinweise
 
 - `dev.ticket.it-awo.de` liefert `X-Robots-Tag: noindex, nofollow`.
-- Die Clerk-Dev-Instanz braucht `https://dev.ticket.it-awo.de` in ihrer Liste
-  erlaubter Origins/Redirect-URLs.
 - `NEXT_PUBLIC_*`-Variablen werden zur **Build**-Zeit eingebacken. Nach einer
   Änderung ist ein `--build` nötig, ein Container-Restart genügt nicht.
 - Der Dev-Container hört intern auf Port 3000, veröffentlicht aber keinen

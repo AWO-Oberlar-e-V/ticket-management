@@ -1,9 +1,8 @@
 "use client";
-import { useAuth } from "@clerk/nextjs";
+import { authClient } from "@/lib/auth-client";
 
+/** True while the signed-in user is an active admin. Only for showing UI, the server checks again. */
 export function useIsAdmin(): boolean {
-  const { sessionClaims } = useAuth();
-
-  const role = (sessionClaims?.metadata as { role?: string } | undefined)?.role;
-  return role === "admin";
+  const { data } = authClient.useSession();
+  return data?.user?.role === "admin" && !data.user.banned;
 }
