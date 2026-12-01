@@ -276,14 +276,13 @@ export function exportEventToPDF(
     }
 
     // Widths in order; the quantity column is dropped for bus tours.
-    const allWidths = [12, 34, 13, 26, 32, 24, 38];
-    const widths = showQuantity
-      ? allWidths
-      : allWidths.filter((_, i) => i !== 2);
-    const columnStyles: Record<number, { cellWidth: number }> = {};
-    widths.forEach((w, i) => {
-      columnStyles[i] = { cellWidth: w };
-    });
+    // Columns size to their content and text is never wrapped; a value too long
+    // for its column is shortened with "…" instead of breaking the line.
+    const columnStyles: Record<number, { cellWidth: "auto" }> = {};
+    const columnCount = showQuantity ? 7 : 6;
+    for (let i = 0; i < columnCount; i++) {
+      columnStyles[i] = { cellWidth: "auto" };
+    }
 
     for (const group of groups.values()) {
       const ticketCount = group.items.reduce(
@@ -325,7 +324,7 @@ export function exportEventToPDF(
         theme: "striped",
         headStyles: { fillColor: [60, 60, 60] },
         margin: { left: 14, right: 14 },
-        styles: { fontSize: 9 },
+        styles: { fontSize: 9, overflow: "ellipsize", cellPadding: 1.5 },
         columnStyles,
       });
 
