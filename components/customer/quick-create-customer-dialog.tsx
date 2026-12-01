@@ -1,7 +1,8 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { SellSideContext } from "@/components/event/sell-side-context";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { CustomerForm } from "./create-customer-form";
@@ -19,16 +20,30 @@ export function QuickCreateCustomerDialog({
   onCustomerCreated,
 }: QuickCreateCustomerDialogProps) {
   const [open, setOpen] = useState(false);
+  const { enabled, setCustomerOpen } = useContext(SellSideContext);
+
+  const handleOpenChange = (next: boolean) => {
+    setOpen(next);
+    setCustomerOpen(next);
+  };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button type="button" variant="outline" size="sm">
           <Plus className="mr-1 h-4 w-4" />
           Neuer Kunde
         </Button>
       </DialogTrigger>
-      <CustomerForm onSuccessAction={setOpen} onCreated={onCustomerCreated} />
+      <CustomerForm
+        onSuccessAction={handleOpenChange}
+        onCreated={onCustomerCreated}
+        className={
+          enabled
+            ? "sm:max-w-md !translate-x-[calc(-50%_+_14.5rem)]"
+            : undefined
+        }
+      />
     </Dialog>
   );
 }

@@ -28,8 +28,10 @@ export function CustomerForm({
   onSuccessAction: setOpen,
   onCreated,
   customer,
+  className,
 }: {
   onSuccessAction?: (open: boolean) => void;
+  className?: string;
   /** Called with the new customer's id after creating one. */
   onCreated?: (customerId: string) => void;
   customer?: Customer;
@@ -88,7 +90,7 @@ export function CustomerForm({
   };
 
   return (
-    <DialogContent>
+    <DialogContent className={className}>
       <DialogHeader>
         <DialogTitle>
           {isEdit ? "Kunden bearbeiten" : "Neuen Kunden erstellen"}
