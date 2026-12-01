@@ -6,17 +6,27 @@ import {
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
-  getPaginationRowModel,
   getSortedRowModel,
   type SortingState,
   useReactTable,
   type VisibilityState,
 } from "@tanstack/react-table";
-import { ArrowUpDown, Bell, CheckCircle2, ChevronDown, Clock, MoreHorizontal } from "lucide-react";
+import {
+  ArrowUpDown,
+  Bell,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Clock,
+  MoreHorizontal,
+} from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
-import { REFUND_STATUS_BADGE, RefundDetailsDialog } from "@/components/event/refund-details-dialog";
+import {
+  REFUND_STATUS_BADGE,
+  RefundDetailsDialog,
+} from "@/components/event/refund-details-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -30,10 +40,24 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { updateRefundStatus, updateRefundStatuses } from "@/lib/actions/tickets";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  updateRefundStatus,
+  updateRefundStatuses,
+} from "@/lib/actions/tickets";
 import type { payment_method } from "@/lib/generated/prisma";
+import { formatNumberRanges } from "@/lib/number-ranges";
 import { PAYMENT_METHOD_LABELS } from "@/lib/utils";
+
+/** Above this many customers the table scrolls instead of growing the page. */
+const SCROLL_FROM_ROWS = 10;
 
 type RefundedTicket = {
   id: string;
@@ -62,6 +86,17 @@ type RefundedTicketWithNumber = RefundedTicket & {
   refundNumber: number;
 };
 
+/** All refunds of one customer for this event, shown as one row. */
+type RefundGroup = {
+  customerId: string;
+  customer: RefundedTicket["customer"];
+  refunds: RefundedTicketWithNumber[];
+  totalPrice: number;
+  firstRefundNumber: number;
+  firstRefundDate: number;
+  firstPurchase: number;
+};
+
 type RefundStatus = "pending" | "completed" | "benachrichtigt";
 
 const STATUS_TOASTS: Record<RefundStatus, string> = {
@@ -70,12 +105,48 @@ const STATUS_TOASTS: Record<RefundStatus, string> = {
   benachrichtigt: "Kunde als benachrichtigt markiert",
 };
 
-function RefundNumberCell({ refundedTicket }: { refundedTicket: RefundedTicketWithNumber }) {
+function groupByCustomer(refunds: RefundedTicketWithNumber[]): RefundGroup[] {
+  const groups = new Map<string, RefundGroup>();
+  for (const refund of refunds) {
+    const refundDate = new Date(refund.refundDate).getTime();
+    const purchase = new Date(refund.originalPurchaseDate).getTime();
+    const existing = groups.get(refund.customer.id);
+    if (existing) {
+      existing.refunds.push(refund);
+      existing.totalPrice += refund.totalPrice;
+      existing.firstRefundDate = Math.min(existing.firstRefundDate, refundDate);
+      existing.firstPurchase = Math.min(existing.firstPurchase, purchase);
+    } else {
+      groups.set(refund.customer.id, {
+        customerId: refund.customer.id,
+        customer: refund.customer,
+        refunds: [refund],
+        totalPrice: refund.totalPrice,
+        firstRefundNumber: refund.refundNumber,
+        firstRefundDate: refundDate,
+        firstPurchase: purchase,
+      });
+    }
+  }
+  return [...groups.values()].sort(
+    (a, b) => a.firstRefundNumber - b.firstRefundNumber,
+  );
+}
+
+function RefundNumberCell({
+  refundedTicket,
+}: {
+  refundedTicket: RefundedTicketWithNumber;
+}) {
   const [open, setOpen] = React.useState(false);
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="font-mono font-semibold hover:underline">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="font-mono font-semibold hover:underline"
+      >
         #{refundedTicket.refundNumber}
       </button>
       <RefundDetailsDialog
@@ -98,12 +169,23 @@ function RefundNumberCell({ refundedTicket }: { refundedTicket: RefundedTicketWi
   );
 }
 
-function ActionsCell({ refundedTicket, eventId }: { refundedTicket: RefundedTicketWithNumber; eventId: string }) {
+/** Status changes for one refund. */
+function RefundActionsCell({
+  refundedTicket,
+  eventId,
+}: {
+  refundedTicket: RefundedTicket;
+  eventId: string;
+}) {
   const [isUpdating, setIsUpdating] = React.useState(false);
 
-  const handleStatusChange = async (newStatus: "pending" | "completed" | "benachrichtigt") => {
+  const handleStatusChange = async (newStatus: RefundStatus) => {
     setIsUpdating(true);
-    const result = await updateRefundStatus(refundedTicket.id, eventId, newStatus);
+    const result = await updateRefundStatus(
+      refundedTicket.id,
+      eventId,
+      newStatus,
+    );
 
     if (result.success) {
       toast.success(STATUS_TOASTS[newStatus]);
@@ -122,24 +204,139 @@ function ActionsCell({ refundedTicket, eventId }: { refundedTicket: RefundedTick
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Aktionen</DropdownMenuLabel>
+        <DropdownMenuLabel>Aktionen für dieses Ticket</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {refundedTicket.status !== "benachrichtigt" && (
-          <DropdownMenuItem onClick={() => handleStatusChange("benachrichtigt")} disabled={isUpdating}>
+        <StatusMenuItems
+          status={refundedTicket.status}
+          onChange={handleStatusChange}
+          disabled={isUpdating}
+        />
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function StatusMenuItems({
+  status,
+  onChange,
+  disabled,
+}: {
+  status: string;
+  onChange: (newStatus: RefundStatus) => void;
+  disabled: boolean;
+}) {
+  return (
+    <>
+      {status !== "benachrichtigt" && (
+        <DropdownMenuItem
+          onClick={() => onChange("benachrichtigt")}
+          disabled={disabled}
+        >
+          <Bell className="mr-2 h-4 w-4" />
+          Als benachrichtigt markieren
+        </DropdownMenuItem>
+      )}
+      {status !== "completed" && (
+        <DropdownMenuItem
+          onClick={() => onChange("completed")}
+          disabled={disabled}
+        >
+          <CheckCircle2 className="mr-2 h-4 w-4" />
+          Rückerstattung abschließen
+        </DropdownMenuItem>
+      )}
+      {status !== "pending" && (
+        <DropdownMenuItem
+          onClick={() => onChange("pending")}
+          disabled={disabled}
+        >
+          <Clock className="mr-2 h-4 w-4" />
+          Als ausstehend markieren
+        </DropdownMenuItem>
+      )}
+    </>
+  );
+}
+
+/** Status changes for all refunds of one customer. */
+function GroupActionsCell({
+  group,
+  eventId,
+}: {
+  group: RefundGroup;
+  eventId: string;
+}) {
+  const [busy, setBusy] = React.useState(false);
+  const count = group.refunds.length;
+
+  const apply = async (ids: string[], status: RefundStatus) => {
+    setBusy(true);
+    const result = await updateRefundStatuses(ids, eventId, status);
+    if (result.success) {
+      toast.success(STATUS_TOASTS[status]);
+    } else {
+      toast.error(result.error || "Fehler beim Aktualisieren der Status");
+    }
+    setBusy(false);
+  };
+
+  const notNotified = group.refunds.filter(
+    (r) => r.status !== "benachrichtigt",
+  );
+  const pending = group.refunds.filter((r) => r.status === "pending");
+  const completed = group.refunds.filter((r) => r.status === "completed");
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="h-8 w-8 p-0">
+          <span className="sr-only">Menü öffnen</span>
+          <MoreHorizontal className="h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuLabel>Aktionen für alle {count} Tickets</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {notNotified.length > 0 && (
+          <DropdownMenuItem
+            disabled={busy}
+            onClick={() =>
+              apply(
+                notNotified.map((r) => r.id),
+                "benachrichtigt",
+              )
+            }
+          >
             <Bell className="mr-2 h-4 w-4" />
-            Als benachrichtigt markieren
+            Als benachrichtigt markieren ({notNotified.length})
           </DropdownMenuItem>
         )}
-        {refundedTicket.status !== "completed" && (
-          <DropdownMenuItem onClick={() => handleStatusChange("completed")} disabled={isUpdating}>
+        {pending.length > 0 && (
+          <DropdownMenuItem
+            disabled={busy}
+            onClick={() =>
+              apply(
+                pending.map((r) => r.id),
+                "completed",
+              )
+            }
+          >
             <CheckCircle2 className="mr-2 h-4 w-4" />
-            Rückerstattung abschließen
+            Rückerstattung abschließen ({pending.length})
           </DropdownMenuItem>
         )}
-        {refundedTicket.status !== "pending" && (
-          <DropdownMenuItem onClick={() => handleStatusChange("pending")} disabled={isUpdating}>
+        {completed.length > 0 && (
+          <DropdownMenuItem
+            disabled={busy}
+            onClick={() =>
+              apply(
+                completed.map((r) => r.id),
+                "pending",
+              )
+            }
+          >
             <Clock className="mr-2 h-4 w-4" />
-            Als ausstehend markieren
+            Als ausstehend markieren ({completed.length})
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>
@@ -147,13 +344,107 @@ function ActionsCell({ refundedTicket, eventId }: { refundedTicket: RefundedTick
   );
 }
 
-const createColumns = (eventId: string): ColumnDef<RefundedTicketWithNumber>[] => [
+function StatusCell({ refunds }: { refunds: RefundedTicket[] }) {
+  const statuses = [...new Set(refunds.map((r) => r.status))];
+  const config = (status: string) =>
+    REFUND_STATUS_BADGE[status] ?? REFUND_STATUS_BADGE.pending;
+
+  if (statuses.length === 1) {
+    const c = config(statuses[0]);
+    return (
+      <Badge variant={c.variant} className={c.className}>
+        {c.label}
+      </Badge>
+    );
+  }
+  return (
+    <div className="flex flex-wrap gap-1">
+      {statuses.map((status) => {
+        const c = config(status);
+        return (
+          <Badge key={status} variant={c.variant} className={c.className}>
+            {refunds.filter((r) => r.status === status).length} × {c.label}
+          </Badge>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The individual refunds of an expanded customer row, each with its own actions. */
+function RefundsOfCustomer({
+  group,
+  eventId,
+}: {
+  group: RefundGroup;
+  eventId: string;
+}) {
+  return (
+    <div className="px-4 py-3">
+      <Table>
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead>Nr.</TableHead>
+            <TableHead>Tickettyp</TableHead>
+            <TableHead>Betrag</TableHead>
+            <TableHead>Zahlungsart</TableHead>
+            <TableHead>Urspr. Reservierungsdatum</TableHead>
+            <TableHead>Rückgabedatum</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead className="w-12" />
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {group.refunds.map((refund) => (
+            <TableRow key={refund.id} className="hover:bg-transparent">
+              <TableCell>
+                <RefundNumberCell refundedTicket={refund} />
+              </TableCell>
+              <TableCell>{refund.ticketType.name}</TableCell>
+              <TableCell>{refund.totalPrice.toFixed(2)}€</TableCell>
+              <TableCell>
+                {refund.paymentMethod ? (
+                  PAYMENT_METHOD_LABELS[refund.paymentMethod]
+                ) : (
+                  <span className="text-muted-foreground">—</span>
+                )}
+              </TableCell>
+              <TableCell>
+                {new Date(refund.originalPurchaseDate).toLocaleDateString(
+                  "de-DE",
+                )}
+              </TableCell>
+              <TableCell>
+                {new Date(refund.refundDate).toLocaleDateString("de-DE")}
+              </TableCell>
+              <TableCell>
+                <StatusCell refunds={[refund]} />
+              </TableCell>
+              <TableCell>
+                <RefundActionsCell refundedTicket={refund} eventId={eventId} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+const createColumns = (
+  eventId: string,
+  expandedIds: Set<string>,
+  toggleExpanded: (id: string) => void,
+): ColumnDef<RefundGroup>[] => [
   {
     id: "select",
     header: ({ table }) => (
       <Checkbox
-        checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")}
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+        checked={
+          table.getIsAllRowsSelected() ||
+          (table.getIsSomeRowsSelected() && "indeterminate")
+        }
+        onCheckedChange={(value) => table.toggleAllRowsSelected(!!value)}
         aria-label="Alle auswählen"
       />
     ),
@@ -161,133 +452,161 @@ const createColumns = (eventId: string): ColumnDef<RefundedTicketWithNumber>[] =
       <Checkbox
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Zeile auswählen"
+        aria-label="Kunde auswählen"
       />
     ),
     enableSorting: false,
     enableHiding: false,
   },
   {
-    accessorKey: "refundNumber",
+    id: "refundNumber",
+    accessorFn: (group) => group.firstRefundNumber,
     header: "Nr.",
-    cell: ({ row }) => <RefundNumberCell refundedTicket={row.original} />,
+    cell: ({ row }) => {
+      const isOpen = expandedIds.has(row.id);
+      return (
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => toggleExpanded(row.id)}
+            aria-label={isOpen ? "Tickets zuklappen" : "Tickets aufklappen"}
+            aria-expanded={isOpen}
+            className="rounded p-0.5 hover:bg-muted"
+          >
+            {isOpen ? (
+              <ChevronDown className="h-4 w-4" />
+            ) : (
+              <ChevronRight className="h-4 w-4" />
+            )}
+          </button>
+          <span className="whitespace-nowrap font-mono font-semibold">
+            {formatNumberRanges(
+              row.original.refunds.map((r) => r.refundNumber),
+              "#",
+            )}
+          </span>
+        </div>
+      );
+    },
     enableSorting: true,
     enableHiding: false,
   },
   {
-    accessorKey: "customer",
-    header: ({ column }) => {
-      return (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
-          Kunde
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
+    id: "customer",
+    accessorFn: (group) =>
+      `${group.customer.lastName} ${group.customer.firstName}`,
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+      >
+        Kunde
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
     cell: ({ row }) => {
       const customer = row.original.customer;
       return (
-        <Link href={`/kunden/${customer.id}`} className="font-medium hover:underline">
+        <Link
+          href={`/kunden/${customer.id}`}
+          className="font-medium hover:underline"
+        >
           {customer.firstName} {customer.lastName}
         </Link>
       );
     },
-    sortingFn: (rowA, rowB) => {
-      const nameA = `${rowA.original.customer.lastName} ${rowA.original.customer.firstName}`;
-      const nameB = `${rowB.original.customer.lastName} ${rowB.original.customer.firstName}`;
-      return nameA.localeCompare(nameB);
-    },
     filterFn: (row, _columnId, filterValue: string) => {
       const customer = row.original.customer;
-      const fullName = `${customer.firstName} ${customer.lastName}`.toLowerCase();
+      const fullName =
+        `${customer.firstName} ${customer.lastName}`.toLowerCase();
       return fullName.includes(filterValue.toLowerCase());
     },
   },
   {
-    accessorKey: "ticketType",
+    id: "ticketType",
     header: "Tickettyp",
-    cell: ({ row }) => <div>{row.original.ticketType.name}</div>,
-  },
-  {
-    accessorKey: "totalPrice",
-    header: "Betrag",
     cell: ({ row }) => {
-      const price = row.getValue("totalPrice") as number;
-      return <div>{price.toFixed(2)}€</div>;
+      const names = [
+        ...new Set(row.original.refunds.map((r) => r.ticketType.name)),
+      ];
+      return <div>{names.join(", ")}</div>;
     },
   },
   {
-    accessorKey: "paymentMethod",
+    id: "quantity",
+    accessorFn: (group) => group.refunds.length,
+    header: "Tickets",
+    cell: ({ row }) => (
+      <div className="tabular-nums">{row.original.refunds.length}</div>
+    ),
+  },
+  {
+    id: "totalPrice",
+    accessorFn: (group) => group.totalPrice,
+    header: "Betrag",
+    cell: ({ row }) => <div>{row.original.totalPrice.toFixed(2)}€</div>,
+  },
+  {
+    id: "paymentMethod",
     header: "Zahlungsart",
     cell: ({ row }) => {
-      const method = row.original.paymentMethod;
-      if (!method) return <span className="text-muted-foreground">—</span>;
-      return <div>{PAYMENT_METHOD_LABELS[method]}</div>;
+      const methods = [
+        ...new Set(row.original.refunds.map((r) => r.paymentMethod)),
+      ];
+      if (methods.length === 1 && methods[0])
+        return <div>{PAYMENT_METHOD_LABELS[methods[0]]}</div>;
+      if (methods.every((m) => !m))
+        return <span className="text-muted-foreground">—</span>;
+      return <div>gemischt</div>;
     },
   },
   {
-    accessorKey: "originalPurchaseDate",
-    header: ({ column }) => {
-      return (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
-          Urspr. Reservierungsdatum
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const date = new Date(row.getValue("originalPurchaseDate"));
-      return (
-        <div>
-          {date.toLocaleDateString("de-DE", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-          })}
-        </div>
-      );
-    },
+    id: "originalPurchaseDate",
+    accessorFn: (group) => group.firstPurchase,
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+      >
+        Urspr. Reservierungsdatum
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
+    cell: ({ row }) => (
+      <div>
+        {new Date(row.original.firstPurchase).toLocaleDateString("de-DE")}
+      </div>
+    ),
   },
   {
-    accessorKey: "refundDate",
-    header: ({ column }) => {
-      return (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
-          Rückgabedatum
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const date = new Date(row.getValue("refundDate"));
-      return (
-        <div>
-          {date.toLocaleDateString("de-DE", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-          })}
-        </div>
-      );
-    },
+    id: "refundDate",
+    accessorFn: (group) => group.firstRefundDate,
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+      >
+        Rückgabedatum
+        <ArrowUpDown className="ml-2 h-4 w-4" />
+      </Button>
+    ),
+    cell: ({ row }) => (
+      <div>
+        {new Date(row.original.firstRefundDate).toLocaleDateString("de-DE")}
+      </div>
+    ),
   },
   {
-    accessorKey: "status",
+    id: "status",
     header: "Status",
-    cell: ({ row }) => {
-      const status = row.getValue("status") as string;
-      const config = REFUND_STATUS_BADGE[status] ?? REFUND_STATUS_BADGE.pending;
-      return (
-        <Badge variant={config.variant} className={config.className}>
-          {config.label}
-        </Badge>
-      );
-    },
+    cell: ({ row }) => <StatusCell refunds={row.original.refunds} />,
   },
   {
     id: "actions",
     enableHiding: false,
-    cell: ({ row }) => <ActionsCell refundedTicket={row.original} eventId={eventId} />,
+    cell: ({ row }) => (
+      <GroupActionsCell group={row.original} eventId={eventId} />
+    ),
   },
 ];
 
@@ -299,15 +618,29 @@ export function RefundedTicketsTable({
   eventId: string;
 }) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
-  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
+    [],
+  );
+  const [columnVisibility, setColumnVisibility] =
+    React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
+  const [expandedIds, setExpandedIds] = React.useState<Set<string>>(new Set());
 
-  // Sort refunded tickets by refund date to assign numbers
+  const toggleExpanded = React.useCallback((id: string) => {
+    setExpandedIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
+  // Sort refunds by refund date to assign numbers
   const refundedTicketsWithNumbers = React.useMemo(() => {
     return [...refundedTickets]
       .sort((a, b) => {
-        const dateDiff = new Date(a.refundDate).getTime() - new Date(b.refundDate).getTime();
+        const dateDiff =
+          new Date(a.refundDate).getTime() - new Date(b.refundDate).getTime();
         if (dateDiff !== 0) return dateDiff;
         return a.id.localeCompare(b.id);
       })
@@ -317,13 +650,23 @@ export function RefundedTicketsTable({
       }));
   }, [refundedTickets]);
 
+  const groups = React.useMemo(
+    () => groupByCustomer(refundedTicketsWithNumbers),
+    [refundedTicketsWithNumbers],
+  );
+
+  const columns = React.useMemo(
+    () => createColumns(eventId, expandedIds, toggleExpanded),
+    [eventId, expandedIds, toggleExpanded],
+  );
+
   const table = useReactTable({
-    data: refundedTicketsWithNumbers,
-    columns: createColumns(eventId),
+    data: groups,
+    columns,
+    getRowId: (group) => group.customerId,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
@@ -336,11 +679,19 @@ export function RefundedTicketsTable({
     },
   });
 
-  const selectedRows = table.getFilteredSelectedRowModel().rows;
-  const selectedRefunds = selectedRows.map((row) => row.original);
-  const pendingSelectedRefunds = selectedRefunds.filter((r) => r.status === "pending");
-  const completedSelectedRefunds = selectedRefunds.filter((r) => r.status === "completed");
-  const notifiableSelectedRefunds = selectedRefunds.filter((r) => r.status !== "benachrichtigt");
+  // Batch actions act on every refund of the selected customers.
+  const selectedRefunds = table
+    .getFilteredSelectedRowModel()
+    .rows.flatMap((row) => row.original.refunds);
+  const pendingSelectedRefunds = selectedRefunds.filter(
+    (r) => r.status === "pending",
+  );
+  const completedSelectedRefunds = selectedRefunds.filter(
+    (r) => r.status === "completed",
+  );
+  const notifiableSelectedRefunds = selectedRefunds.filter(
+    (r) => r.status !== "benachrichtigt",
+  );
 
   const handleBatchComplete = async () => {
     const refundIds = pendingSelectedRefunds.map((r) => r.id);
@@ -359,7 +710,9 @@ export function RefundedTicketsTable({
     const result = await updateRefundStatuses(refundIds, eventId, "pending");
 
     if (result.success) {
-      toast.success(`${refundIds.length} Rückerstattung(en) als ausstehend markiert`);
+      toast.success(
+        `${refundIds.length} Rückerstattung(en) als ausstehend markiert`,
+      );
       table.resetRowSelection();
     } else {
       toast.error(result.error || "Fehler beim Aktualisieren der Status");
@@ -368,7 +721,11 @@ export function RefundedTicketsTable({
 
   const handleBatchNotify = async () => {
     const refundIds = notifiableSelectedRefunds.map((r) => r.id);
-    const result = await updateRefundStatuses(refundIds, eventId, "benachrichtigt");
+    const result = await updateRefundStatuses(
+      refundIds,
+      eventId,
+      "benachrichtigt",
+    );
 
     if (result.success) {
       toast.success(`${refundIds.length} Kunde(n) als benachrichtigt markiert`);
@@ -378,13 +735,20 @@ export function RefundedTicketsTable({
     }
   };
 
+  const scrollable = groups.length > SCROLL_FROM_ROWS;
+  const selectedCount = table.getFilteredSelectedRowModel().rows.length;
+
   return (
     <div className="w-full">
       <div className="flex items-center gap-2 py-4">
         <Input
           placeholder="Nach Kunde suchen..."
-          value={(table.getColumn("customer")?.getFilterValue() as string) ?? ""}
-          onChange={(event) => table.getColumn("customer")?.setFilterValue(event.target.value)}
+          value={
+            (table.getColumn("customer")?.getFilterValue() as string) ?? ""
+          }
+          onChange={(event) =>
+            table.getColumn("customer")?.setFilterValue(event.target.value)
+          }
           className="max-w-sm"
         />
         {pendingSelectedRefunds.length > 0 && (
@@ -421,7 +785,9 @@ export function RefundedTicketsTable({
                     key={column.id}
                     className="capitalize"
                     checked={column.getIsVisible()}
-                    onCheckedChange={(value) => column.toggleVisibility(!!value)}
+                    onCheckedChange={(value) =>
+                      column.toggleVisibility(!!value)
+                    }
                   >
                     {column.id}
                   </DropdownMenuCheckboxItem>
@@ -431,15 +797,31 @@ export function RefundedTicketsTable({
         </DropdownMenu>
       </div>
 
-      <div className="overflow-hidden rounded-md border">
+      <div
+        className={
+          scrollable
+            ? "max-h-[560px] overflow-auto rounded-md border"
+            : "overflow-hidden rounded-md border"
+        }
+      >
         <Table>
-          <TableHeader>
+          <TableHeader
+            className={scrollable ? "sticky top-0 z-10 bg-white" : undefined}
+          >
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
+              <TableRow
+                key={headerGroup.id}
+                className="bg-white hover:bg-white"
+              >
                 {headerGroup.headers.map((header) => {
                   return (
-                    <TableHead key={header.id}>
-                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                    <TableHead key={header.id} className="bg-white">
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
                     </TableHead>
                   );
                 })}
@@ -449,15 +831,38 @@ export function RefundedTicketsTable({
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                  ))}
-                </TableRow>
+                <React.Fragment key={row.id}>
+                  <TableRow data-state={row.getIsSelected() && "selected"}>
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                  {expandedIds.has(row.id) && (
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell
+                        colSpan={columns.length}
+                        className="bg-muted/30 p-0"
+                      >
+                        <RefundsOfCustomer
+                          group={row.original}
+                          eventId={eventId}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </React.Fragment>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={createColumns(eventId).length} className="h-24 text-center">
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center"
+                >
                   Keine Rückerstattungen vorhanden
                 </TableCell>
               </TableRow>
@@ -465,24 +870,9 @@ export function RefundedTicketsTable({
           </TableBody>
         </Table>
       </div>
-      <div className="flex items-center justify-end space-x-2 py-4">
-        <div className="text-muted-foreground flex-1 text-sm">
-          {table.getFilteredSelectedRowModel().rows.length} von {table.getFilteredRowModel().rows.length} Zeile(n)
-          ausgewählt.
-        </div>
-        <div className="space-x-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
-          >
-            Zurück
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
-            Weiter
-          </Button>
-        </div>
+      <div className="py-4 text-sm text-muted-foreground">
+        {selectedCount} von {groups.length} Kunde(n) ausgewählt ·{" "}
+        {refundedTicketsWithNumbers.length} Ticket(s) insgesamt
       </div>
     </div>
   );

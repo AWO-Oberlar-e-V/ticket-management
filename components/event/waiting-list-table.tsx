@@ -6,13 +6,19 @@ import {
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
-  getPaginationRowModel,
   getSortedRowModel,
   type SortingState,
   useReactTable,
   type VisibilityState,
 } from "@tanstack/react-table";
-import { ArrowUpDown, Bell, ChevronDown, Edit, MoreHorizontal, Trash2 } from "lucide-react";
+import {
+  ArrowUpDown,
+  Bell,
+  ChevronDown,
+  Edit,
+  MoreHorizontal,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
@@ -32,8 +38,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { notifyWaitingListEntry, removeFromWaitingList } from "@/lib/actions/waiting-list";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  notifyWaitingListEntry,
+  removeFromWaitingList,
+} from "@/lib/actions/waiting-list";
 
 type WaitingListEntry = {
   id: string;
@@ -69,12 +85,19 @@ type WaitingListEntryWithPosition = WaitingListEntry & {
   position: number;
 };
 
+/** Above this many entries the table scrolls instead of growing the page. */
+const SCROLL_FROM_ROWS = 10;
+
 function PositionCell({ entry }: { entry: WaitingListEntryWithPosition }) {
   const [open, setOpen] = React.useState(false);
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="font-mono font-semibold hover:underline">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="font-mono font-semibold hover:underline"
+      >
         #{entry.position}
       </button>
       <WaitingListDetailsDialog
@@ -194,7 +217,10 @@ const columns = (
     id: "select",
     header: ({ table }) => (
       <Checkbox
-        checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")}
+        checked={
+          table.getIsAllPageRowsSelected() ||
+          (table.getIsSomePageRowsSelected() && "indeterminate")
+        }
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
         aria-label="Alle auswählen"
       />
@@ -220,7 +246,10 @@ const columns = (
     accessorKey: "customer",
     header: ({ column }) => {
       return (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
           Kunde
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
@@ -229,7 +258,10 @@ const columns = (
     cell: ({ row }) => {
       const customer = row.original.customer;
       return (
-        <Link href={`/kunden/${customer.id}`} className="font-medium hover:underline">
+        <Link
+          href={`/kunden/${customer.id}`}
+          className="font-medium hover:underline"
+        >
           {customer.firstName} {customer.lastName}
         </Link>
       );
@@ -241,7 +273,8 @@ const columns = (
     },
     filterFn: (row, _columnId, filterValue: string) => {
       const customer = row.original.customer;
-      const fullName = `${customer.firstName} ${customer.lastName}`.toLowerCase();
+      const fullName =
+        `${customer.firstName} ${customer.lastName}`.toLowerCase();
       return fullName.includes(filterValue.toLowerCase());
     },
   },
@@ -256,7 +289,8 @@ const columns = (
             <div key={wlt.id} className="flex items-center gap-2">
               <span className="font-medium">{wlt.ticketType.name}</span>
               <span className="text-sm text-muted-foreground">
-                ({wlt.requestedTickets}x à {Number(wlt.ticketType.price).toFixed(2)}€)
+                ({wlt.requestedTickets}x à{" "}
+                {Number(wlt.ticketType.price).toFixed(2)}€)
               </span>
             </div>
           ))}
@@ -268,7 +302,10 @@ const columns = (
     accessorKey: "createdAt",
     header: ({ column }) => {
       return (
-        <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}>
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
           Hinzugefügt
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
@@ -292,8 +329,18 @@ const columns = (
     header: "Status",
     cell: ({ row }) => {
       const status = row.getValue("status") as string;
-      const variant = status === "waiting" ? "secondary" : status === "notified" ? "default" : "outline";
-      const label = status === "waiting" ? "Wartend" : status === "notified" ? "Benachrichtigt" : status;
+      const variant =
+        status === "waiting"
+          ? "secondary"
+          : status === "notified"
+            ? "default"
+            : "outline";
+      const label =
+        status === "waiting"
+          ? "Wartend"
+          : status === "notified"
+            ? "Benachrichtigt"
+            : status;
       return <Badge variant={variant}>{label}</Badge>;
     },
   },
@@ -301,7 +348,12 @@ const columns = (
     id: "actions",
     enableHiding: false,
     cell: ({ row }) => (
-      <ActionsCell entry={row.original} eventId={eventId} isBusTour={isBusTour} ticketTypes={ticketTypes} />
+      <ActionsCell
+        entry={row.original}
+        eventId={eventId}
+        isBusTour={isBusTour}
+        ticketTypes={ticketTypes}
+      />
     ),
   },
 ];
@@ -318,14 +370,21 @@ export function WaitingListTable({
   ticketTypes?: TicketType[];
 }) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
-  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
+    [],
+  );
+  const [columnVisibility, setColumnVisibility] =
+    React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
+  const scrollable = entries.length > SCROLL_FROM_ROWS;
 
   // Add position numbers based on createdAt order
   const entriesWithPosition = React.useMemo(() => {
     return [...entries]
-      .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+      .sort(
+        (a, b) =>
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+      )
       .map((entry, index) => ({
         ...entry,
         position: index + 1,
@@ -338,7 +397,6 @@ export function WaitingListTable({
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
@@ -356,8 +414,12 @@ export function WaitingListTable({
       <div className="flex items-center gap-2 py-4">
         <Input
           placeholder="Nach Kunde suchen..."
-          value={(table.getColumn("customer")?.getFilterValue() as string) ?? ""}
-          onChange={(event) => table.getColumn("customer")?.setFilterValue(event.target.value)}
+          value={
+            (table.getColumn("customer")?.getFilterValue() as string) ?? ""
+          }
+          onChange={(event) =>
+            table.getColumn("customer")?.setFilterValue(event.target.value)
+          }
           className="max-w-sm"
         />
         <DropdownMenu>
@@ -376,7 +438,9 @@ export function WaitingListTable({
                     key={column.id}
                     className="capitalize"
                     checked={column.getIsVisible()}
-                    onCheckedChange={(value) => column.toggleVisibility(!!value)}
+                    onCheckedChange={(value) =>
+                      column.toggleVisibility(!!value)
+                    }
                   >
                     {column.id}
                   </DropdownMenuCheckboxItem>
@@ -385,15 +449,28 @@ export function WaitingListTable({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <div className="overflow-hidden rounded-md border">
+      <div
+        className={
+          scrollable
+            ? "max-h-[560px] overflow-auto rounded-md border"
+            : "overflow-hidden rounded-md border"
+        }
+      >
         <Table>
-          <TableHeader>
+          <TableHeader
+            className={scrollable ? "sticky top-0 z-10 bg-white" : undefined}
+          >
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
                   return (
                     <TableHead key={header.id}>
-                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
                     </TableHead>
                   );
                 })}
@@ -403,15 +480,26 @@ export function WaitingListTable({
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() && "selected"}
+                >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                    <TableCell key={cell.id}>
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
+                      )}
+                    </TableCell>
                   ))}
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns(eventId, isBusTour, ticketTypes).length} className="h-24 text-center">
+                <TableCell
+                  colSpan={columns(eventId, isBusTour, ticketTypes).length}
+                  className="h-24 text-center"
+                >
                   Keine Einträge auf der Warteliste
                 </TableCell>
               </TableRow>
@@ -419,24 +507,9 @@ export function WaitingListTable({
           </TableBody>
         </Table>
       </div>
-      <div className="flex items-center justify-end space-x-2 py-4">
-        <div className="text-muted-foreground flex-1 text-sm">
-          {table.getFilteredSelectedRowModel().rows.length} von {table.getFilteredRowModel().rows.length} Zeile(n)
-          ausgewählt.
-        </div>
-        <div className="space-x-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
-          >
-            Zurück
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
-            Weiter
-          </Button>
-        </div>
+      <div className="py-4 text-sm text-muted-foreground">
+        {table.getFilteredSelectedRowModel().rows.length} von {entries.length}{" "}
+        Eintrag(en) ausgewählt
       </div>
     </div>
   );

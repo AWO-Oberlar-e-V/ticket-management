@@ -64,6 +64,7 @@ import {
   markTicketsForReturn,
 } from "@/lib/actions/tickets";
 import type { payment_method, payment_status } from "@/lib/generated/prisma";
+import { formatNumberRanges } from "@/lib/number-ranges";
 
 /** Above this many customers the table scrolls instead of growing the page. */
 const SCROLL_FROM_ROWS = 10;
@@ -133,29 +134,6 @@ type WaitingListEntry = {
     };
   }>;
 };
-
-/**
- * Ticket numbers as ranges where they follow each other: [1,2,3,4,7] -> "#1–4, #7".
- */
-function formatTicketNumbers(numbers: number[]): string {
-  const sorted = [...new Set(numbers)].sort((a, b) => a - b);
-  if (sorted.length === 0) return "";
-
-  const parts: string[] = [];
-  let start = sorted[0];
-  let prev = sorted[0];
-  for (const n of sorted.slice(1)) {
-    if (n === prev + 1) {
-      prev = n;
-      continue;
-    }
-    parts.push(start === prev ? `#${start}` : `#${start}–${prev}`);
-    start = n;
-    prev = n;
-  }
-  parts.push(start === prev ? `#${start}` : `#${start}–${prev}`);
-  return parts.join(", ");
-}
 
 function groupByCustomer(tickets: TicketWithNumber[]): CustomerGroup[] {
   const groups = new Map<string, CustomerGroup>();
@@ -745,8 +723,9 @@ const createColumns = (
             )}
           </button>
           <span className="whitespace-nowrap font-mono font-medium">
-            {formatTicketNumbers(
+            {formatNumberRanges(
               row.original.tickets.map((t) => t.ticketNumber),
+              "#",
             )}
           </span>
         </div>
