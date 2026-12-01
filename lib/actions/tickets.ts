@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import type * as z from "zod";
 import { getCurrentUserName, isAdmin } from "@/lib/auth";
 import prisma from "@/prisma/client";
-import type { payment_method, Prisma } from "../generated/prisma";
+import type { Prisma, payment_method } from "../generated/prisma";
 import {
   createTicketSchema,
   editSoldTicketSchema,
@@ -66,7 +66,11 @@ export const getTicketById = async (id: string) => {
   return ticket;
 };
 
-export const createTicketTypeAction = async (data: { eventId: string; title: string; price: string }) => {
+export const createTicketTypeAction = async (data: {
+  eventId: string;
+  title: string;
+  price: string;
+}) => {
   try {
     const validatedData = createTicketSchema.parse(data);
 
@@ -92,15 +96,17 @@ export const createTicketTypeAction = async (data: { eventId: string; title: str
   }
 };
 
-export const updateTicketTypeOrderAction = async (ticketTypeUpdates: { id: string; order: number }[]) => {
+export const updateTicketTypeOrderAction = async (
+  ticketTypeUpdates: { id: string; order: number }[],
+) => {
   try {
     await prisma.$transaction(
       ticketTypeUpdates.map(({ id, order }) =>
         prisma.ticketType.update({
           where: { id },
           data: { order },
-        })
-      )
+        }),
+      ),
     );
 
     revalidatePath("/veranstaltungen/[id]", "page");
@@ -112,7 +118,8 @@ export const updateTicketTypeOrderAction = async (ticketTypeUpdates: { id: strin
 };
 
 export const deleteTicketTypeAction = async (id: string, eventId: string) => {
-  if (!(await isAdmin())) return { success: false, error: "Keine Berechtigung zum Löschen." };
+  if (!(await isAdmin()))
+    return { success: false, error: "Keine Berechtigung zum Löschen." };
   try {
     // Check if any tickets have been sold with this ticket type
     const soldTicketsCount = await prisma.ticket.count({
@@ -150,7 +157,12 @@ export const deleteTicketTypeAction = async (id: string, eventId: string) => {
   }
 };
 
-export const updateTicketTypeAction = async (data: { id: string; eventId: string; title: string; price: string }) => {
+export const updateTicketTypeAction = async (data: {
+  id: string;
+  eventId: string;
+  title: string;
+  price: string;
+}) => {
   try {
     const validatedData = updateTicketSchema.parse(data);
     const updatedTicketType = await prisma.ticketType.update({
@@ -165,7 +177,10 @@ export const updateTicketTypeAction = async (data: { id: string; eventId: string
     return { success: true, ticketType: updatedTicketType };
   } catch (error) {
     console.error("Error updating ticket type:", error);
-    return { success: false, error: "Fehler beim Aktualisieren des Ticket-Typs." };
+    return {
+      success: false,
+      error: "Fehler beim Aktualisieren des Ticket-Typs.",
+    };
   }
 };
 
@@ -186,8 +201,11 @@ export const sellTicket = async (data: z.infer<typeof sellTicketSchema>) => {
     if (!event) return { success: false, error: "Event nicht gefunden" };
 
     // 3. Get ticket type and calculate price
-    const ticketType = event.ticketTypes.find((t) => t.id === validated.ticketTypeId);
-    if (!ticketType) return { success: false, error: "Tickettyp nicht gefunden" };
+    const ticketType = event.ticketTypes.find(
+      (t) => t.id === validated.ticketTypeId,
+    );
+    if (!ticketType)
+      return { success: false, error: "Tickettyp nicht gefunden" };
 
     // 4. Business rule: Check if bus tour and customer already has ticket
     if (event.bus) {
@@ -208,7 +226,9 @@ export const sellTicket = async (data: z.infer<typeof sellTicketSchema>) => {
     }
 
     // 5. Check capacity (only count active tickets)
-    const soldCount = event.tickets.filter((t) => t.status === "active").reduce((sum, t) => sum + t.quantity, 0);
+    const soldCount = event.tickets
+      .filter((t) => t.status === "active")
+      .reduce((sum, t) => sum + t.quantity, 0);
     if (soldCount + validated.quantity > event.maxTickets) {
       return {
         success: false,
@@ -234,8 +254,8 @@ export const sellTicket = async (data: z.infer<typeof sellTicketSchema>) => {
             notes: validated.notes?.trim() || null,
             purchaseDate: purchaseDate,
           },
-        })
-      )
+        }),
+      ),
     );
 
     // 7. Revalidate page
@@ -262,7 +282,8 @@ export const updateSoldTicketAction = async (data: {
     const ticketType = await prisma.ticketType.findUnique({
       where: { id: validated.ticketTypeId },
     });
-    if (!ticketType) return { success: false, error: "Tickettyp nicht gefunden" };
+    if (!ticketType)
+      return { success: false, error: "Tickettyp nicht gefunden" };
 
     // Fetch event to check bus tour constraint
     const event = await prisma.event.findUnique({
@@ -308,7 +329,8 @@ export const updateSoldTicketAction = async (data: {
 };
 
 export const deleteTicketAction = async (ticketId: string, eventId: string) => {
-  if (!(await isAdmin())) return { success: false, error: "Keine Berechtigung zum Löschen." };
+  if (!(await isAdmin()))
+    return { success: false, error: "Keine Berechtigung zum Löschen." };
   try {
     await prisma.ticket.delete({ where: { id: ticketId } });
     revalidatePath(`/veranstaltungen/${eventId}`);
@@ -316,6 +338,24 @@ export const deleteTicketAction = async (ticketId: string, eventId: string) => {
   } catch (error) {
     console.error("Error deleting ticket:", error);
     return { success: false, error: "Fehler beim Löschen des Tickets" };
+  }
+};
+
+export const deleteTicketsAction = async (
+  ticketIds: string[],
+  eventId: string,
+) => {
+  if (!(await isAdmin()))
+    return { success: false, error: "Keine Berechtigung zum Löschen." };
+  try {
+    const { count } = await prisma.ticket.deleteMany({
+      where: { id: { in: ticketIds }, eventId },
+    });
+    revalidatePath(`/veranstaltungen/${eventId}`);
+    return { success: true, count };
+  } catch (error) {
+    console.error("Error deleting tickets:", error);
+    return { success: false, error: "Fehler beim Löschen der Tickets" };
   }
 };
 
@@ -350,8 +390,36 @@ export const markTicketsAsPaid = async (data: {
   }
 };
 
-export const markTicketAsPaid = async (ticketId: string, eventId: string, paymentMethod: payment_method) =>
-  markTicketsAsPaid({ ticketIds: [ticketId], eventId, paymentMethod });
+export const markTicketAsPaid = async (
+  ticketId: string,
+  eventId: string,
+  paymentMethod: payment_method,
+) => markTicketsAsPaid({ ticketIds: [ticketId], eventId, paymentMethod });
+
+export const markTicketsAsUnpaid = async (
+  ticketIds: string[],
+  eventId: string,
+) => {
+  try {
+    const { count } = await prisma.ticket.updateMany({
+      where: { id: { in: ticketIds }, eventId },
+      data: {
+        paymentStatus: "RESERVED",
+        paymentMethod: null,
+        paidAt: null,
+        paidBy: null,
+      },
+    });
+
+    revalidatePath(`/veranstaltungen/${eventId}`);
+    revalidatePath("/tickets");
+
+    return { success: true, count };
+  } catch (error) {
+    console.error("Error resetting tickets payment:", error);
+    return { success: false, error: "Fehler beim Zurücksetzen der Zahlung" };
+  }
+};
 
 export const markTicketAsUnpaid = async (ticketId: string, eventId: string) => {
   try {
@@ -375,7 +443,10 @@ export const markTicketAsUnpaid = async (ticketId: string, eventId: string) => {
   }
 };
 
-export const markTicketForReturn = async (ticketId: string, eventId: string) => {
+export const markTicketForReturn = async (
+  ticketId: string,
+  eventId: string,
+) => {
   try {
     const ticket = await prisma.ticket.update({
       where: { id: ticketId },
@@ -391,7 +462,10 @@ export const markTicketForReturn = async (ticketId: string, eventId: string) => 
   }
 };
 
-export const markTicketsForReturn = async (ticketIds: string[], eventId: string) => {
+export const markTicketsForReturn = async (
+  ticketIds: string[],
+  eventId: string,
+) => {
   try {
     await prisma.ticket.updateMany({
       where: { id: { in: ticketIds } },
@@ -424,7 +498,10 @@ export const completeTicketRefund = async (data: {
     }
 
     if (originalTicket.status !== "rückgabe") {
-      return { success: false, error: "Ticket ist nicht als Rückgabe markiert" };
+      return {
+        success: false,
+        error: "Ticket ist nicht als Rückgabe markiert",
+      };
     }
 
     // Get waiting list entry with all ticket types
@@ -443,27 +520,37 @@ export const completeTicketRefund = async (data: {
     });
 
     if (!waitingListEntry) {
-      return { success: false, error: "Kunde nicht auf der Warteliste gefunden" };
+      return {
+        success: false,
+        error: "Kunde nicht auf der Warteliste gefunden",
+      };
     }
 
     // Calculate total requested tickets across all types
     const totalRequested = waitingListEntry.waitingListTicketTypes.reduce(
       (sum, wltt) => sum + wltt.requestedTickets,
-      0
+      0,
     );
 
     // Intelligent type matching: Try to find a match with the original ticket type first
     let ticketTypeToAssign = waitingListEntry.waitingListTicketTypes.find(
-      (wltt) => wltt.ticketTypeId === originalTicket.ticketTypeId && wltt.requestedTickets > 0
+      (wltt) =>
+        wltt.ticketTypeId === originalTicket.ticketTypeId &&
+        wltt.requestedTickets > 0,
     );
 
     // If no match found, fall back to first available ticket type
     if (!ticketTypeToAssign) {
-      ticketTypeToAssign = waitingListEntry.waitingListTicketTypes.find((wltt) => wltt.requestedTickets > 0);
+      ticketTypeToAssign = waitingListEntry.waitingListTicketTypes.find(
+        (wltt) => wltt.requestedTickets > 0,
+      );
     }
 
     if (!ticketTypeToAssign) {
-      return { success: false, error: "Keine Tickettypen in der Warteliste gefunden" };
+      return {
+        success: false,
+        error: "Keine Tickettypen in der Warteliste gefunden",
+      };
     }
 
     // Get the ticket type details for price
@@ -522,14 +609,14 @@ export const completeTicketRefund = async (data: {
             data: {
               requestedTickets: ticketTypeToAssign.requestedTickets - 1,
             },
-          })
+          }),
         );
       } else {
         // Remove this ticket type (quantity is 1)
         operations.push(
           prisma.waitingListTicketType.delete({
             where: { id: ticketTypeToAssign.id },
-          })
+          }),
         );
       }
     } else {
@@ -537,7 +624,7 @@ export const completeTicketRefund = async (data: {
       operations.push(
         prisma.waitingList.delete({
           where: { id: waitingListEntry.id },
-        })
+        }),
       );
     }
 
@@ -548,7 +635,10 @@ export const completeTicketRefund = async (data: {
     return { success: true };
   } catch (error) {
     console.error("Error completing refund:", error);
-    return { success: false, error: "Fehler beim Abschließen der Rückerstattung" };
+    return {
+      success: false,
+      error: "Fehler beim Abschließen der Rückerstattung",
+    };
   }
 };
 
@@ -590,16 +680,22 @@ export const completeTicketRefunds = async (data: {
     // Calculate total requested tickets across all types for each entry
     const entriesWithTotals = waitingListEntries.map((entry) => ({
       ...entry,
-      totalRequested: entry.waitingListTicketTypes.reduce((sum, wltt) => sum + wltt.requestedTickets, 0),
+      totalRequested: entry.waitingListTicketTypes.reduce(
+        (sum, wltt) => sum + wltt.requestedTickets,
+        0,
+      ),
     }));
 
     // Calculate grand total requested
-    const totalRequested = entriesWithTotals.reduce((sum, entry) => sum + entry.totalRequested, 0);
+    const totalRequested = entriesWithTotals.reduce(
+      (sum, entry) => sum + entry.totalRequested,
+      0,
+    );
 
     // Fetch all ticket types to get prices
     const ticketTypesMap = new Map();
     const allTicketTypeIds = entriesWithTotals.flatMap((e) =>
-      e.waitingListTicketTypes.map((wltt) => wltt.ticketTypeId)
+      e.waitingListTicketTypes.map((wltt) => wltt.ticketTypeId),
     );
     const ticketTypesData = await prisma.ticketType.findMany({
       where: { id: { in: allTicketTypeIds } },
@@ -621,16 +717,25 @@ export const completeTicketRefunds = async (data: {
     const refundedBy = await getCurrentUserName();
 
     for (const entry of entriesWithTotals) {
-      const ticketsToGive = Math.min(entry.totalRequested, tickets.length - ticketIndex);
+      const ticketsToGive = Math.min(
+        entry.totalRequested,
+        tickets.length - ticketIndex,
+      );
 
       // Track remaining quantities for each ticket type during this entry's processing
       const remainingQuantities = new Map(
-        entry.waitingListTicketTypes.map((wltt) => [wltt.ticketTypeId, wltt.requestedTickets])
+        entry.waitingListTicketTypes.map((wltt) => [
+          wltt.ticketTypeId,
+          wltt.requestedTickets,
+        ]),
       );
 
       let ticketsGivenForEntry = 0;
 
-      while (ticketsGivenForEntry < ticketsToGive && ticketIndex < tickets.length) {
+      while (
+        ticketsGivenForEntry < ticketsToGive &&
+        ticketIndex < tickets.length
+      ) {
         const originalTicket = tickets[ticketIndex];
 
         // Intelligent type matching: Try to find a match with the original ticket type first
@@ -650,8 +755,12 @@ export const completeTicketRefunds = async (data: {
         if (!selectedWltt) break;
 
         // Reduce the remaining quantity for this ticket type
-        const currentRemaining = remainingQuantities.get(selectedWltt.ticketTypeId) ?? 0;
-        remainingQuantities.set(selectedWltt.ticketTypeId, currentRemaining - 1);
+        const currentRemaining =
+          remainingQuantities.get(selectedWltt.ticketTypeId) ?? 0;
+        remainingQuantities.set(
+          selectedWltt.ticketTypeId,
+          currentRemaining - 1,
+        );
 
         // Get the ticket type for this assignment
         const newTicketType = ticketTypesMap.get(selectedWltt.ticketTypeId);
@@ -688,7 +797,7 @@ export const completeTicketRefunds = async (data: {
               paidAt: null,
               paidBy: null,
             },
-          })
+          }),
         );
 
         ticketsGivenForEntry++;
@@ -719,7 +828,7 @@ export const completeTicketRefunds = async (data: {
                 data: {
                   requestedTickets: remaining,
                 },
-              })
+              }),
             );
           }
         }
@@ -731,7 +840,9 @@ export const completeTicketRefunds = async (data: {
     // Process refunds in a transaction
     await prisma.$transaction([
       // Create refund records for original customers' history
-      ...refundRecords.map((refundData) => prisma.refundedTicket.create({ data: refundData })),
+      ...refundRecords.map((refundData) =>
+        prisma.refundedTicket.create({ data: refundData }),
+      ),
       // Transfer tickets to new customers
       ...ticketTransfers,
       // Update ticket type quantities for partially fulfilled requests
@@ -764,14 +875,17 @@ export const completeTicketRefunds = async (data: {
     return { success: true };
   } catch (error) {
     console.error("Error completing batch refund:", error);
-    return { success: false, error: "Fehler beim Abschließen der Rückerstattungen" };
+    return {
+      success: false,
+      error: "Fehler beim Abschließen der Rückerstattungen",
+    };
   }
 };
 
 export const updateRefundStatus = async (
   refundedTicketId: string,
   eventId: string,
-  status: "pending" | "completed" | "benachrichtigt"
+  status: "pending" | "completed" | "benachrichtigt",
 ) => {
   try {
     await prisma.refundedTicket.update({
@@ -787,14 +901,17 @@ export const updateRefundStatus = async (
     return { success: true };
   } catch (error) {
     console.error("Error updating refund status:", error);
-    return { success: false, error: "Fehler beim Aktualisieren des Rückerstattungsstatus" };
+    return {
+      success: false,
+      error: "Fehler beim Aktualisieren des Rückerstattungsstatus",
+    };
   }
 };
 
 export const updateRefundStatuses = async (
   refundedTicketIds: string[],
   eventId: string,
-  status: "pending" | "completed" | "benachrichtigt"
+  status: "pending" | "completed" | "benachrichtigt",
 ) => {
   try {
     await prisma.refundedTicket.updateMany({
@@ -810,6 +927,9 @@ export const updateRefundStatuses = async (
     return { success: true };
   } catch (error) {
     console.error("Error updating refund statuses:", error);
-    return { success: false, error: "Fehler beim Aktualisieren der Rückerstattungsstatus" };
+    return {
+      success: false,
+      error: "Fehler beim Aktualisieren der Rückerstattungsstatus",
+    };
   }
 };

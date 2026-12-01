@@ -42,7 +42,7 @@ interface CompleteBatchRefundDialogProps {
 	tickets: Ticket[];
 	eventId: string;
 	waitingList: WaitingListEntry[];
-	onSuccess: () => void;
+	onSuccess?: () => void;
 }
 
 export function CompleteBatchRefundDialog({
@@ -114,7 +114,7 @@ export function CompleteBatchRefundDialog({
 			if (result.success) {
 				toast.success("Rückerstattungen erfolgreich abgeschlossen");
 				setSelectedCustomerIds([]);
-				onSuccess();
+				onSuccess?.();
 				onOpenChange(false);
 			} else {
 				toast.error(result.error || "Fehler beim Abschließen der Rückerstattungen");
