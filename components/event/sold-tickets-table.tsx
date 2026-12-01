@@ -591,8 +591,10 @@ function StatusCell({ tickets }: { tickets: Ticket[] }) {
     status === "active" ? "Aktiv" : status === "rückgabe" ? "Rückgabe" : status;
   const badgeClass = (status: string) =>
     status === "rückgabe"
-      ? "bg-yellow-400 text-black hover:bg-yellow-400"
-      : undefined;
+      ? "bg-brand-yellow text-black hover:bg-brand-yellow"
+      : status === "active"
+        ? "bg-brand-blue text-white hover:bg-brand-blue"
+        : undefined;
   const variant = (status: string) =>
     status === "active"
       ? "default"

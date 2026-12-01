@@ -29,8 +29,8 @@ const MAJOR_TICK_EVERY = 10;
 const MAX_TICKS = 120;
 
 const COLORS = {
-  sold: "#2563eb", // blue-600
-  returned: "#facc15", // yellow-400: tickets in return
+  sold: "#009ee0", // brand blue
+  returned: "#fecd1b", // brand yellow: tickets in return
   free: "#e5e7eb", // gray-200
 };
 

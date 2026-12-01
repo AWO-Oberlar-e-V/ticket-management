@@ -1,18 +1,45 @@
 "use client";
 
-import { BanknoteArrowUp, CalendarFold, CheckCircle2, Euro, Ticket as TicketIcon, User, UserCheck } from "lucide-react";
+import {
+  BanknoteArrowUp,
+  CalendarFold,
+  CheckCircle2,
+  Euro,
+  Ticket as TicketIcon,
+  User,
+  UserCheck,
+} from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { payment_method } from "@/lib/generated/prisma";
 import { formatCurrency, formatDate, PAYMENT_METHOD_LABELS } from "@/lib/utils";
 
 export const REFUND_STATUS_BADGE: Record<
   string,
-  { label: string; variant: "default" | "secondary" | "outline"; className?: string }
+  {
+    label: string;
+    variant: "default" | "secondary" | "outline";
+    className?: string;
+  }
 > = {
-  completed: { label: "Abgeschlossen", variant: "default" },
-  pending: { label: "Ausstehend", variant: "secondary" },
+  completed: {
+    label: "Abgeschlossen",
+    variant: "default",
+    className:
+      "border-transparent bg-brand-green text-white hover:bg-brand-green",
+  },
+  pending: {
+    label: "Ausstehend",
+    variant: "secondary",
+    className:
+      "border-transparent bg-brand-yellow text-black hover:bg-brand-yellow",
+  },
   benachrichtigt: {
     label: "Benachrichtigt",
     variant: "outline",
@@ -29,12 +56,21 @@ export type RefundDetailsData = {
   originalPurchaseDate: Date;
   completedAt: Date | null;
   refundedBy: string | null;
-  customer: { id: string; firstName: string; lastName: string; isMember: boolean };
+  customer: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    isMember: boolean;
+  };
   ticketType: { name: string };
 };
 
 function formatDay(date: Date) {
-  return new Date(date).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+  return new Date(date).toLocaleDateString("de-DE", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
 }
 
 export function RefundDetailsDialog({
@@ -46,7 +82,8 @@ export function RefundDetailsDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const status = REFUND_STATUS_BADGE[refund.status] ?? REFUND_STATUS_BADGE.pending;
+  const status =
+    REFUND_STATUS_BADGE[refund.status] ?? REFUND_STATUS_BADGE.pending;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -63,10 +100,15 @@ export function RefundDetailsDialog({
         <div className="space-y-2">
           <p className="flex items-center gap-2">
             <User className="size-4" />
-            <Link href={`/kunden/${refund.customer.id}`} className="font-medium hover:underline">
+            <Link
+              href={`/kunden/${refund.customer.id}`}
+              className="font-medium hover:underline"
+            >
               {refund.customer.firstName} {refund.customer.lastName}
             </Link>
-            {refund.customer.isMember && <Badge variant="secondary">Mitglied</Badge>}
+            {refund.customer.isMember && (
+              <Badge variant="secondary">Mitglied</Badge>
+            )}
           </p>
           <p className="flex items-center gap-2">
             <TicketIcon className="size-4" />
