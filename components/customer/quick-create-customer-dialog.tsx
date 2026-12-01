@@ -40,7 +40,7 @@ export function QuickCreateCustomerDialog({
         onCreated={onCustomerCreated}
         className={
           enabled
-            ? "sm:max-w-md !translate-x-[calc(-50%_+_14.5rem)]"
+            ? "max-sm:!left-0 max-sm:!top-0 max-sm:!h-dvh max-sm:!w-full max-sm:!max-w-none max-sm:!translate-x-0 max-sm:!translate-y-0 max-sm:!rounded-none sm:max-w-md sm:!translate-x-[calc(-50%_+_14.5rem)]"
             : undefined
         }
       />

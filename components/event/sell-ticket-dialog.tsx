@@ -42,7 +42,7 @@ export function SellTicketDialog({
         <DialogContent
           className={cn(
             "sm:max-w-md",
-            customerOpen && "!translate-x-[calc(-50%_-_14.5rem)]",
+            customerOpen && "sm:!translate-x-[calc(-50%_-_14.5rem)]",
           )}
         >
           <DialogHeader>
