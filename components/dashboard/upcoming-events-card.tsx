@@ -110,9 +110,9 @@ function Donut({ event }: { event: UpcomingEvent }) {
                   y1={18 + inner * Math.sin(angle)}
                   x2={18 + outer * Math.cos(angle)}
                   y2={18 + outer * Math.sin(angle)}
-                  stroke={isMajor ? "#374151" : "#6b7280"}
-                  strokeOpacity={isMajor ? 1 : 0.5}
-                  strokeWidth={isMajor ? 0.3 : 0.18}
+                  stroke="#6b7280"
+                  strokeOpacity={isMajor ? 0.6 : 0.4}
+                  strokeWidth={isMajor ? 0.22 : 0.16}
                 />
               );
             })}
