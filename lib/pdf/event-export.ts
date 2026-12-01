@@ -1,7 +1,19 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import type { mobility_aid, payment_method, payment_status } from "@/lib/generated/prisma";
+import type {
+  mobility_aid,
+  payment_method,
+  payment_status,
+} from "@/lib/generated/prisma";
 import { formatPayment, PAYMENT_METHOD_LABELS } from "@/lib/utils";
+
+/** Mobilitätshilfe as shown in the export. */
+const MOBILITY_AID_LABELS: Record<mobility_aid, string> = {
+  NONE: "Keine",
+  WHEELCHAIR: "Rollstuhl",
+  WALKER: "Rollator",
+  OTHER: "Andere",
+};
 
 type TicketType = {
   id: string;
@@ -146,7 +158,10 @@ function getStatusLabel(status: string): string {
   }
 }
 
-export function exportEventToPDF(event: EventData, sections: ExportSections): void {
+export function exportEventToPDF(
+  event: EventData,
+  sections: ExportSections,
+): void {
   const doc = new jsPDF();
   let yPosition = 20;
 
@@ -202,7 +217,10 @@ export function exportEventToPDF(event: EventData, sections: ExportSections): vo
     doc.text("Tickettypen", 14, yPosition);
     yPosition += 5;
 
-    const ticketTypeData = event.ticketTypes.map((type) => [type.name, formatPrice(type.price)]);
+    const ticketTypeData = event.ticketTypes.map((type) => [
+      type.name,
+      formatPrice(type.price),
+    ]);
 
     autoTable(doc, {
       startY: yPosition,
@@ -213,7 +231,9 @@ export function exportEventToPDF(event: EventData, sections: ExportSections): vo
       margin: { left: 14, right: 14 },
     });
 
-    yPosition = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 15;
+    yPosition =
+      (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable
+        .finalY + 15;
   }
 
   // Sold Tickets Section
@@ -232,7 +252,8 @@ export function exportEventToPDF(event: EventData, sections: ExportSections): vo
     // Sort tickets by purchase date to get ticket numbers
     // Secondary sort by ID ensures stable ordering for tickets with same purchaseDate (batch purchases)
     const sortedTickets = [...event.tickets].sort((a, b) => {
-      const dateDiff = new Date(a.purchaseDate).getTime() - new Date(b.purchaseDate).getTime();
+      const dateDiff =
+        new Date(a.purchaseDate).getTime() - new Date(b.purchaseDate).getTime();
       if (dateDiff !== 0) return dateDiff;
       return a.id.localeCompare(b.id);
     });
@@ -244,29 +265,44 @@ export function exportEventToPDF(event: EventData, sections: ExportSections): vo
       `${ticket.quantity}x`,
       ticket.customer.phone,
       ticket.customer.emergencyContact,
-      ticket.customer.mobilityAid,
+      MOBILITY_AID_LABELS[ticket.customer.mobilityAid as mobility_aid] ?? "–",
       formatPayment(ticket.paymentStatus, ticket.paymentMethod),
     ]);
 
     autoTable(doc, {
       startY: yPosition,
-      head: [["Nr.", "Kunde", "Tickettyp", "Anzahl", "Handynummer", "Zahlung"]],
+      head: [
+        [
+          "Nr.",
+          "Kunde",
+          "Tickettyp",
+          "Anzahl",
+          "Handynummer",
+          "Notfallkontakt",
+          "Mobilitätshilfe",
+          "Zahlung",
+        ],
+      ],
       body: ticketData,
       theme: "striped",
       headStyles: { fillColor: [60, 60, 60] },
       margin: { left: 14, right: 14 },
       styles: { fontSize: 9 },
       columnStyles: {
-        0: { cellWidth: 13 },
-        1: { cellWidth: 30 },
-        2: { cellWidth: 28 },
-        3: { cellWidth: 15 },
-        4: { cellWidth: 30 },
-        5: { cellWidth: 36 },
+        0: { cellWidth: 12 },
+        1: { cellWidth: 28 },
+        2: { cellWidth: 22 },
+        3: { cellWidth: 13 },
+        4: { cellWidth: 24 },
+        5: { cellWidth: 28 },
+        6: { cellWidth: 20 },
+        7: { cellWidth: 32 },
       },
     });
 
-    yPosition = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 15;
+    yPosition =
+      (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable
+        .finalY + 15;
   }
 
   // Waiting List Section
@@ -284,7 +320,8 @@ export function exportEventToPDF(event: EventData, sections: ExportSections): vo
 
     // Sort by createdAt to get positions
     const sortedEntries = [...event.waitingLists].sort(
-      (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+      (a, b) =>
+        new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
     );
 
     const waitingListData = sortedEntries.map((entry, index) => {
@@ -311,7 +348,9 @@ export function exportEventToPDF(event: EventData, sections: ExportSections): vo
       styles: { fontSize: 9 },
     });
 
-    yPosition = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 15;
+    yPosition =
+      (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable
+        .finalY + 15;
   }
 
   // Refunds Section
@@ -329,7 +368,8 @@ export function exportEventToPDF(event: EventData, sections: ExportSections): vo
 
     // Sort by refund date to get numbers, matching the table in the web app
     const sortedRefunds = [...event.refundedTickets].sort((a, b) => {
-      const dateDiff = new Date(a.refundDate).getTime() - new Date(b.refundDate).getTime();
+      const dateDiff =
+        new Date(a.refundDate).getTime() - new Date(b.refundDate).getTime();
       if (dateDiff !== 0) return dateDiff;
       return a.id.localeCompare(b.id);
     });
@@ -353,7 +393,9 @@ export function exportEventToPDF(event: EventData, sections: ExportSections): vo
       styles: { fontSize: 9 },
     });
 
-    yPosition = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 15;
+    yPosition =
+      (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable
+        .finalY + 15;
   }
 
   // Footer with export timestamp
@@ -363,12 +405,22 @@ export function exportEventToPDF(event: EventData, sections: ExportSections): vo
     doc.setFontSize(8);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(128);
-    doc.text(`Exportiert am: ${formatDateTime(new Date())}`, 14, doc.internal.pageSize.height - 10);
-    doc.text(`Seite ${i} von ${pageCount}`, doc.internal.pageSize.width - 30, doc.internal.pageSize.height - 10);
+    doc.text(
+      `Exportiert am: ${formatDateTime(new Date())}`,
+      14,
+      doc.internal.pageSize.height - 10,
+    );
+    doc.text(
+      `Seite ${i} von ${pageCount}`,
+      doc.internal.pageSize.width - 30,
+      doc.internal.pageSize.height - 10,
+    );
   }
 
   // Generate filename
-  const sanitizedTitle = event.title.replace(/[^a-zA-Z0-9äöüÄÖÜß\s-]/g, "").replace(/\s+/g, "-");
+  const sanitizedTitle = event.title
+    .replace(/[^a-zA-Z0-9äöüÄÖÜß\s-]/g, "")
+    .replace(/\s+/g, "-");
   const dateStr = formatDate(event.date).replace(/\./g, "-");
   const filename = `${sanitizedTitle}_${dateStr}.pdf`;
 
