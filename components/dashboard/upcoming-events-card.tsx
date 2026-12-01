@@ -23,7 +23,9 @@ const dateFormatter = new Intl.DateTimeFormat("de-DE", {
 
 /** Ring radius for pathLength="100" (circumference 100). */
 const RING_RADIUS = 15.9155;
-/** Above this many seats the ticks would blur together, so none are drawn. */
+/** A longer mark every this many seats. */
+const MAJOR_TICK_EVERY = 10;
+/** From this many seats on, only the longer marks are drawn. */
 const MAX_TICKS = 120;
 
 const COLORS = {
@@ -90,13 +92,17 @@ function Donut({ event }: { event: UpcomingEvent }) {
             />
           )}
         </g>
-        {total > 0 && total <= MAX_TICKS && (
+        {total > 0 && (
           <g aria-hidden="true">
             {Array.from({ length: total }, (_, i) => {
+              const isMajor = (i + 1) % MAJOR_TICK_EVERY === 0;
+              // Only the longer marks remain on very large events.
+              if (!isMajor && total > MAX_TICKS) return null;
               // Seats go clockwise from the top, like the ring segments.
               const angle = (-90 + (i * 360) / total) * (Math.PI / 180);
-              const inner = radius - 2.4;
-              const outer = radius + 2.4;
+              const reach = isMajor ? 2.6 : 1.1;
+              const inner = RING_RADIUS - reach;
+              const outer = RING_RADIUS + reach;
               return (
                 <line
                   key={i}
@@ -104,8 +110,9 @@ function Donut({ event }: { event: UpcomingEvent }) {
                   y1={18 + inner * Math.sin(angle)}
                   x2={18 + outer * Math.cos(angle)}
                   y2={18 + outer * Math.sin(angle)}
-                  stroke="#374151"
-                  strokeWidth="0.3"
+                  stroke={isMajor ? "#374151" : "#6b7280"}
+                  strokeOpacity={isMajor ? 1 : 0.5}
+                  strokeWidth={isMajor ? 0.3 : 0.18}
                 />
               );
             })}
