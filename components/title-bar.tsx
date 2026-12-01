@@ -1,0 +1,49 @@
+"use client";
+
+import { LogOut } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { authClient } from "@/lib/auth-client";
+
+export function TitleBar({
+  userName,
+  isTest,
+}: {
+  userName: string;
+  isTest: boolean;
+}) {
+  const router = useRouter();
+
+  const signOut = async () => {
+    await authClient.signOut();
+    router.replace("/sign-in");
+    router.refresh();
+  };
+
+  return (
+    <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b bg-white px-4">
+      <div className="flex min-w-0 items-center gap-3">
+        <SidebarTrigger className="-ml-1" />
+        <h1 className="truncate text-lg font-semibold">
+          Ticketsystem der AWO Oberlar
+        </h1>
+        {isTest && (
+          <Badge className="bg-amber-400 font-bold text-black hover:bg-amber-400">
+            TEST
+          </Badge>
+        )}
+      </div>
+      <div className="flex shrink-0 items-center gap-3">
+        <span className="truncate text-sm text-muted-foreground">
+          {userName}
+        </span>
+        <Button variant="outline" size="sm" onClick={signOut}>
+          <LogOut />
+          Abmelden
+        </Button>
+      </div>
+    </header>
+  );
+}
