@@ -24,9 +24,9 @@ export default async function Layout({
   const isTest = process.env.APP_ENVIRONMENT === "test";
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={false}>
       <AppSidebar isAdmin={isAdmin} />
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <TitleBar userName={userName} isTest={isTest} />
         <div className="flex flex-1 flex-col gap-4 p-4">
           {children}

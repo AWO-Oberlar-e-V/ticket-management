@@ -101,7 +101,9 @@ export function CompleteBatchRefundDialog({
     (sum, d) => sum + d.willReceive,
     0,
   );
-  const canComplete = totalAllocated === totalNeeded;
+  // Tickets nobody on the waiting list takes stay in return; completing is possible as soon as one is given.
+  const leftover = totalNeeded - totalAllocated;
+  const canComplete = totalAllocated > 0;
 
   const handleToggleCustomer = (customerId: string) => {
     setSelectedCustomerIds((prev) => {
@@ -115,7 +117,7 @@ export function CompleteBatchRefundDialog({
   const handleComplete = async () => {
     if (!canComplete) {
       toast.error(
-        `Es werden nur ${totalAllocated} von ${totalNeeded} Tickets vergeben. Bitte wählen Sie mehr Kunden aus.`,
+        "Bitte wählen Sie mindestens einen Kunden von der Warteliste aus.",
       );
       return;
     }
@@ -193,6 +195,12 @@ export function CompleteBatchRefundDialog({
                   {totalAllocated} / {totalNeeded}
                 </span>
               </div>
+              {leftover > 0 && totalAllocated > 0 && (
+                <div className="rounded-md border p-2 text-xs text-muted-foreground">
+                  {leftover} Ticket(s) bleiben auf Rückgabe, bis sich dafür ein
+                  Kunde auf der Warteliste findet.
+                </div>
+              )}
               {distribution.some((d) => d.willReceive < d.requested) && (
                 <div className="text-xs text-amber-600 bg-amber-50 p-2 rounded-md border border-amber-200">
                   ℹ️ Teilweise Vergabe: Kunden mit unvollständiger Erfüllung

@@ -28,21 +28,22 @@ export default async function Page({
 
   return (
     <div className="space-y-4">
-      {/* Section 1: Event details (left) and ticket types (right) */}
+      {/* Section 1: title and actions on top, details (left) and ticket types (right) below */}
       <div className="border border-border rounded-md p-4 shadow-sm">
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <h2 className="truncate text-2xl font-semibold">{event.title}</h2>
+            {event.bus && <Badge variant="secondary">Busfahrt</Badge>}
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <ExportPdfDialog event={event} />
+            <EditEventDialog event={event} />
+          </div>
+        </div>
+
+        <div className="mt-4 grid gap-6 md:grid-cols-2">
           <div>
-            <div className="flex items-start justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <h2 className="text-2xl font-semibold">{event.title}</h2>
-                {event.bus && <Badge variant="secondary">Busfahrt</Badge>}
-              </div>
-              <div className="flex gap-2">
-                <ExportPdfDialog event={event} />
-                <EditEventDialog event={event} />
-              </div>
-            </div>
-            <p className="text-muted-foreground mb-4">{event.description}</p>
+            <p className="mb-4 text-muted-foreground">{event.description}</p>
             <div className="space-y-2">
               <p className="flex items-center gap-2">
                 <span>
@@ -70,7 +71,7 @@ export default async function Page({
           </div>
 
           <div className="md:border-l md:pl-6">
-            <h2 className="text-lg font-semibold mb-2">Ticket-Typen</h2>
+            <h2 className="mb-2 text-lg font-semibold">Ticket-Typen</h2>
             {ticketTypes.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 Noch keine Tickettypen angelegt.
@@ -90,12 +91,6 @@ export default async function Page({
                 ))}
               </ul>
             )}
-            <p className="mt-3 text-sm text-muted-foreground">
-              Gesamtanzahl Tickets:{" "}
-              <span className="font-medium text-foreground">
-                {event.maxTickets}
-              </span>
-            </p>
           </div>
         </div>
       </div>
