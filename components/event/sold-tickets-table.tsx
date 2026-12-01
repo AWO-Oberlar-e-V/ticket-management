@@ -16,6 +16,7 @@ import {
   BanknoteArrowUp,
   CheckCircle2,
   ChevronDown,
+  ChevronRight,
   MoreHorizontal,
   Pencil,
   RotateCcw,
@@ -27,6 +28,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { CompleteBatchRefundDialog } from "@/components/event/complete-batch-refund-dialog";
+import { CompleteRefundDialog } from "@/components/event/complete-refund-dialog";
 import EditSoldTicketForm from "@/components/event/edit-sold-ticket-form";
 import { MarkAsPaidDialog } from "@/components/event/mark-as-paid-dialog";
 import { PaymentBadge } from "@/components/ticket/payment-badge";
@@ -54,7 +56,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
+  deleteTicketAction,
   deleteTicketsAction,
+  markTicketAsUnpaid,
+  markTicketForReturn,
   markTicketsAsUnpaid,
   markTicketsForReturn,
 } from "@/lib/actions/tickets";
@@ -128,6 +133,29 @@ type WaitingListEntry = {
     };
   }>;
 };
+
+/**
+ * Ticket numbers as ranges where they follow each other: [1,2,3,4,7] -> "#1–4, #7".
+ */
+function formatTicketNumbers(numbers: number[]): string {
+  const sorted = [...new Set(numbers)].sort((a, b) => a - b);
+  if (sorted.length === 0) return "";
+
+  const parts: string[] = [];
+  let start = sorted[0];
+  let prev = sorted[0];
+  for (const n of sorted.slice(1)) {
+    if (n === prev + 1) {
+      prev = n;
+      continue;
+    }
+    parts.push(start === prev ? `#${start}` : `#${start}–${prev}`);
+    start = n;
+    prev = n;
+  }
+  parts.push(start === prev ? `#${start}` : `#${start}–${prev}`);
+  return parts.join(", ");
+}
 
 function groupByCustomer(tickets: TicketWithNumber[]): CustomerGroup[] {
   const groups = new Map<string, CustomerGroup>();
@@ -211,23 +239,183 @@ function TicketNumberCell({
   );
 }
 
-/** Actions for all tickets of one customer. Each one applies to every ticket it can. */
-function GroupActionsCell({
-  group,
+/** Actions for one ticket. */
+function TicketActionsCell({
+  ticket,
   eventId,
   waitingList,
   isAdmin,
   ticketTypes,
   isBusTour,
 }: {
-  group: CustomerGroup;
+  ticket: TicketWithNumber;
   eventId: string;
   waitingList: WaitingListEntry[];
   isAdmin: boolean;
   ticketTypes: TicketType[];
   isBusTour: boolean;
 }) {
-  const [editOpen, setEditOpen] = React.useState(false);
+  const [refundDialogOpen, setRefundDialogOpen] = React.useState(false);
+  const [editDialogOpen, setEditDialogOpen] = React.useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
+  const [paidDialogOpen, setPaidDialogOpen] = React.useState(false);
+  const [isMarking, setIsMarking] = React.useState(false);
+  const [isResettingPayment, setIsResettingPayment] = React.useState(false);
+
+  const handleMarkAsUnpaid = async () => {
+    setIsResettingPayment(true);
+    const result = await markTicketAsUnpaid(ticket.id, eventId);
+    if (result.success) {
+      toast.success("Ticket wieder als reserviert markiert");
+    } else {
+      toast.error(result.error || "Fehler beim Zurücksetzen der Zahlung");
+    }
+    setIsResettingPayment(false);
+  };
+
+  const handleMarkForReturn = async () => {
+    setIsMarking(true);
+    const result = await markTicketForReturn(ticket.id, eventId);
+    if (result.success) {
+      toast.success("Ticket als Rückgabe markiert");
+    } else {
+      toast.error(result.error || "Fehler beim Markieren des Tickets");
+    }
+    setIsMarking(false);
+  };
+
+  const handleDelete = async () => {
+    const result = await deleteTicketAction(ticket.id, eventId);
+    if (result.success) {
+      toast.success("Ticket gelöscht");
+    } else {
+      toast.error(result.error || "Fehler beim Löschen des Tickets");
+    }
+  };
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" className="h-8 w-8 p-0">
+            <span className="sr-only">Menü öffnen</span>
+            <MoreHorizontal className="h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuLabel>Aktionen für dieses Ticket</DropdownMenuLabel>
+          <DropdownMenuItem
+            onClick={() => navigator.clipboard.writeText(ticket.id)}
+          >
+            ID kopieren
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => setEditDialogOpen(true)}>
+            <Pencil className="mr-2 h-4 w-4" />
+            Bearbeiten
+          </DropdownMenuItem>
+          {ticket.paymentStatus === "RESERVED" ? (
+            <DropdownMenuItem onClick={() => setPaidDialogOpen(true)}>
+              <BanknoteArrowUp className="mr-2 h-4 w-4" />
+              Als bezahlt markieren
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem
+              onClick={handleMarkAsUnpaid}
+              disabled={isResettingPayment}
+            >
+              <Undo2 className="mr-2 h-4 w-4" />
+              Als reserviert zurücksetzen
+            </DropdownMenuItem>
+          )}
+          {ticket.status === "active" && (
+            <DropdownMenuItem
+              onClick={handleMarkForReturn}
+              disabled={isMarking}
+            >
+              <RotateCcw className="mr-2 h-4 w-4" />
+              Rückgabe markieren
+            </DropdownMenuItem>
+          )}
+          {ticket.status === "rückgabe" && (
+            <DropdownMenuItem onClick={() => setRefundDialogOpen(true)}>
+              <CheckCircle2 className="mr-2 h-4 w-4" />
+              Rückerstattung abschließen
+            </DropdownMenuItem>
+          )}
+          {isAdmin && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => setDeleteDialogOpen(true)}
+                className="text-destructive focus:text-destructive"
+              >
+                <Trash2 className="mr-2 h-4 w-4" />
+                Löschen
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent>
+          <EditSoldTicketForm
+            ticket={{
+              id: ticket.id,
+              eventId,
+              customerId: ticket.customer.id,
+              ticketTypeId: ticket.ticketType.id,
+              totalPrice: ticket.totalPrice,
+              isBusTour,
+              notes: ticket.notes,
+            }}
+            ticketTypes={ticketTypes}
+            onSuccessAction={setEditDialogOpen}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <MarkAsPaidDialog
+        open={paidDialogOpen}
+        onOpenChange={setPaidDialogOpen}
+        ticketIds={[ticket.id]}
+        eventId={eventId}
+      />
+
+      {ticket.status === "rückgabe" && (
+        <CompleteRefundDialog
+          open={refundDialogOpen}
+          onOpenChange={setRefundDialogOpen}
+          ticket={ticket}
+          eventId={eventId}
+          waitingList={waitingList}
+        />
+      )}
+
+      <DeleteConfirmationDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={handleDelete}
+        title="Ticket löschen"
+        description="Möchten Sie dieses Ticket wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden."
+      />
+    </>
+  );
+}
+
+/** Actions for all tickets of one customer. Each one applies to every ticket it can. */
+function GroupActionsCell({
+  group,
+  eventId,
+  waitingList,
+  isAdmin,
+}: {
+  group: CustomerGroup;
+  eventId: string;
+  waitingList: WaitingListEntry[];
+  isAdmin: boolean;
+}) {
   const [paidOpen, setPaidOpen] = React.useState(false);
   const [refundOpen, setRefundOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
@@ -238,7 +426,6 @@ function GroupActionsCell({
   const active = group.tickets.filter((t) => t.status === "active");
   const returns = group.tickets.filter((t) => t.status === "rückgabe");
   const allIds = group.tickets.map((t) => t.id);
-  const suffix = group.tickets.length > 1 ? ` (${group.tickets.length})` : "";
 
   const run = async (
     action: () => Promise<{ success: boolean; error?: string }>,
@@ -265,19 +452,12 @@ function GroupActionsCell({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>
-            Aktionen für{" "}
-            {group.tickets.length > 1 ? "alle Tickets" : "dieses Ticket"}
+            Aktionen für alle {group.tickets.length} Tickets
           </DropdownMenuLabel>
-          {group.tickets.length === 1 && (
-            <DropdownMenuItem onClick={() => setEditOpen(true)}>
-              <Pencil className="mr-2 h-4 w-4" />
-              Bearbeiten
-            </DropdownMenuItem>
-          )}
           {unpaid.length > 0 && (
             <DropdownMenuItem onClick={() => setPaidOpen(true)}>
               <BanknoteArrowUp className="mr-2 h-4 w-4" />
-              Als bezahlt markieren{suffix}
+              Als bezahlt markieren ({unpaid.length})
             </DropdownMenuItem>
           )}
           {paid.length > 0 && (
@@ -295,8 +475,7 @@ function GroupActionsCell({
               }
             >
               <Undo2 className="mr-2 h-4 w-4" />
-              Als reserviert zurücksetzen
-              {group.tickets.length > 1 ? ` (${paid.length})` : ""}
+              Als reserviert zurücksetzen ({paid.length})
             </DropdownMenuItem>
           )}
           {active.length > 0 && (
@@ -314,15 +493,13 @@ function GroupActionsCell({
               }
             >
               <RotateCcw className="mr-2 h-4 w-4" />
-              Rückgabe markieren
-              {group.tickets.length > 1 ? ` (${active.length})` : ""}
+              Rückgabe markieren ({active.length})
             </DropdownMenuItem>
           )}
           {returns.length > 0 && (
             <DropdownMenuItem onClick={() => setRefundOpen(true)}>
               <CheckCircle2 className="mr-2 h-4 w-4" />
-              Rückerstattung abschließen
-              {group.tickets.length > 1 ? ` (${returns.length})` : ""}
+              Rückerstattung abschließen ({returns.length})
             </DropdownMenuItem>
           )}
           {isAdmin && (
@@ -333,32 +510,12 @@ function GroupActionsCell({
                 className="text-destructive focus:text-destructive"
               >
                 <Trash2 className="mr-2 h-4 w-4" />
-                Löschen{suffix}
+                Alle löschen ({allIds.length})
               </DropdownMenuItem>
             </>
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-
-      {group.tickets.length === 1 && (
-        <Dialog open={editOpen} onOpenChange={setEditOpen}>
-          <DialogContent>
-            <EditSoldTicketForm
-              ticket={{
-                id: group.tickets[0].id,
-                eventId,
-                customerId: group.customer.id,
-                ticketTypeId: group.tickets[0].ticketType.id,
-                totalPrice: group.tickets[0].totalPrice,
-                isBusTour,
-                notes: group.tickets[0].notes,
-              }}
-              ticketTypes={ticketTypes}
-              onSuccessAction={setEditOpen}
-            />
-          </DialogContent>
-        </Dialog>
-      )}
 
       <MarkAsPaidDialog
         open={paidOpen}
@@ -387,11 +544,7 @@ function GroupActionsCell({
           )
         }
         title="Tickets löschen"
-        description={
-          group.tickets.length > 1
-            ? `Alle ${group.tickets.length} Tickets von ${group.customer.firstName} ${group.customer.lastName} werden gelöscht. Das lässt sich nicht rückgängig machen.`
-            : "Möchten Sie dieses Ticket wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden."
-        }
+        description={`Alle ${group.tickets.length} Tickets von ${group.customer.firstName} ${group.customer.lastName} werden gelöscht. Das lässt sich nicht rückgängig machen.`}
       />
     </>
   );
@@ -455,14 +608,98 @@ function PaymentCell({ tickets }: { tickets: Ticket[] }) {
   );
 }
 
+/** The individual tickets of an expanded customer row, each with its own actions. */
+function TicketsOfCustomer({
+  group,
+  eventId,
+  eventTitle,
+  eventDate,
+  waitingList,
+  isBusTour,
+  ticketTypes,
+  isAdmin,
+}: {
+  group: CustomerGroup;
+  eventId: string;
+  eventTitle: string;
+  eventDate: Date;
+  waitingList: WaitingListEntry[];
+  isBusTour: boolean;
+  ticketTypes: TicketType[];
+  isAdmin: boolean;
+}) {
+  return (
+    <div className="px-4 py-3">
+      <Table>
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead>Ticket Nr.</TableHead>
+            <TableHead>Tickettyp</TableHead>
+            <TableHead>Anzahl</TableHead>
+            <TableHead>Gesamtpreis</TableHead>
+            <TableHead>Bemerkungen</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Zahlung</TableHead>
+            <TableHead className="w-12" />
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {group.tickets.map((ticket) => (
+            <TableRow key={ticket.id} className="hover:bg-transparent">
+              <TableCell>
+                <TicketNumberCell
+                  ticket={ticket}
+                  eventId={eventId}
+                  eventTitle={eventTitle}
+                  eventDate={eventDate}
+                  isBusTour={isBusTour}
+                />
+              </TableCell>
+              <TableCell>{ticket.ticketType.name}</TableCell>
+              <TableCell className="tabular-nums">{ticket.quantity}</TableCell>
+              <TableCell>{ticket.totalPrice.toFixed(2)}€</TableCell>
+              <TableCell>
+                {ticket.notes ? (
+                  <span
+                    className="block max-w-xs truncate"
+                    title={ticket.notes}
+                  >
+                    {ticket.notes}
+                  </span>
+                ) : (
+                  <span className="text-muted-foreground">—</span>
+                )}
+              </TableCell>
+              <TableCell>
+                <StatusCell tickets={[ticket]} />
+              </TableCell>
+              <TableCell>
+                <PaymentCell tickets={[ticket]} />
+              </TableCell>
+              <TableCell>
+                <TicketActionsCell
+                  ticket={ticket}
+                  eventId={eventId}
+                  waitingList={waitingList}
+                  isAdmin={isAdmin}
+                  ticketTypes={ticketTypes}
+                  isBusTour={isBusTour}
+                />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
 const createColumns = (
   eventId: string,
-  eventTitle: string,
-  eventDate: Date,
   waitingList: WaitingListEntry[],
-  isBusTour: boolean,
-  ticketTypes: TicketType[],
   isAdmin: boolean,
+  expandedIds: Set<string>,
+  toggleExpanded: (id: string) => void,
 ): ColumnDef<CustomerGroup>[] => [
   {
     id: "select",
@@ -490,22 +727,31 @@ const createColumns = (
     id: "ticketNumber",
     accessorFn: (group) => group.firstTicketNumber,
     header: "Ticket Nr.",
-    cell: ({ row }) => (
-      <div className="flex flex-wrap gap-x-1">
-        {row.original.tickets.map((ticket, index) => (
-          <span key={ticket.id} className="whitespace-nowrap">
-            <TicketNumberCell
-              ticket={ticket}
-              eventId={eventId}
-              eventTitle={eventTitle}
-              eventDate={eventDate}
-              isBusTour={isBusTour}
-            />
-            {index < row.original.tickets.length - 1 ? "," : ""}
+    cell: ({ row }) => {
+      const isOpen = expandedIds.has(row.id);
+      return (
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => toggleExpanded(row.id)}
+            aria-label={isOpen ? "Tickets zuklappen" : "Tickets aufklappen"}
+            aria-expanded={isOpen}
+            className="rounded p-0.5 hover:bg-muted"
+          >
+            {isOpen ? (
+              <ChevronDown className="h-4 w-4" />
+            ) : (
+              <ChevronRight className="h-4 w-4" />
+            )}
+          </button>
+          <span className="whitespace-nowrap font-mono font-medium">
+            {formatTicketNumbers(
+              row.original.tickets.map((t) => t.ticketNumber),
+            )}
           </span>
-        ))}
-      </div>
-    ),
+        </div>
+      );
+    },
   },
   {
     id: "customer",
@@ -620,8 +866,6 @@ const createColumns = (
         eventId={eventId}
         waitingList={waitingList}
         isAdmin={isAdmin}
-        ticketTypes={ticketTypes}
-        isBusTour={isBusTour}
       />
     ),
   },
@@ -653,9 +897,19 @@ export function SoldTicketsTable({
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
   const [rowSelection, setRowSelection] = React.useState({});
+  const [expandedIds, setExpandedIds] = React.useState<Set<string>>(new Set());
   const [batchRefundDialogOpen, setBatchRefundDialogOpen] =
     React.useState(false);
   const [batchPaidDialogOpen, setBatchPaidDialogOpen] = React.useState(false);
+
+  const toggleExpanded = React.useCallback((id: string) => {
+    setExpandedIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
 
   // Ticket numbers follow the purchase order. Secondary sort by ID keeps batch
   // purchases (same purchaseDate) in a stable order.
@@ -681,24 +935,8 @@ export function SoldTicketsTable({
 
   const columns = React.useMemo(
     () =>
-      createColumns(
-        eventId,
-        eventTitle,
-        eventDate,
-        waitingList,
-        isBusTour,
-        ticketTypes,
-        isAdmin,
-      ),
-    [
-      eventId,
-      eventTitle,
-      eventDate,
-      waitingList,
-      isBusTour,
-      ticketTypes,
-      isAdmin,
-    ],
+      createColumns(eventId, waitingList, isAdmin, expandedIds, toggleExpanded),
+    [eventId, waitingList, isAdmin, expandedIds, toggleExpanded],
   );
 
   const table = useReactTable({
@@ -871,19 +1109,37 @@ export function SoldTicketsTable({
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && "selected"}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
+                <React.Fragment key={row.id}>
+                  <TableRow data-state={row.getIsSelected() && "selected"}>
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                  {expandedIds.has(row.id) && (
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell
+                        colSpan={columns.length}
+                        className="bg-muted/30 p-0"
+                      >
+                        <TicketsOfCustomer
+                          group={row.original}
+                          eventId={eventId}
+                          eventTitle={eventTitle}
+                          eventDate={eventDate}
+                          waitingList={waitingList}
+                          isBusTour={isBusTour}
+                          ticketTypes={ticketTypes}
+                          isAdmin={isAdmin}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </React.Fragment>
               ))
             ) : (
               <TableRow>
