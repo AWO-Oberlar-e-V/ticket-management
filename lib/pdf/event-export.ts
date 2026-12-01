@@ -9,7 +9,7 @@ import { formatPayment, PAYMENT_METHOD_LABELS } from "@/lib/utils";
 
 /** Mobilitätshilfe as shown in the export. */
 const MOBILITY_AID_LABELS: Record<mobility_aid, string> = {
-  NONE: "Keine",
+  NONE: "-",
   WHEELCHAIR: "Rollstuhl",
   WALKER: "Rollator",
   OTHER: "Andere",
@@ -312,8 +312,8 @@ export function exportEventToPDF(
         `${ticket.customer.firstName} ${ticket.customer.lastName}`,
         ...(showQuantity ? [`${ticket.quantity}x`] : []),
         ticket.customer.phone,
-        ticket.customer.emergencyContact,
-        MOBILITY_AID_LABELS[ticket.customer.mobilityAid as mobility_aid] ?? "–",
+        ticket.customer.emergencyContact?.trim() || "-",
+        MOBILITY_AID_LABELS[ticket.customer.mobilityAid as mobility_aid] ?? "-",
         formatPayment(ticket.paymentStatus, ticket.paymentMethod),
       ]);
 
