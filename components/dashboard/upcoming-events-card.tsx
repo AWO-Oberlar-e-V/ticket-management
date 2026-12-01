@@ -153,25 +153,32 @@ function Legend({ event }: { event: UpcomingEvent }) {
 function EventTile({ event }: { event: UpcomingEvent }) {
   const date = new Date(event.date);
   return (
-    <Link
-      href={`/veranstaltungen/${event.id}`}
-      className="flex flex-col gap-3 rounded-lg border bg-white p-4 transition-shadow hover:border-brand-yellow hover:shadow-md hover:ring-2 hover:ring-brand-yellow focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    >
-      <div className="min-w-0">
-        <div className="flex items-center gap-2">
-          <p className="truncate font-semibold">{event.title}</p>
-          {event.bus && <Badge variant="secondary">Busfahrt</Badge>}
+    <div className="flex flex-col gap-3 rounded-lg border bg-white p-4 transition-shadow hover:border-brand-yellow hover:shadow-md hover:ring-2 hover:ring-brand-yellow">
+      <Link
+        href={`/veranstaltungen/${event.id}`}
+        className="flex flex-col gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <p className="truncate font-semibold">{event.title}</p>
+            {event.bus && <Badge variant="secondary">Busfahrt</Badge>}
+          </div>
+          <p className="truncate text-sm text-muted-foreground">
+            {dateFormatter.format(date)}
+            {event.time ? ` · ${event.time} Uhr` : ""}
+          </p>
         </div>
-        <p className="truncate text-sm text-muted-foreground">
-          {dateFormatter.format(date)}
-          {event.time ? ` · ${event.time} Uhr` : ""}
-        </p>
-      </div>
-      <div className="flex items-center gap-4">
-        <Donut event={event} />
-        <Legend event={event} />
-      </div>
-    </Link>
+        <div className="flex items-center gap-4">
+          <Donut event={event} />
+          <Legend event={event} />
+        </div>
+      </Link>
+      <Button size="sm" asChild className="mt-auto">
+        <Link href={`/veranstaltungen/${event.id}?verkauf=1`}>
+          Ticket verkaufen
+        </Link>
+      </Button>
+    </div>
   );
 }
 

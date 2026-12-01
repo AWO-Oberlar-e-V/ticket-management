@@ -68,7 +68,8 @@ export default function SellTicketForm({ event, onSuccessAction }: SellTicketFor
     defaultValues: {
       eventId: event.id,
       customerId: "",
-      ticketTypeId: "",
+      // With exactly one ticket type there is nothing to choose: preselect it.
+      ticketTypeId: event.ticketTypes.length === 1 ? event.ticketTypes[0].id : "",
       quantity: event.bus ? 1 : 1,
       soldBy: "",
       notes: "",

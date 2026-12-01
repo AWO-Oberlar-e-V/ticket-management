@@ -15,8 +15,16 @@ type Event = {
 	remainingCapacity: number;
 };
 
-export function SellTicketDialog({ children, event }: { children: React.ReactNode; event: Event }) {
-	const [open, setOpen] = useState(false);
+export function SellTicketDialog({
+	children,
+	event,
+	defaultOpen = false,
+}: {
+	children: React.ReactNode;
+	event: Event;
+	defaultOpen?: boolean;
+}) {
+	const [open, setOpen] = useState(defaultOpen);
 
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>

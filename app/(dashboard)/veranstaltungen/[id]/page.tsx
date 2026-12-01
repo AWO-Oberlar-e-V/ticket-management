@@ -13,10 +13,13 @@ import { isAdmin } from "@/lib/auth";
 
 export default async function Page({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ verkauf?: string }>;
 }) {
   const { id } = await params;
+  const { verkauf } = await searchParams;
   const event = await getEventById(id);
   const admin = await isAdmin();
 
@@ -99,7 +102,7 @@ export default async function Page({
       <div className="border border-border rounded-md p-4 shadow-sm">
         <div className="flex justify-between items-center mb-4">
           <h1 className="text-2xl font-bold">Verkaufte Tickets</h1>
-          <SellTicketDialog event={event}>
+          <SellTicketDialog event={event} defaultOpen={verkauf === "1"}>
             <Button>Ticket verkaufen</Button>
           </SellTicketDialog>
         </div>

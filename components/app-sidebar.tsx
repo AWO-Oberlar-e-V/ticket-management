@@ -56,7 +56,7 @@ export function AppSidebar({
       <SidebarHeader>
         <SidebarMenuButton>
           <Logo />
-          Awo Oberlar
+          AWO Oberlar
         </SidebarMenuButton>
       </SidebarHeader>
       <SidebarContent>
