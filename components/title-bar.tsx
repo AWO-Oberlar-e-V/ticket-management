@@ -26,11 +26,11 @@ export function TitleBar({
     <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b bg-white px-4">
       <div className="flex min-w-0 items-center gap-3">
         <SidebarTrigger className="-ml-1" />
-        <h1 className="truncate text-lg font-semibold">
+        <h1 className="truncate text-lg font-semibold leading-none">
           Ticketsystem der AWO Oberlar
         </h1>
         {isTest && (
-          <Badge className="self-center bg-red-600 font-bold leading-none text-white hover:bg-red-600">
+          <Badge className="h-5 bg-red-600 px-2 text-xs font-bold leading-none text-white hover:bg-red-600">
             TEST
           </Badge>
         )}
