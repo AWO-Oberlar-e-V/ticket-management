@@ -258,46 +258,51 @@ export function exportEventToPDF(
       return a.id.localeCompare(b.id);
     });
 
-    const ticketData = sortedTickets.map((ticket, index) => [
-      `#${index + 1}`,
-      `${ticket.customer.firstName} ${ticket.customer.lastName}`,
-      ticket.ticketType.name,
-      `${ticket.quantity}x`,
-      ticket.customer.phone,
-      ticket.customer.emergencyContact,
-      MOBILITY_AID_LABELS[ticket.customer.mobilityAid as mobility_aid] ?? "–",
-      formatPayment(ticket.paymentStatus, ticket.paymentMethod),
-    ]);
+    // Bus tours: one seat per person, so the quantity column is left out.
+    const showQuantity = !event.bus;
+
+    const ticketData = sortedTickets.map((ticket, index) => {
+      const row = [
+        `#${index + 1}`,
+        `${ticket.customer.firstName} ${ticket.customer.lastName}`,
+        ticket.ticketType.name,
+        ...(showQuantity ? [`${ticket.quantity}x`] : []),
+        ticket.customer.phone,
+        ticket.customer.emergencyContact,
+        MOBILITY_AID_LABELS[ticket.customer.mobilityAid as mobility_aid] ?? "–",
+        formatPayment(ticket.paymentStatus, ticket.paymentMethod),
+      ];
+      return row;
+    });
+
+    const head = [
+      "Nr.",
+      "Kunde",
+      "Tickettyp",
+      ...(showQuantity ? ["Anzahl"] : []),
+      "Handynummer",
+      "Notfallkontakt",
+      "Mobilitätshilfe",
+      "Zahlung",
+    ];
+
+    // Widths of all columns in order; the quantity column is dropped for bus tours.
+    const widths = [12, 28, 22, 13, 24, 28, 20, 32];
+    const columnStyles: Record<number, { cellWidth: number }> = {};
+    const usedWidths = showQuantity ? widths : widths.filter((_, i) => i !== 3);
+    usedWidths.forEach((w, i) => {
+      columnStyles[i] = { cellWidth: w };
+    });
 
     autoTable(doc, {
       startY: yPosition,
-      head: [
-        [
-          "Nr.",
-          "Kunde",
-          "Tickettyp",
-          "Anzahl",
-          "Handynummer",
-          "Notfallkontakt",
-          "Mobilitätshilfe",
-          "Zahlung",
-        ],
-      ],
+      head: [head],
       body: ticketData,
       theme: "striped",
       headStyles: { fillColor: [60, 60, 60] },
       margin: { left: 14, right: 14 },
       styles: { fontSize: 9 },
-      columnStyles: {
-        0: { cellWidth: 12 },
-        1: { cellWidth: 28 },
-        2: { cellWidth: 22 },
-        3: { cellWidth: 13 },
-        4: { cellWidth: 24 },
-        5: { cellWidth: 28 },
-        6: { cellWidth: 20 },
-        7: { cellWidth: 32 },
-      },
+      columnStyles,
     });
 
     yPosition =
