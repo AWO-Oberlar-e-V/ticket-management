@@ -1,0 +1,174 @@
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import type { getUpcomingEventsOverview } from "@/lib/actions/events";
+
+export type UpcomingEvent = Awaited<
+  ReturnType<typeof getUpcomingEventsOverview>
+>[number];
+
+const dateFormatter = new Intl.DateTimeFormat("de-DE", {
+  weekday: "short",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+
+const COLORS = {
+  sold: "#2563eb", // blue-600
+  returned: "#facc15", // yellow-400: tickets in return
+  free: "#e5e7eb", // gray-200
+};
+
+/**
+ * Splits the capacity into sold, in return and free. The three parts always add
+ * up to the total, so the ring is complete. Tickets in return are shown as the
+ * part of the free capacity they will fill once the return is handled.
+ */
+function splitCapacity(event: UpcomingEvent) {
+  const total = Math.max(event.maxTickets, 0);
+  const sold = Math.min(event.soldTickets, total);
+  const returned = Math.min(event.returnedTickets, total - sold);
+  const free = total - sold - returned;
+  return { total, sold, returned, free };
+}
+
+function Donut({ event }: { event: UpcomingEvent }) {
+  const { total, sold, returned } = splitCapacity(event);
+  const pct = (value: number) => (total > 0 ? (value / total) * 100 : 0);
+  const radius = 15.9155; // circumference 100 with pathLength="100"
+
+  return (
+    <div className="relative h-28 w-28 shrink-0">
+      <svg viewBox="0 0 36 36" className="h-full w-full" aria-hidden="true">
+        <g transform="rotate(-90 18 18)">
+          <circle
+            cx="18"
+            cy="18"
+            r={radius}
+            fill="none"
+            stroke={COLORS.free}
+            strokeWidth="4"
+            pathLength="100"
+          />
+          {sold > 0 && (
+            <circle
+              cx="18"
+              cy="18"
+              r={radius}
+              fill="none"
+              stroke={COLORS.sold}
+              strokeWidth="4"
+              pathLength="100"
+              strokeDasharray={`${pct(sold)} ${100 - pct(sold)}`}
+              strokeDashoffset="0"
+            />
+          )}
+          {returned > 0 && (
+            <circle
+              cx="18"
+              cy="18"
+              r={radius}
+              fill="none"
+              stroke={COLORS.returned}
+              strokeWidth="4"
+              pathLength="100"
+              strokeDasharray={`${pct(returned)} ${100 - pct(returned)}`}
+              strokeDashoffset={`${-pct(sold)}`}
+            />
+          )}
+        </g>
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-lg font-bold leading-none">{sold}</span>
+        <span className="text-xs text-muted-foreground">von {total}</span>
+      </div>
+    </div>
+  );
+}
+
+function Legend({ event }: { event: UpcomingEvent }) {
+  const { sold, returned, free } = splitCapacity(event);
+  const rows = [
+    { label: "Verkauft", value: sold, color: COLORS.sold },
+    { label: "Rückgabe", value: returned, color: COLORS.returned },
+    { label: "Frei", value: free, color: COLORS.free },
+  ];
+  return (
+    <ul className="space-y-1 text-sm">
+      {rows.map((row) => (
+        <li key={row.label} className="flex items-center gap-2">
+          <span
+            className="inline-block h-2.5 w-2.5 rounded-full"
+            style={{ backgroundColor: row.color }}
+          />
+          <span className="text-muted-foreground">{row.label}</span>
+          <span className="ml-auto font-medium tabular-nums">{row.value}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function EventTile({ event }: { event: UpcomingEvent }) {
+  const date = new Date(event.date);
+  return (
+    <Link
+      href={`/veranstaltungen/${event.id}`}
+      className="flex flex-col gap-3 rounded-lg border bg-white p-4 transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <div className="min-w-0">
+        <div className="flex items-center gap-2">
+          <p className="truncate font-semibold">{event.title}</p>
+          {event.bus && <Badge variant="secondary">Busfahrt</Badge>}
+        </div>
+        <p className="truncate text-sm text-muted-foreground">
+          {dateFormatter.format(date)}
+          {event.time ? ` · ${event.time} Uhr` : ""}
+        </p>
+      </div>
+      <div className="flex items-center gap-4">
+        <Donut event={event} />
+        <Legend event={event} />
+      </div>
+    </Link>
+  );
+}
+
+export function UpcomingEventsCard({ events }: { events: UpcomingEvent[] }) {
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-start justify-between gap-4">
+        <div>
+          <CardTitle>Kommende Veranstaltungen</CardTitle>
+          <CardDescription>
+            Verkaufsstand der geplanten Veranstaltungen
+          </CardDescription>
+        </div>
+        <Button variant="outline" size="sm" asChild>
+          <Link href="/veranstaltungen">Alle anzeigen</Link>
+        </Button>
+      </CardHeader>
+      <CardContent>
+        {events.length === 0 ? (
+          <p className="py-6 text-center text-sm text-muted-foreground">
+            Keine kommenden Veranstaltungen
+          </p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {events.map((event) => (
+              <EventTile key={event.id} event={event} />
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

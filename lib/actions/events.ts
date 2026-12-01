@@ -31,7 +31,13 @@ export const getEventById = async (eventId: string) => {
       waitingLists: {
         include: {
           customer: {
-            select: { id: true, firstName: true, lastName: true, phone: true, isMember: true },
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              phone: true,
+              isMember: true,
+            },
           },
           waitingListTicketTypes: {
             include: {
@@ -46,7 +52,13 @@ export const getEventById = async (eventId: string) => {
       refundedTickets: {
         include: {
           customer: {
-            select: { id: true, firstName: true, lastName: true, phone: true, isMember: true },
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              phone: true,
+              isMember: true,
+            },
           },
           ticketType: {
             select: { id: true, name: true, price: true },
@@ -60,7 +72,10 @@ export const getEventById = async (eventId: string) => {
     return null;
   }
 
-  const soldTicketsCount = event.tickets.reduce((sum, t) => sum + t.quantity, 0);
+  const soldTicketsCount = event.tickets.reduce(
+    (sum, t) => sum + t.quantity,
+    0,
+  );
   const remainingCapacity = event.maxTickets - soldTicketsCount;
 
   return {
@@ -138,7 +153,8 @@ export const createEvent = async (data: z.infer<typeof createEventSchema>) => {
 };
 
 export const deleteEvent = async (eventId: string) => {
-  if (!(await isAdmin())) return { success: false, error: "Keine Berechtigung zum Löschen." };
+  if (!(await isAdmin()))
+    return { success: false, error: "Keine Berechtigung zum Löschen." };
   try {
     await prisma.event.delete({
       where: { id: eventId },
@@ -152,7 +168,8 @@ export const deleteEvent = async (eventId: string) => {
 };
 
 export const deleteSelectedEvents = async (eventIds: string[]) => {
-  if (!(await isAdmin())) return { success: false, error: "Keine Berechtigung zum Löschen." };
+  if (!(await isAdmin()))
+    return { success: false, error: "Keine Berechtigung zum Löschen." };
   try {
     await prisma.event.deleteMany({
       where: { id: { in: eventIds } },
@@ -165,7 +182,10 @@ export const deleteSelectedEvents = async (eventIds: string[]) => {
   }
 };
 
-export const updateEvent = async (eventId: string, data: z.infer<typeof updateEventSchema>) => {
+export const updateEvent = async (
+  eventId: string,
+  data: z.infer<typeof updateEventSchema>,
+) => {
   try {
     const validatedData = updateEventSchema.parse(data);
 
@@ -189,4 +209,47 @@ export const updateEvent = async (eventId: string, data: z.infer<typeof updateEv
     console.error("Error updating event:", error);
     return { success: false, error: "Failed to update event." };
   }
+};
+
+/**
+ * Upcoming events for the dashboard: sold tickets (active), tickets in return
+ * (refund still pending) and the total capacity.
+ */
+export const getUpcomingEventsOverview = async () => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const events = await prisma.event.findMany({
+    where: { date: { gte: today } },
+    orderBy: { date: "asc" },
+    select: {
+      id: true,
+      title: true,
+      date: true,
+      time: true,
+      location: true,
+      bus: true,
+      maxTickets: true,
+      tickets: {
+        where: { status: "active" },
+        select: { quantity: true },
+      },
+      refundedTickets: {
+        where: { status: "pending" },
+        select: { id: true },
+      },
+    },
+  });
+
+  return events.map((event) => ({
+    id: event.id,
+    title: event.title,
+    date: event.date.toISOString(),
+    time: event.time,
+    location: event.location,
+    bus: event.bus,
+    maxTickets: event.maxTickets,
+    soldTickets: event.tickets.reduce((sum, t) => sum + t.quantity, 0),
+    returnedTickets: event.refundedTickets.length,
+  }));
 };
