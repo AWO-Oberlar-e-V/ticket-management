@@ -21,7 +21,7 @@ export function PaymentBadge({
       className={
         isPaid
           ? "border-transparent bg-brand-green text-black"
-          : "border-transparent bg-brand-orange text-black"
+          : "border-transparent bg-brand-orange text-white"
       }
     >
       {formatPayment(paymentStatus, paymentMethod)}
