@@ -462,6 +462,26 @@ export const markTicketForReturn = async (
   }
 };
 
+/** Undoes a return: tickets with status rückgabe become active again. */
+export const cancelTicketReturns = async (
+  ticketIds: string[],
+  eventId: string,
+) => {
+  try {
+    const { count } = await prisma.ticket.updateMany({
+      where: { id: { in: ticketIds }, eventId, status: "rückgabe" },
+      data: { status: "active" },
+    });
+
+    revalidatePath(`/veranstaltungen/${eventId}`);
+
+    return { success: true, count };
+  } catch (error) {
+    console.error("Error cancelling ticket returns:", error);
+    return { success: false, error: "Fehler beim Abbrechen der Rückgabe" };
+  }
+};
+
 export const markTicketsForReturn = async (
   ticketIds: string[],
   eventId: string,

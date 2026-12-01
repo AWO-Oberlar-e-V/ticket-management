@@ -56,6 +56,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
+  cancelTicketReturns,
   deleteTicketAction,
   deleteTicketsAction,
   markTicketAsUnpaid,
@@ -274,6 +275,15 @@ function TicketActionsCell({
     setIsResettingPayment(false);
   };
 
+  const handleCancelReturn = async () => {
+    const result = await cancelTicketReturns([ticket.id], eventId);
+    if (result.success) {
+      toast.success("Rückgabe abgebrochen");
+    } else {
+      toast.error(result.error || "Fehler beim Abbrechen der Rückgabe");
+    }
+  };
+
   const handleMarkForReturn = async () => {
     setIsMarking(true);
     const result = await markTicketForReturn(ticket.id, eventId);
@@ -336,6 +346,12 @@ function TicketActionsCell({
             >
               <RotateCcw className="mr-2 h-4 w-4" />
               Rückgabe markieren
+            </DropdownMenuItem>
+          )}
+          {ticket.status === "rückgabe" && (
+            <DropdownMenuItem onClick={handleCancelReturn}>
+              <Undo2 className="mr-2 h-4 w-4" />
+              Rückgabe abbrechen
             </DropdownMenuItem>
           )}
           {ticket.status === "rückgabe" && (
@@ -495,6 +511,24 @@ function GroupActionsCell({
             >
               <RotateCcw className="mr-2 h-4 w-4" />
               Rückgabe markieren ({active.length})
+            </DropdownMenuItem>
+          )}
+          {returns.length > 0 && (
+            <DropdownMenuItem
+              disabled={busy}
+              onClick={() =>
+                run(
+                  () =>
+                    cancelTicketReturns(
+                      returns.map((t) => t.id),
+                      eventId,
+                    ),
+                  "Rückgabe abgebrochen",
+                )
+              }
+            >
+              <Undo2 className="mr-2 h-4 w-4" />
+              Rückgabe abbrechen ({returns.length})
             </DropdownMenuItem>
           )}
           {returns.length > 0 && (
@@ -1048,6 +1082,19 @@ export function SoldTicketsTable({
     }
   };
 
+  const handleBatchCancelReturn = async () => {
+    const result = await cancelTicketReturns(
+      returnSelectedTickets.map((t) => t.id),
+      eventId,
+    );
+    if (result.success) {
+      toast.success(`${returnSelectedTickets.length} Rückgabe(n) abgebrochen`);
+      clearSelection();
+    } else {
+      toast.error(result.error || "Fehler beim Abbrechen der Rückgabe");
+    }
+  };
+
   const handleBatchDelete = async () => {
     const ids = selectedTickets.map((t) => t.id);
     const result = await deleteTicketsAction(ids, eventId);
@@ -1102,6 +1149,12 @@ export function SoldTicketsTable({
                 <DropdownMenuItem onClick={handleBatchMarkForReturn}>
                   <RotateCcw className="mr-2 h-4 w-4" />
                   Rückgabe markieren ({activeSelectedTickets.length})
+                </DropdownMenuItem>
+              )}
+              {returnSelectedTickets.length > 0 && (
+                <DropdownMenuItem onClick={handleBatchCancelReturn}>
+                  <Undo2 className="mr-2 h-4 w-4" />
+                  Rückgabe abbrechen ({returnSelectedTickets.length})
                 </DropdownMenuItem>
               )}
               {returnSelectedTickets.length > 0 && (
