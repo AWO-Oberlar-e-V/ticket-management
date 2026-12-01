@@ -30,7 +30,7 @@ export function TitleBar({
           Ticketsystem der AWO Oberlar
         </h1>
         {isTest && (
-          <Badge className="bg-amber-400 font-bold text-black hover:bg-amber-400">
+          <Badge className="self-center bg-red-600 font-bold leading-none text-white hover:bg-red-600">
             TEST
           </Badge>
         )}
