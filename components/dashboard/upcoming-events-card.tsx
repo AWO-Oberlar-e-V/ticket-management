@@ -21,6 +21,11 @@ const dateFormatter = new Intl.DateTimeFormat("de-DE", {
   year: "numeric",
 });
 
+/** Ring radius for pathLength="100" (circumference 100). */
+const RING_RADIUS = 15.9155;
+/** Above this many seats the ticks would blur together, so none are drawn. */
+const MAX_TICKS = 120;
+
 const COLORS = {
   sold: "#2563eb", // blue-600
   returned: "#facc15", // yellow-400: tickets in return
@@ -43,7 +48,7 @@ function splitCapacity(event: UpcomingEvent) {
 function Donut({ event }: { event: UpcomingEvent }) {
   const { total, sold, returned } = splitCapacity(event);
   const pct = (value: number) => (total > 0 ? (value / total) * 100 : 0);
-  const radius = 15.9155; // circumference 100 with pathLength="100"
+  const radius = RING_RADIUS;
 
   return (
     <div className="relative h-28 w-28 shrink-0">
@@ -85,6 +90,27 @@ function Donut({ event }: { event: UpcomingEvent }) {
             />
           )}
         </g>
+        {total > 0 && total <= MAX_TICKS && (
+          <g aria-hidden="true">
+            {Array.from({ length: total }, (_, i) => {
+              // Seats go clockwise from the top, like the ring segments.
+              const angle = (-90 + (i * 360) / total) * (Math.PI / 180);
+              const inner = radius - 2.4;
+              const outer = radius + 2.4;
+              return (
+                <line
+                  key={i}
+                  x1={18 + inner * Math.cos(angle)}
+                  y1={18 + inner * Math.sin(angle)}
+                  x2={18 + outer * Math.cos(angle)}
+                  y2={18 + outer * Math.sin(angle)}
+                  stroke="#374151"
+                  strokeWidth="0.3"
+                />
+              );
+            })}
+          </g>
+        )}
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-lg font-bold leading-none">{sold}</span>
