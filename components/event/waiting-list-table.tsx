@@ -98,7 +98,7 @@ function PositionCell({ entry }: { entry: WaitingListEntryWithPosition }) {
         onClick={() => setOpen(true)}
         className="font-mono font-semibold hover:underline"
       >
-        #{entry.position}
+        {entry.position}
       </button>
       <WaitingListDetailsDialog
         open={open}

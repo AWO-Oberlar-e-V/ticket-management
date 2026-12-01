@@ -105,6 +105,15 @@ const STATUS_TOASTS: Record<RefundStatus, string> = {
   benachrichtigt: "Kunde als benachrichtigt markiert",
 };
 
+type ColumnContext = {
+  eventId: string;
+  expandedIds: Set<string>;
+  toggleExpanded: (id: string) => void;
+  selectedIds: Set<string>;
+  toggleRefunds: (ids: string[], on: boolean) => void;
+  allRefundIds: string[];
+};
+
 function groupByCustomer(refunds: RefundedTicketWithNumber[]): RefundGroup[] {
   const groups = new Map<string, RefundGroup>();
   for (const refund of refunds) {
@@ -131,6 +140,17 @@ function groupByCustomer(refunds: RefundedTicketWithNumber[]): RefundGroup[] {
   return [...groups.values()].sort(
     (a, b) => a.firstRefundNumber - b.firstRefundNumber,
   );
+}
+
+/** Checkbox state for a set of refunds: all, some or none selected. */
+function selectionState(
+  ids: string[],
+  selectedIds: Set<string>,
+): boolean | "indeterminate" {
+  const count = ids.filter((id) => selectedIds.has(id)).length;
+  if (count === 0) return false;
+  if (count === ids.length) return true;
+  return "indeterminate";
 }
 
 function RefundNumberCell({
@@ -371,32 +391,33 @@ function StatusCell({ refunds }: { refunds: RefundedTicket[] }) {
   );
 }
 
-/** The individual refunds of an expanded customer row, each with its own actions. */
+/** The individual refunds of an expanded customer row. No header: the row above has it. */
 function RefundsOfCustomer({
   group,
   eventId,
+  selectedIds,
+  toggleRefunds,
 }: {
   group: RefundGroup;
   eventId: string;
+  selectedIds: Set<string>;
+  toggleRefunds: (ids: string[], on: boolean) => void;
 }) {
   return (
     <div className="px-4 py-3">
       <Table>
-        <TableHeader>
-          <TableRow className="hover:bg-transparent">
-            <TableHead>Nr.</TableHead>
-            <TableHead>Tickettyp</TableHead>
-            <TableHead>Betrag</TableHead>
-            <TableHead>Zahlungsart</TableHead>
-            <TableHead>Urspr. Reservierungsdatum</TableHead>
-            <TableHead>Rückgabedatum</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="w-12" />
-          </TableRow>
-        </TableHeader>
         <TableBody>
           {group.refunds.map((refund) => (
             <TableRow key={refund.id} className="hover:bg-transparent">
+              <TableCell className="w-10">
+                <Checkbox
+                  checked={selectedIds.has(refund.id)}
+                  onCheckedChange={(value) =>
+                    toggleRefunds([refund.id], !!value)
+                  }
+                  aria-label="Ticket auswählen"
+                />
+              </TableCell>
               <TableCell>
                 <RefundNumberCell refundedTicket={refund} />
               </TableCell>
@@ -431,44 +452,42 @@ function RefundsOfCustomer({
   );
 }
 
-const createColumns = (
-  eventId: string,
-  expandedIds: Set<string>,
-  toggleExpanded: (id: string) => void,
-): ColumnDef<RefundGroup>[] => [
+const createColumns = (ctx: ColumnContext): ColumnDef<RefundGroup>[] => [
   {
     id: "select",
-    header: ({ table }) => (
+    header: () => (
       <Checkbox
-        checked={
-          table.getIsAllRowsSelected() ||
-          (table.getIsSomeRowsSelected() && "indeterminate")
+        checked={selectionState(ctx.allRefundIds, ctx.selectedIds)}
+        onCheckedChange={(value) =>
+          ctx.toggleRefunds(ctx.allRefundIds, !!value)
         }
-        onCheckedChange={(value) => table.toggleAllRowsSelected(!!value)}
         aria-label="Alle auswählen"
       />
     ),
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Kunde auswählen"
-      />
-    ),
+    cell: ({ row }) => {
+      const ids = row.original.refunds.map((r) => r.id);
+      return (
+        <Checkbox
+          checked={selectionState(ids, ctx.selectedIds)}
+          onCheckedChange={(value) => ctx.toggleRefunds(ids, !!value)}
+          aria-label="Alle Tickets des Kunden auswählen"
+        />
+      );
+    },
     enableSorting: false,
     enableHiding: false,
   },
   {
     id: "refundNumber",
     accessorFn: (group) => group.firstRefundNumber,
-    header: "Nr.",
+    header: "Ticket Nr.",
     cell: ({ row }) => {
-      const isOpen = expandedIds.has(row.id);
+      const isOpen = ctx.expandedIds.has(row.id);
       return (
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => toggleExpanded(row.id)}
+            onClick={() => ctx.toggleExpanded(row.id)}
             aria-label={isOpen ? "Tickets zuklappen" : "Tickets aufklappen"}
             aria-expanded={isOpen}
             className="rounded p-0.5 hover:bg-muted"
@@ -605,7 +624,7 @@ const createColumns = (
     id: "actions",
     enableHiding: false,
     cell: ({ row }) => (
-      <GroupActionsCell group={row.original} eventId={eventId} />
+      <GroupActionsCell group={row.original} eventId={ctx.eventId} />
     ),
   },
 ];
@@ -623,7 +642,7 @@ export function RefundedTicketsTable({
   );
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
-  const [rowSelection, setRowSelection] = React.useState({});
+  const [selectedIds, setSelectedIds] = React.useState<Set<string>>(new Set());
   const [expandedIds, setExpandedIds] = React.useState<Set<string>>(new Set());
 
   const toggleExpanded = React.useCallback((id: string) => {
@@ -634,6 +653,19 @@ export function RefundedTicketsTable({
       return next;
     });
   }, []);
+
+  const toggleRefunds = React.useCallback((ids: string[], on: boolean) => {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      for (const id of ids) {
+        if (on) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  }, []);
+
+  const clearSelection = React.useCallback(() => setSelectedIds(new Set()), []);
 
   // Sort refunds by refund date to assign numbers
   const refundedTicketsWithNumbers = React.useMemo(() => {
@@ -654,10 +686,29 @@ export function RefundedTicketsTable({
     () => groupByCustomer(refundedTicketsWithNumbers),
     [refundedTicketsWithNumbers],
   );
+  const allRefundIds = React.useMemo(
+    () => refundedTicketsWithNumbers.map((r) => r.id),
+    [refundedTicketsWithNumbers],
+  );
 
   const columns = React.useMemo(
-    () => createColumns(eventId, expandedIds, toggleExpanded),
-    [eventId, expandedIds, toggleExpanded],
+    () =>
+      createColumns({
+        eventId,
+        expandedIds,
+        toggleExpanded,
+        selectedIds,
+        toggleRefunds,
+        allRefundIds,
+      }),
+    [
+      eventId,
+      expandedIds,
+      toggleExpanded,
+      selectedIds,
+      toggleRefunds,
+      allRefundIds,
+    ],
   );
 
   const table = useReactTable({
@@ -670,19 +721,17 @@ export function RefundedTicketsTable({
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
     state: {
       sorting,
       columnFilters,
       columnVisibility,
-      rowSelection,
     },
   });
 
-  // Batch actions act on every refund of the selected customers.
-  const selectedRefunds = table
-    .getFilteredSelectedRowModel()
-    .rows.flatMap((row) => row.original.refunds);
+  // Batch actions act on the individually selected refunds.
+  const selectedRefunds = refundedTicketsWithNumbers.filter((r) =>
+    selectedIds.has(r.id),
+  );
   const pendingSelectedRefunds = selectedRefunds.filter(
     (r) => r.status === "pending",
   );
@@ -699,7 +748,7 @@ export function RefundedTicketsTable({
 
     if (result.success) {
       toast.success(`${refundIds.length} Rückerstattung(en) abgeschlossen`);
-      table.resetRowSelection();
+      clearSelection();
     } else {
       toast.error(result.error || "Fehler beim Aktualisieren der Status");
     }
@@ -713,7 +762,7 @@ export function RefundedTicketsTable({
       toast.success(
         `${refundIds.length} Rückerstattung(en) als ausstehend markiert`,
       );
-      table.resetRowSelection();
+      clearSelection();
     } else {
       toast.error(result.error || "Fehler beim Aktualisieren der Status");
     }
@@ -729,18 +778,17 @@ export function RefundedTicketsTable({
 
     if (result.success) {
       toast.success(`${refundIds.length} Kunde(n) als benachrichtigt markiert`);
-      table.resetRowSelection();
+      clearSelection();
     } else {
       toast.error(result.error || "Fehler beim Aktualisieren der Status");
     }
   };
 
   const scrollable = groups.length > SCROLL_FROM_ROWS;
-  const selectedCount = table.getFilteredSelectedRowModel().rows.length;
 
   return (
     <div className="w-full">
-      <div className="flex items-center gap-2 py-4">
+      <div className="flex flex-wrap items-center gap-2 py-4">
         <Input
           placeholder="Nach Kunde suchen..."
           value={
@@ -751,6 +799,9 @@ export function RefundedTicketsTable({
           }
           className="max-w-sm"
         />
+        <span className="text-sm text-muted-foreground">
+          {selectedIds.size} Ticket(s) ausgewählt
+        </span>
         {pendingSelectedRefunds.length > 0 && (
           <Button variant="outline" size="sm" onClick={handleBatchComplete}>
             <CheckCircle2 className="mr-2 h-4 w-4" />
@@ -832,7 +883,7 @@ export function RefundedTicketsTable({
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
                 <React.Fragment key={row.id}>
-                  <TableRow data-state={row.getIsSelected() && "selected"}>
+                  <TableRow>
                     {row.getVisibleCells().map((cell) => (
                       <TableCell key={cell.id}>
                         {flexRender(
@@ -851,6 +902,8 @@ export function RefundedTicketsTable({
                         <RefundsOfCustomer
                           group={row.original}
                           eventId={eventId}
+                          selectedIds={selectedIds}
+                          toggleRefunds={toggleRefunds}
                         />
                       </TableCell>
                     </TableRow>
@@ -871,8 +924,8 @@ export function RefundedTicketsTable({
         </Table>
       </div>
       <div className="py-4 text-sm text-muted-foreground">
-        {selectedCount} von {groups.length} Kunde(n) ausgewählt ·{" "}
-        {refundedTicketsWithNumbers.length} Ticket(s) insgesamt
+        {groups.length} Kunde(n) · {refundedTicketsWithNumbers.length} Ticket(s)
+        insgesamt
       </div>
     </div>
   );

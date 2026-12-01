@@ -135,6 +135,18 @@ type WaitingListEntry = {
   }>;
 };
 
+/** Everything the columns need to show selection and expansion. */
+type ColumnContext = {
+  eventId: string;
+  waitingList: WaitingListEntry[];
+  isAdmin: boolean;
+  expandedIds: Set<string>;
+  toggleExpanded: (id: string) => void;
+  selectedIds: Set<string>;
+  toggleTickets: (ids: string[], on: boolean) => void;
+  allTicketIds: string[];
+};
+
 function groupByCustomer(tickets: TicketWithNumber[]): CustomerGroup[] {
   const groups = new Map<string, CustomerGroup>();
   for (const ticket of tickets) {
@@ -162,6 +174,17 @@ function groupByCustomer(tickets: TicketWithNumber[]): CustomerGroup[] {
   return [...groups.values()].sort(
     (a, b) => a.firstTicketNumber - b.firstTicketNumber,
   );
+}
+
+/** Checkbox state for a set of tickets: all, some or none selected. */
+function selectionState(
+  ids: string[],
+  selectedIds: Set<string>,
+): boolean | "indeterminate" {
+  const count = ids.filter((id) => selectedIds.has(id)).length;
+  if (count === 0) return false;
+  if (count === ids.length) return true;
+  return "indeterminate";
 }
 
 function TicketNumberCell({
@@ -586,7 +609,7 @@ function PaymentCell({ tickets }: { tickets: Ticket[] }) {
   );
 }
 
-/** The individual tickets of an expanded customer row, each with its own actions. */
+/** The individual tickets of an expanded customer row. No header: the row above has it. */
 function TicketsOfCustomer({
   group,
   eventId,
@@ -596,6 +619,8 @@ function TicketsOfCustomer({
   isBusTour,
   ticketTypes,
   isAdmin,
+  selectedIds,
+  toggleTickets,
 }: {
   group: CustomerGroup;
   eventId: string;
@@ -605,25 +630,24 @@ function TicketsOfCustomer({
   isBusTour: boolean;
   ticketTypes: TicketType[];
   isAdmin: boolean;
+  selectedIds: Set<string>;
+  toggleTickets: (ids: string[], on: boolean) => void;
 }) {
   return (
     <div className="px-4 py-3">
       <Table>
-        <TableHeader>
-          <TableRow className="hover:bg-transparent">
-            <TableHead>Ticket Nr.</TableHead>
-            <TableHead>Tickettyp</TableHead>
-            <TableHead>Anzahl</TableHead>
-            <TableHead>Gesamtpreis</TableHead>
-            <TableHead>Bemerkungen</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Zahlung</TableHead>
-            <TableHead className="w-12" />
-          </TableRow>
-        </TableHeader>
         <TableBody>
           {group.tickets.map((ticket) => (
             <TableRow key={ticket.id} className="hover:bg-transparent">
+              <TableCell className="w-10">
+                <Checkbox
+                  checked={selectedIds.has(ticket.id)}
+                  onCheckedChange={(value) =>
+                    toggleTickets([ticket.id], !!value)
+                  }
+                  aria-label="Ticket auswählen"
+                />
+              </TableCell>
               <TableCell>
                 <TicketNumberCell
                   ticket={ticket}
@@ -673,31 +697,32 @@ function TicketsOfCustomer({
 }
 
 const createColumns = (
-  eventId: string,
-  waitingList: WaitingListEntry[],
-  isAdmin: boolean,
-  expandedIds: Set<string>,
-  toggleExpanded: (id: string) => void,
+  ctx: ColumnContext,
+  eventTitle: string,
+  eventDate: Date,
+  isBusTour: boolean,
 ): ColumnDef<CustomerGroup>[] => [
   {
     id: "select",
-    header: ({ table }) => (
+    header: () => (
       <Checkbox
-        checked={
-          table.getIsAllRowsSelected() ||
-          (table.getIsSomeRowsSelected() && "indeterminate")
+        checked={selectionState(ctx.allTicketIds, ctx.selectedIds)}
+        onCheckedChange={(value) =>
+          ctx.toggleTickets(ctx.allTicketIds, !!value)
         }
-        onCheckedChange={(value) => table.toggleAllRowsSelected(!!value)}
         aria-label="Alle auswählen"
       />
     ),
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Kunde auswählen"
-      />
-    ),
+    cell: ({ row }) => {
+      const ids = row.original.tickets.map((t) => t.id);
+      return (
+        <Checkbox
+          checked={selectionState(ids, ctx.selectedIds)}
+          onCheckedChange={(value) => ctx.toggleTickets(ids, !!value)}
+          aria-label="Alle Tickets des Kunden auswählen"
+        />
+      );
+    },
     enableSorting: false,
     enableHiding: false,
   },
@@ -706,12 +731,12 @@ const createColumns = (
     accessorFn: (group) => group.firstTicketNumber,
     header: "Ticket Nr.",
     cell: ({ row }) => {
-      const isOpen = expandedIds.has(row.id);
+      const isOpen = ctx.expandedIds.has(row.id);
       return (
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => toggleExpanded(row.id)}
+            onClick={() => ctx.toggleExpanded(row.id)}
             aria-label={isOpen ? "Tickets zuklappen" : "Tickets aufklappen"}
             aria-expanded={isOpen}
             className="rounded p-0.5 hover:bg-muted"
@@ -842,9 +867,9 @@ const createColumns = (
     cell: ({ row }) => (
       <GroupActionsCell
         group={row.original}
-        eventId={eventId}
-        waitingList={waitingList}
-        isAdmin={isAdmin}
+        eventId={ctx.eventId}
+        waitingList={ctx.waitingList}
+        isAdmin={ctx.isAdmin}
       />
     ),
   },
@@ -875,7 +900,7 @@ export function SoldTicketsTable({
   );
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
-  const [rowSelection, setRowSelection] = React.useState({});
+  const [selectedIds, setSelectedIds] = React.useState<Set<string>>(new Set());
   const [expandedIds, setExpandedIds] = React.useState<Set<string>>(new Set());
   const [batchRefundDialogOpen, setBatchRefundDialogOpen] =
     React.useState(false);
@@ -889,6 +914,19 @@ export function SoldTicketsTable({
       return next;
     });
   }, []);
+
+  const toggleTickets = React.useCallback((ids: string[], on: boolean) => {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      for (const id of ids) {
+        if (on) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  }, []);
+
+  const clearSelection = React.useCallback(() => setSelectedIds(new Set()), []);
 
   // Ticket numbers follow the purchase order. Secondary sort by ID keeps batch
   // purchases (same purchaseDate) in a stable order.
@@ -911,11 +949,41 @@ export function SoldTicketsTable({
     () => groupByCustomer(ticketsWithNumbers),
     [ticketsWithNumbers],
   );
+  const allTicketIds = React.useMemo(
+    () => ticketsWithNumbers.map((t) => t.id),
+    [ticketsWithNumbers],
+  );
 
   const columns = React.useMemo(
     () =>
-      createColumns(eventId, waitingList, isAdmin, expandedIds, toggleExpanded),
-    [eventId, waitingList, isAdmin, expandedIds, toggleExpanded],
+      createColumns(
+        {
+          eventId,
+          waitingList,
+          isAdmin,
+          expandedIds,
+          toggleExpanded,
+          selectedIds,
+          toggleTickets,
+          allTicketIds,
+        },
+        eventTitle,
+        eventDate,
+        isBusTour,
+      ),
+    [
+      eventId,
+      waitingList,
+      isAdmin,
+      expandedIds,
+      toggleExpanded,
+      selectedIds,
+      toggleTickets,
+      allTicketIds,
+      eventTitle,
+      eventDate,
+      isBusTour,
+    ],
   );
 
   const table = useReactTable({
@@ -928,19 +996,17 @@ export function SoldTicketsTable({
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
     state: {
       sorting,
       columnFilters,
       columnVisibility,
-      rowSelection,
     },
   });
 
-  // Batch actions act on every ticket of the selected customers.
-  const selectedTickets = table
-    .getFilteredSelectedRowModel()
-    .rows.flatMap((row) => row.original.tickets);
+  // Batch actions act on the individually selected tickets.
+  const selectedTickets = ticketsWithNumbers.filter((t) =>
+    selectedIds.has(t.id),
+  );
   const unpaidSelectedTickets = selectedTickets.filter(
     (t) => t.paymentStatus === "RESERVED",
   );
@@ -957,18 +1023,17 @@ export function SoldTicketsTable({
 
     if (result.success) {
       toast.success(`${ticketIds.length} Ticket(s) als Rückgabe markiert`);
-      table.resetRowSelection();
+      clearSelection();
     } else {
       toast.error(result.error || "Fehler beim Markieren der Tickets");
     }
   };
 
   const scrollable = groups.length > SCROLL_FROM_ROWS;
-  const selectedCount = table.getFilteredSelectedRowModel().rows.length;
 
   return (
     <div className="w-full">
-      <div className="flex items-center gap-2 py-4">
+      <div className="flex flex-wrap items-center gap-2 py-4">
         <Input
           placeholder="Nach Kunde suchen..."
           value={
@@ -979,6 +1044,9 @@ export function SoldTicketsTable({
           }
           className="max-w-sm"
         />
+        <span className="text-sm text-muted-foreground">
+          {selectedIds.size} Ticket(s) ausgewählt
+        </span>
         {unpaidSelectedTickets.length > 0 && (
           <Button
             variant="outline"
@@ -1042,7 +1110,7 @@ export function SoldTicketsTable({
         onOpenChange={setBatchPaidDialogOpen}
         ticketIds={unpaidSelectedTickets.map((t) => t.id)}
         eventId={eventId}
-        onSuccess={() => table.resetRowSelection()}
+        onSuccess={clearSelection}
       />
 
       <CompleteBatchRefundDialog
@@ -1051,7 +1119,7 @@ export function SoldTicketsTable({
         tickets={returnSelectedTickets}
         eventId={eventId}
         waitingList={waitingList}
-        onSuccess={() => table.resetRowSelection()}
+        onSuccess={clearSelection}
       />
 
       <div
@@ -1089,7 +1157,7 @@ export function SoldTicketsTable({
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
                 <React.Fragment key={row.id}>
-                  <TableRow data-state={row.getIsSelected() && "selected"}>
+                  <TableRow>
                     {row.getVisibleCells().map((cell) => (
                       <TableCell key={cell.id}>
                         {flexRender(
@@ -1114,6 +1182,8 @@ export function SoldTicketsTable({
                           isBusTour={isBusTour}
                           ticketTypes={ticketTypes}
                           isAdmin={isAdmin}
+                          selectedIds={selectedIds}
+                          toggleTickets={toggleTickets}
                         />
                       </TableCell>
                     </TableRow>
@@ -1134,8 +1204,8 @@ export function SoldTicketsTable({
         </Table>
       </div>
       <div className="py-4 text-sm text-muted-foreground">
-        {selectedCount} von {groups.length} Kunde(n) ausgewählt ·{" "}
-        {ticketsWithNumbers.length} Ticket(s) insgesamt
+        {groups.length} Kunde(n) · {ticketsWithNumbers.length} Ticket(s)
+        insgesamt
       </div>
     </div>
   );
