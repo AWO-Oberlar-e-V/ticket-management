@@ -61,6 +61,8 @@ const SCROLL_FROM_ROWS = 10;
 
 type RefundedTicket = {
   id: string;
+  /** Number of the original ticket; null for refunds recorded before it was stored. */
+  ticketNumber: number | null;
   totalPrice: number;
   status: string;
   paymentMethod: payment_method | null;
@@ -131,7 +133,7 @@ function groupByCustomer(refunds: RefundedTicketWithNumber[]): RefundGroup[] {
         customer: refund.customer,
         refunds: [refund],
         totalPrice: refund.totalPrice,
-        firstRefundNumber: refund.refundNumber,
+        firstRefundNumber: refund.ticketNumber ?? refund.refundNumber,
         firstRefundDate: refundDate,
         firstPurchase: purchase,
       });
@@ -167,7 +169,7 @@ function RefundNumberCell({
         onClick={() => setOpen(true)}
         className="font-mono font-semibold hover:underline"
       >
-        #{refundedTicket.refundNumber}
+        #{refundedTicket.ticketNumber ?? "–"}
       </button>
       <RefundDetailsDialog
         open={open}
@@ -500,7 +502,7 @@ const createColumns = (ctx: ColumnContext): ColumnDef<RefundGroup>[] => [
           </button>
           <span className="whitespace-nowrap font-mono font-semibold">
             {formatNumberRanges(
-              row.original.refunds.map((r) => r.refundNumber),
+              row.original.refunds.map((r) => r.ticketNumber ?? r.refundNumber),
               "#",
             )}
           </span>

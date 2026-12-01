@@ -305,6 +305,7 @@ export function exportEventToPDF(
         "Handynummer",
         "Notfallkontakt",
         "Mobilitätshilfe",
+        "Status",
         "Zahlung",
       ];
       const body = group.items.map(({ ticket, number }) => [
@@ -314,6 +315,7 @@ export function exportEventToPDF(
         ticket.customer.phone,
         ticket.customer.emergencyContact?.trim() || "-",
         MOBILITY_AID_LABELS[ticket.customer.mobilityAid as mobility_aid] ?? "-",
+        ticket.status === "rückgabe" ? "Rückgabe" : "Aktiv",
         formatPayment(ticket.paymentStatus, ticket.paymentMethod),
       ]);
 
@@ -362,7 +364,7 @@ export function exportEventToPDF(
         .join(", ");
 
       return [
-        `#${index + 1}`,
+        `${index + 1}`,
         `${entry.customer.firstName} ${entry.customer.lastName}`,
         ticketInfo,
         formatDate(entry.createdAt),

@@ -501,6 +501,23 @@ export const markTicketsForReturn = async (
   }
 };
 
+/** Ticket numbers of an event as the sales table shows them: purchase order, ties by id. */
+const ticketNumberMap = async (
+  eventId: string,
+): Promise<Map<string, number>> => {
+  const all = await prisma.ticket.findMany({
+    where: { eventId },
+    select: { id: true, purchaseDate: true },
+  });
+  const sorted = [...all].sort((a, b) => {
+    const dateDiff =
+      new Date(a.purchaseDate).getTime() - new Date(b.purchaseDate).getTime();
+    if (dateDiff !== 0) return dateDiff;
+    return a.id.localeCompare(b.id);
+  });
+  return new Map(sorted.map((t, index) => [t.id, index + 1]));
+};
+
 export const completeTicketRefund = async (data: {
   ticketId: string;
   eventId: string;
@@ -585,6 +602,9 @@ export const completeTicketRefund = async (data: {
     // refundedBy is taken from the signed-in user, not the client, so it can't be spoofed.
     const refundedBy = await getCurrentUserName();
 
+    // Number of the original ticket, stored with the refund so it stays the same.
+    const numbers = await ticketNumberMap(data.eventId);
+
     // Transaction: Create refund record, transfer ticket to new customer with new type, update/remove from waiting list
     const operations: Prisma.PrismaPromise<unknown>[] = [
       // Create refunded ticket record for original customer's history
@@ -597,6 +617,7 @@ export const completeTicketRefund = async (data: {
           // Keep how the original customer paid, so the payout can use the same route.
           paymentMethod: originalTicket.paymentMethod,
           originalPurchaseDate: originalTicket.purchaseDate,
+          ticketNumber: numbers.get(originalTicket.id) ?? null,
           refundDate: new Date(),
           refundedBy,
         },
@@ -736,6 +757,8 @@ export const completeTicketRefunds = async (data: {
     // refundedBy is taken from the signed-in user, not the client, so it can't be spoofed.
     const refundedBy = await getCurrentUserName();
 
+    const numbers = await ticketNumberMap(data.eventId);
+
     for (const entry of entriesWithTotals) {
       const ticketsToGive = Math.min(
         entry.totalRequested,
@@ -798,6 +821,7 @@ export const completeTicketRefunds = async (data: {
           // Keep how the original customer paid, so the payout can use the same route.
           paymentMethod: originalTicket.paymentMethod,
           originalPurchaseDate: originalTicket.purchaseDate,
+          ticketNumber: numbers.get(originalTicket.id) ?? null,
           refundDate: new Date(),
           refundedBy,
         });

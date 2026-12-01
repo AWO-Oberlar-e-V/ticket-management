@@ -770,19 +770,21 @@ const createColumns = (
       const isOpen = ctx.expandedIds.has(row.id);
       return (
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => ctx.toggleExpanded(row.id)}
-            aria-label={isOpen ? "Tickets zuklappen" : "Tickets aufklappen"}
-            aria-expanded={isOpen}
-            className="rounded p-0.5 hover:bg-muted"
-          >
-            {isOpen ? (
-              <ChevronDown className="h-4 w-4" />
-            ) : (
-              <ChevronRight className="h-4 w-4" />
-            )}
-          </button>
+          {row.original.tickets.length > 1 && (
+            <button
+              type="button"
+              onClick={() => ctx.toggleExpanded(row.id)}
+              aria-label={isOpen ? "Tickets zuklappen" : "Tickets aufklappen"}
+              aria-expanded={isOpen}
+              className="rounded p-0.5 hover:bg-muted"
+            >
+              {isOpen ? (
+                <ChevronDown className="h-4 w-4" />
+              ) : (
+                <ChevronRight className="h-4 w-4" />
+              )}
+            </button>
+          )}
           <span className="whitespace-nowrap font-mono font-medium">
             {formatNumberRanges(
               row.original.tickets.map((t) => t.ticketNumber),

@@ -123,6 +123,8 @@ model RefundedTicket {
   refundDate           DateTime        @default(now())
   originalPurchaseDate DateTime
   status               String          @default("pending")
+  // Ticket number of the original ticket in the event, fixed when the refund is recorded.
+  ticketNumber         Int?
   completedAt          DateTime?
   refundedBy           String?
   createdAt            DateTime        @default(now())

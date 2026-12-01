@@ -9219,10 +9219,12 @@ export namespace Prisma {
 
   export type RefundedTicketAvgAggregateOutputType = {
     totalPrice: number | null
+    ticketNumber: number | null
   }
 
   export type RefundedTicketSumAggregateOutputType = {
     totalPrice: number | null
+    ticketNumber: number | null
   }
 
   export type RefundedTicketMinAggregateOutputType = {
@@ -9235,6 +9237,7 @@ export namespace Prisma {
     refundDate: Date | null
     originalPurchaseDate: Date | null
     status: string | null
+    ticketNumber: number | null
     completedAt: Date | null
     refundedBy: string | null
     createdAt: Date | null
@@ -9250,6 +9253,7 @@ export namespace Prisma {
     refundDate: Date | null
     originalPurchaseDate: Date | null
     status: string | null
+    ticketNumber: number | null
     completedAt: Date | null
     refundedBy: string | null
     createdAt: Date | null
@@ -9265,6 +9269,7 @@ export namespace Prisma {
     refundDate: number
     originalPurchaseDate: number
     status: number
+    ticketNumber: number
     completedAt: number
     refundedBy: number
     createdAt: number
@@ -9274,10 +9279,12 @@ export namespace Prisma {
 
   export type RefundedTicketAvgAggregateInputType = {
     totalPrice?: true
+    ticketNumber?: true
   }
 
   export type RefundedTicketSumAggregateInputType = {
     totalPrice?: true
+    ticketNumber?: true
   }
 
   export type RefundedTicketMinAggregateInputType = {
@@ -9290,6 +9297,7 @@ export namespace Prisma {
     refundDate?: true
     originalPurchaseDate?: true
     status?: true
+    ticketNumber?: true
     completedAt?: true
     refundedBy?: true
     createdAt?: true
@@ -9305,6 +9313,7 @@ export namespace Prisma {
     refundDate?: true
     originalPurchaseDate?: true
     status?: true
+    ticketNumber?: true
     completedAt?: true
     refundedBy?: true
     createdAt?: true
@@ -9320,6 +9329,7 @@ export namespace Prisma {
     refundDate?: true
     originalPurchaseDate?: true
     status?: true
+    ticketNumber?: true
     completedAt?: true
     refundedBy?: true
     createdAt?: true
@@ -9422,6 +9432,7 @@ export namespace Prisma {
     refundDate: Date
     originalPurchaseDate: Date
     status: string
+    ticketNumber: number | null
     completedAt: Date | null
     refundedBy: string | null
     createdAt: Date
@@ -9456,6 +9467,7 @@ export namespace Prisma {
     refundDate?: boolean
     originalPurchaseDate?: boolean
     status?: boolean
+    ticketNumber?: boolean
     completedAt?: boolean
     refundedBy?: boolean
     createdAt?: boolean
@@ -9474,6 +9486,7 @@ export namespace Prisma {
     refundDate?: boolean
     originalPurchaseDate?: boolean
     status?: boolean
+    ticketNumber?: boolean
     completedAt?: boolean
     refundedBy?: boolean
     createdAt?: boolean
@@ -9492,6 +9505,7 @@ export namespace Prisma {
     refundDate?: boolean
     originalPurchaseDate?: boolean
     status?: boolean
+    ticketNumber?: boolean
     completedAt?: boolean
     refundedBy?: boolean
     createdAt?: boolean
@@ -9510,12 +9524,13 @@ export namespace Prisma {
     refundDate?: boolean
     originalPurchaseDate?: boolean
     status?: boolean
+    ticketNumber?: boolean
     completedAt?: boolean
     refundedBy?: boolean
     createdAt?: boolean
   }
 
-  export type RefundedTicketOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "customerId" | "eventId" | "ticketTypeId" | "totalPrice" | "paymentMethod" | "refundDate" | "originalPurchaseDate" | "status" | "completedAt" | "refundedBy" | "createdAt", ExtArgs["result"]["refundedTicket"]>
+  export type RefundedTicketOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "customerId" | "eventId" | "ticketTypeId" | "totalPrice" | "paymentMethod" | "refundDate" | "originalPurchaseDate" | "status" | "ticketNumber" | "completedAt" | "refundedBy" | "createdAt", ExtArgs["result"]["refundedTicket"]>
   export type RefundedTicketInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     customer?: boolean | CustomerDefaultArgs<ExtArgs>
     event?: boolean | EventDefaultArgs<ExtArgs>
@@ -9549,6 +9564,7 @@ export namespace Prisma {
       refundDate: Date
       originalPurchaseDate: Date
       status: string
+      ticketNumber: number | null
       completedAt: Date | null
       refundedBy: string | null
       createdAt: Date
@@ -9987,6 +10003,7 @@ export namespace Prisma {
     readonly refundDate: FieldRef<"RefundedTicket", 'DateTime'>
     readonly originalPurchaseDate: FieldRef<"RefundedTicket", 'DateTime'>
     readonly status: FieldRef<"RefundedTicket", 'String'>
+    readonly ticketNumber: FieldRef<"RefundedTicket", 'Int'>
     readonly completedAt: FieldRef<"RefundedTicket", 'DateTime'>
     readonly refundedBy: FieldRef<"RefundedTicket", 'String'>
     readonly createdAt: FieldRef<"RefundedTicket", 'DateTime'>
@@ -15039,6 +15056,7 @@ export namespace Prisma {
     refundDate: 'refundDate',
     originalPurchaseDate: 'originalPurchaseDate',
     status: 'status',
+    ticketNumber: 'ticketNumber',
     completedAt: 'completedAt',
     refundedBy: 'refundedBy',
     createdAt: 'createdAt'
@@ -15767,6 +15785,7 @@ export namespace Prisma {
     refundDate?: DateTimeFilter<"RefundedTicket"> | Date | string
     originalPurchaseDate?: DateTimeFilter<"RefundedTicket"> | Date | string
     status?: StringFilter<"RefundedTicket"> | string
+    ticketNumber?: IntNullableFilter<"RefundedTicket"> | number | null
     completedAt?: DateTimeNullableFilter<"RefundedTicket"> | Date | string | null
     refundedBy?: StringNullableFilter<"RefundedTicket"> | string | null
     createdAt?: DateTimeFilter<"RefundedTicket"> | Date | string
@@ -15785,6 +15804,7 @@ export namespace Prisma {
     refundDate?: SortOrder
     originalPurchaseDate?: SortOrder
     status?: SortOrder
+    ticketNumber?: SortOrderInput | SortOrder
     completedAt?: SortOrderInput | SortOrder
     refundedBy?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -15806,6 +15826,7 @@ export namespace Prisma {
     refundDate?: DateTimeFilter<"RefundedTicket"> | Date | string
     originalPurchaseDate?: DateTimeFilter<"RefundedTicket"> | Date | string
     status?: StringFilter<"RefundedTicket"> | string
+    ticketNumber?: IntNullableFilter<"RefundedTicket"> | number | null
     completedAt?: DateTimeNullableFilter<"RefundedTicket"> | Date | string | null
     refundedBy?: StringNullableFilter<"RefundedTicket"> | string | null
     createdAt?: DateTimeFilter<"RefundedTicket"> | Date | string
@@ -15824,6 +15845,7 @@ export namespace Prisma {
     refundDate?: SortOrder
     originalPurchaseDate?: SortOrder
     status?: SortOrder
+    ticketNumber?: SortOrderInput | SortOrder
     completedAt?: SortOrderInput | SortOrder
     refundedBy?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -15847,6 +15869,7 @@ export namespace Prisma {
     refundDate?: DateTimeWithAggregatesFilter<"RefundedTicket"> | Date | string
     originalPurchaseDate?: DateTimeWithAggregatesFilter<"RefundedTicket"> | Date | string
     status?: StringWithAggregatesFilter<"RefundedTicket"> | string
+    ticketNumber?: IntNullableWithAggregatesFilter<"RefundedTicket"> | number | null
     completedAt?: DateTimeNullableWithAggregatesFilter<"RefundedTicket"> | Date | string | null
     refundedBy?: StringNullableWithAggregatesFilter<"RefundedTicket"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"RefundedTicket"> | Date | string
@@ -16736,6 +16759,7 @@ export namespace Prisma {
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
+    ticketNumber?: number | null
     completedAt?: Date | string | null
     refundedBy?: string | null
     createdAt?: Date | string
@@ -16754,6 +16778,7 @@ export namespace Prisma {
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
+    ticketNumber?: number | null
     completedAt?: Date | string | null
     refundedBy?: string | null
     createdAt?: Date | string
@@ -16766,6 +16791,7 @@ export namespace Prisma {
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     refundedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16784,6 +16810,7 @@ export namespace Prisma {
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     refundedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16799,6 +16826,7 @@ export namespace Prisma {
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
+    ticketNumber?: number | null
     completedAt?: Date | string | null
     refundedBy?: string | null
     createdAt?: Date | string
@@ -16811,6 +16839,7 @@ export namespace Prisma {
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     refundedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -16826,6 +16855,7 @@ export namespace Prisma {
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     refundedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -17762,6 +17792,17 @@ export namespace Prisma {
     requestedTickets?: SortOrder
   }
 
+  export type IntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
   export type RefundedTicketCountOrderByAggregateInput = {
     id?: SortOrder
     customerId?: SortOrder
@@ -17772,6 +17813,7 @@ export namespace Prisma {
     refundDate?: SortOrder
     originalPurchaseDate?: SortOrder
     status?: SortOrder
+    ticketNumber?: SortOrder
     completedAt?: SortOrder
     refundedBy?: SortOrder
     createdAt?: SortOrder
@@ -17779,6 +17821,7 @@ export namespace Prisma {
 
   export type RefundedTicketAvgOrderByAggregateInput = {
     totalPrice?: SortOrder
+    ticketNumber?: SortOrder
   }
 
   export type RefundedTicketMaxOrderByAggregateInput = {
@@ -17791,6 +17834,7 @@ export namespace Prisma {
     refundDate?: SortOrder
     originalPurchaseDate?: SortOrder
     status?: SortOrder
+    ticketNumber?: SortOrder
     completedAt?: SortOrder
     refundedBy?: SortOrder
     createdAt?: SortOrder
@@ -17806,6 +17850,7 @@ export namespace Prisma {
     refundDate?: SortOrder
     originalPurchaseDate?: SortOrder
     status?: SortOrder
+    ticketNumber?: SortOrder
     completedAt?: SortOrder
     refundedBy?: SortOrder
     createdAt?: SortOrder
@@ -17813,6 +17858,23 @@ export namespace Prisma {
 
   export type RefundedTicketSumOrderByAggregateInput = {
     totalPrice?: SortOrder
+    ticketNumber?: SortOrder
+  }
+
+  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
   export type SessionListRelationFilter = {
@@ -18634,6 +18696,14 @@ export namespace Prisma {
     connect?: TicketTypeWhereUniqueInput
   }
 
+  export type NullableIntFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
   export type CustomerUpdateOneRequiredWithoutRefundedTicketsNestedInput = {
     create?: XOR<CustomerCreateWithoutRefundedTicketsInput, CustomerUncheckedCreateWithoutRefundedTicketsInput>
     connectOrCreate?: CustomerCreateOrConnectWithoutRefundedTicketsInput
@@ -18995,6 +19065,33 @@ export namespace Prisma {
     _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
+  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type NestedFloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
   export type TicketCreateWithoutCustomerInput = {
     id?: string
     quantity?: number
@@ -19080,6 +19177,7 @@ export namespace Prisma {
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
+    ticketNumber?: number | null
     completedAt?: Date | string | null
     refundedBy?: string | null
     createdAt?: Date | string
@@ -19096,6 +19194,7 @@ export namespace Prisma {
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
+    ticketNumber?: number | null
     completedAt?: Date | string | null
     refundedBy?: string | null
     createdAt?: Date | string
@@ -19208,6 +19307,7 @@ export namespace Prisma {
     refundDate?: DateTimeFilter<"RefundedTicket"> | Date | string
     originalPurchaseDate?: DateTimeFilter<"RefundedTicket"> | Date | string
     status?: StringFilter<"RefundedTicket"> | string
+    ticketNumber?: IntNullableFilter<"RefundedTicket"> | number | null
     completedAt?: DateTimeNullableFilter<"RefundedTicket"> | Date | string | null
     refundedBy?: StringNullableFilter<"RefundedTicket"> | string | null
     createdAt?: DateTimeFilter<"RefundedTicket"> | Date | string
@@ -19328,6 +19428,7 @@ export namespace Prisma {
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
+    ticketNumber?: number | null
     completedAt?: Date | string | null
     refundedBy?: string | null
     createdAt?: Date | string
@@ -19344,6 +19445,7 @@ export namespace Prisma {
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
+    ticketNumber?: number | null
     completedAt?: Date | string | null
     refundedBy?: string | null
     createdAt?: Date | string
@@ -19736,6 +19838,7 @@ export namespace Prisma {
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
+    ticketNumber?: number | null
     completedAt?: Date | string | null
     refundedBy?: string | null
     createdAt?: Date | string
@@ -19752,6 +19855,7 @@ export namespace Prisma {
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
+    ticketNumber?: number | null
     completedAt?: Date | string | null
     refundedBy?: string | null
     createdAt?: Date | string
@@ -20773,6 +20877,7 @@ export namespace Prisma {
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
+    ticketNumber?: number | null
     completedAt?: Date | string | null
     refundedBy?: string | null
     createdAt?: Date | string
@@ -20871,6 +20976,7 @@ export namespace Prisma {
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     refundedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20887,6 +20993,7 @@ export namespace Prisma {
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     refundedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20901,6 +21008,7 @@ export namespace Prisma {
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     refundedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -20950,6 +21058,7 @@ export namespace Prisma {
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
+    ticketNumber?: number | null
     completedAt?: Date | string | null
     refundedBy?: string | null
     createdAt?: Date | string
@@ -21075,6 +21184,7 @@ export namespace Prisma {
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     refundedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21091,6 +21201,7 @@ export namespace Prisma {
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     refundedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21105,6 +21216,7 @@ export namespace Prisma {
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     refundedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21137,6 +21249,7 @@ export namespace Prisma {
     refundDate?: Date | string
     originalPurchaseDate: Date | string
     status?: string
+    ticketNumber?: number | null
     completedAt?: Date | string | null
     refundedBy?: string | null
     createdAt?: Date | string
@@ -21211,6 +21324,7 @@ export namespace Prisma {
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     refundedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21227,6 +21341,7 @@ export namespace Prisma {
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     refundedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -21241,6 +21356,7 @@ export namespace Prisma {
     refundDate?: DateTimeFieldUpdateOperationsInput | Date | string
     originalPurchaseDate?: DateTimeFieldUpdateOperationsInput | Date | string
     status?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     refundedBy?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
