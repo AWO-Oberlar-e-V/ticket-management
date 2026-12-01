@@ -212,8 +212,8 @@ export const updateEvent = async (
 };
 
 /**
- * Upcoming events for the dashboard: sold tickets (active), tickets in return
- * (refund still pending) and the total capacity.
+ * Upcoming events for the dashboard: sold tickets (status active), tickets in
+ * return (status rückgabe) and the total capacity.
  */
 export const getUpcomingEventsOverview = async () => {
   const today = new Date();
@@ -231,12 +231,8 @@ export const getUpcomingEventsOverview = async () => {
       bus: true,
       maxTickets: true,
       tickets: {
-        where: { status: "active" },
-        select: { quantity: true },
-      },
-      refundedTickets: {
-        where: { status: "pending" },
-        select: { id: true },
+        where: { status: { in: ["active", "rückgabe"] } },
+        select: { quantity: true, status: true },
       },
     },
   });
@@ -249,7 +245,11 @@ export const getUpcomingEventsOverview = async () => {
     location: event.location,
     bus: event.bus,
     maxTickets: event.maxTickets,
-    soldTickets: event.tickets.reduce((sum, t) => sum + t.quantity, 0),
-    returnedTickets: event.refundedTickets.length,
+    soldTickets: event.tickets
+      .filter((t) => t.status === "active")
+      .reduce((sum, t) => sum + t.quantity, 0),
+    returnedTickets: event.tickets
+      .filter((t) => t.status === "rückgabe")
+      .reduce((sum, t) => sum + t.quantity, 0),
   }));
 };
