@@ -49,10 +49,10 @@ export default function ThemeDesignerPage() {
       <section className="rounded-md border p-4 space-y-4">
         <h2 className="text-lg font-semibold">Status</h2>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge className="bg-brand-blue text-white hover:bg-brand-blue">Aktiv</Badge>
+          <Badge className="bg-brand-blue text-black hover:bg-brand-blue">Aktiv</Badge>
           <Badge className="bg-brand-yellow text-black hover:bg-brand-yellow">Rückgabe</Badge>
-          <Badge className="bg-brand-green text-white hover:bg-brand-green">Bezahlt</Badge>
-          <Badge className="bg-brand-orange text-white hover:bg-brand-orange">Reserviert</Badge>
+          <Badge className="bg-brand-green text-black hover:bg-brand-green">Bezahlt</Badge>
+          <Badge className="bg-brand-orange text-black hover:bg-brand-orange">Reserviert</Badge>
           <Badge variant="destructive">Gelöscht</Badge>
         </div>
       </section>

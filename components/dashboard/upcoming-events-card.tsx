@@ -155,7 +155,7 @@ function EventTile({ event }: { event: UpcomingEvent }) {
   return (
     <Link
       href={`/veranstaltungen/${event.id}`}
-      className="flex flex-col gap-3 rounded-lg border bg-white p-4 transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="flex flex-col gap-3 rounded-lg border bg-white p-4 transition-shadow hover:border-brand-yellow hover:shadow-md hover:ring-2 hover:ring-brand-yellow focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <div className="min-w-0">
         <div className="flex items-center gap-2">

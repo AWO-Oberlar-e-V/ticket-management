@@ -32,7 +32,7 @@ export const REFUND_STATUS_BADGE: Record<
     label: "Abgeschlossen",
     variant: "default",
     className:
-      "border-transparent bg-brand-green text-white hover:bg-brand-green",
+      "border-transparent bg-brand-green text-black hover:bg-brand-green",
   },
   pending: {
     label: "Ausstehend",

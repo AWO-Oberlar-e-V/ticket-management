@@ -48,6 +48,13 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* Pointer cursor on everything that works as a button. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[data-slot="button"]:not(:disabled) {
+  cursor: pointer;
+}
+
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);

@@ -23,7 +23,7 @@ export function TitleBar({
   };
 
   return (
-    <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b bg-white px-4">
+    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b bg-white px-4">
       <div className="flex min-w-0 items-center gap-3">
         <SidebarTrigger className="-ml-1" />
         <h1 className="truncate text-lg font-semibold leading-none">
