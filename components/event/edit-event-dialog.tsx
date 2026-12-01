@@ -7,28 +7,35 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import EditEventForm from "./edit-event-form";
 
 type Event = {
-	id: string;
-	title: string;
-	description: string;
-	date: Date;
-	time: string;
-	location: string;
-	maxTickets: number;
-	bus: boolean;
+  id: string;
+  title: string;
+  description: string;
+  date: Date;
+  time: string;
+  location: string;
+  maxTickets: number;
+  bus: boolean;
+  ticketTypes?: {
+    id: string;
+    name: string;
+    price: number;
+    eventId: string;
+    order: number;
+  }[];
 };
 
 export function EditEventDialog({ event }: { event: Event }) {
-	const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false);
 
-	return (
-		<Dialog open={open} onOpenChange={setOpen}>
-			<DialogTrigger asChild>
-				<Button variant="outline" size="sm">
-					<Pencil className="h-4 w-4 mr-1" />
-					Bearbeiten
-				</Button>
-			</DialogTrigger>
-			<EditEventForm event={event} onSuccessAction={setOpen} />
-		</Dialog>
-	);
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm">
+          <Pencil className="h-4 w-4 mr-1" />
+          Bearbeiten
+        </Button>
+      </DialogTrigger>
+      <EditEventForm event={event} onSuccessAction={setOpen} />
+    </Dialog>
+  );
 }

@@ -5,14 +5,31 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type * as z from "zod";
+import CreateTicketForm from "@/components/event/create-ticket-form";
+import { TicketDialog } from "@/components/event/ticket-dialog";
+import TicketTypes from "@/components/event/ticket-types";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
-import { DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { updateEvent } from "@/lib/actions/events";
 import { updateEventSchema } from "@/lib/schemas";
+
+type TicketTypeRow = {
+  id: string;
+  name: string;
+  price: number;
+  eventId: string;
+  order: number;
+};
 
 type Event = {
   id: string;
@@ -23,7 +40,10 @@ type Event = {
   location: string;
   maxTickets: number;
   bus: boolean;
+  ticketTypes?: TicketTypeRow[];
 };
+
+const FORM_ID = "edit-event-form";
 
 export default function EditEventForm({
   event,
@@ -69,7 +89,10 @@ export default function EditEventForm({
       <DialogHeader>
         <DialogTitle>Veranstaltung bearbeiten</DialogTitle>
       </DialogHeader>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+
+      {/* Event fields and total ticket count. The ticket types below are saved
+          immediately, so they stay outside this form (forms cannot be nested). */}
+      <form id={FORM_ID} onSubmit={form.handleSubmit(onSubmit)}>
         <FieldGroup>
           <FormField
             control={form.control}
@@ -88,14 +111,32 @@ export default function EditEventForm({
               rows: 4,
             }}
           />
-          <FormField control={form.control} name="date" label="Datum" type="input" inputProps={{ type: "date" }} />
-          <FormField control={form.control} name="time" label="Uhrzeit" type="input" inputProps={{ type: "time" }} />
+          <FormField
+            control={form.control}
+            name="date"
+            label="Datum"
+            type="input"
+            inputProps={{ type: "date" }}
+          />
+          <FormField
+            control={form.control}
+            name="time"
+            label="Uhrzeit"
+            type="input"
+            inputProps={{ type: "time" }}
+          />
           <FormField
             control={form.control}
             name="location"
             label="Ort"
             type="input"
             inputProps={{ placeholder: "Veranstaltungsort" }}
+          />
+          <FormField
+            control={form.control}
+            name="bus"
+            label="Busfahrt"
+            type="checkbox"
           />
           {isAdmin && (
             <FormField
@@ -110,25 +151,35 @@ export default function EditEventForm({
               }}
             />
           )}
-          <FormField control={form.control} name="bus" label="Busfahrt" type="checkbox" />
         </FieldGroup>
-
-        <Separator className="my-6" />
-
-        <p className="text-sm text-muted-foreground">
-          Hinweis: Tickettypen können nicht über dieses Formular bearbeitet werden. Verwenden Sie die
-          Tickettypen-Verwaltung auf der Veranstaltungsseite.
-        </p>
-
-        <DialogFooter className="mt-8">
-          <Button asChild variant="secondary" disabled={isSubmitting}>
-            <DialogClose>Abbrechen</DialogClose>
-          </Button>
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Wird gespeichert..." : "Änderungen speichern"}
-          </Button>
-        </DialogFooter>
       </form>
+
+      <Separator className="my-6" />
+
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold">Tickettypen</h3>
+          {isAdmin && (
+            <TicketDialog title="Neuer Tickettyp">
+              <CreateTicketForm eventId={event.id} />
+            </TicketDialog>
+          )}
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Tickettypen werden sofort gespeichert. Die Reihenfolge lässt sich mit
+          dem Griff ändern.
+        </p>
+        <TicketTypes types={event.ticketTypes ?? []} />
+      </section>
+
+      <DialogFooter className="mt-8">
+        <Button asChild variant="secondary" disabled={isSubmitting}>
+          <DialogClose>Abbrechen</DialogClose>
+        </Button>
+        <Button type="submit" form={FORM_ID} disabled={isSubmitting}>
+          {isSubmitting ? "Wird gespeichert..." : "Änderungen speichern"}
+        </Button>
+      </DialogFooter>
     </DialogContent>
   );
 }

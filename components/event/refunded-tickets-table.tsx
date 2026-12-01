@@ -802,23 +802,36 @@ export function RefundedTicketsTable({
         <span className="text-sm text-muted-foreground">
           {selectedIds.size} Ticket(s) ausgewählt
         </span>
-        {pendingSelectedRefunds.length > 0 && (
-          <Button variant="outline" size="sm" onClick={handleBatchComplete}>
-            <CheckCircle2 className="mr-2 h-4 w-4" />
-            {pendingSelectedRefunds.length} Rückerstattung(en) abschließen
-          </Button>
-        )}
-        {notifiableSelectedRefunds.length > 0 && (
-          <Button variant="outline" size="sm" onClick={handleBatchNotify}>
-            <Bell className="mr-2 h-4 w-4" />
-            {notifiableSelectedRefunds.length} als benachrichtigt markieren
-          </Button>
-        )}
-        {completedSelectedRefunds.length > 0 && (
-          <Button variant="outline" size="sm" onClick={handleBatchPending}>
-            <Clock className="mr-2 h-4 w-4" />
-            {completedSelectedRefunds.length} als ausstehend markieren
-          </Button>
+        {selectedIds.size > 0 && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="sm">
+                Aktionen für {selectedIds.size} Ticket(s)
+                <ChevronDown className="ml-2 h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              {pendingSelectedRefunds.length > 0 && (
+                <DropdownMenuItem onClick={handleBatchComplete}>
+                  <CheckCircle2 className="mr-2 h-4 w-4" />
+                  Rückerstattung abschließen ({pendingSelectedRefunds.length})
+                </DropdownMenuItem>
+              )}
+              {notifiableSelectedRefunds.length > 0 && (
+                <DropdownMenuItem onClick={handleBatchNotify}>
+                  <Bell className="mr-2 h-4 w-4" />
+                  Als benachrichtigt markieren (
+                  {notifiableSelectedRefunds.length})
+                </DropdownMenuItem>
+              )}
+              {completedSelectedRefunds.length > 0 && (
+                <DropdownMenuItem onClick={handleBatchPending}>
+                  <Clock className="mr-2 h-4 w-4" />
+                  Als ausstehend markieren ({completedSelectedRefunds.length})
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

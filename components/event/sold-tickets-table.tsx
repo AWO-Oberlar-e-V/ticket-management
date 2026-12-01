@@ -905,6 +905,7 @@ export function SoldTicketsTable({
   const [batchRefundDialogOpen, setBatchRefundDialogOpen] =
     React.useState(false);
   const [batchPaidDialogOpen, setBatchPaidDialogOpen] = React.useState(false);
+  const [batchDeleteOpen, setBatchDeleteOpen] = React.useState(false);
 
   const toggleExpanded = React.useCallback((id: string) => {
     setExpandedIds((current) => {
@@ -1029,6 +1030,35 @@ export function SoldTicketsTable({
     }
   };
 
+  const paidSelectedTickets = selectedTickets.filter(
+    (t) => t.paymentStatus === "PAID",
+  );
+  const handleBatchUnpaid = async () => {
+    const result = await markTicketsAsUnpaid(
+      paidSelectedTickets.map((t) => t.id),
+      eventId,
+    );
+    if (result.success) {
+      toast.success(
+        `${paidSelectedTickets.length} Ticket(s) als reserviert zurückgesetzt`,
+      );
+      clearSelection();
+    } else {
+      toast.error(result.error || "Fehler beim Zurücksetzen der Zahlung");
+    }
+  };
+
+  const handleBatchDelete = async () => {
+    const ids = selectedTickets.map((t) => t.id);
+    const result = await deleteTicketsAction(ids, eventId);
+    if (result.success) {
+      toast.success(`${ids.length} Ticket(s) gelöscht`);
+      clearSelection();
+    } else {
+      toast.error(result.error || "Fehler beim Löschen der Tickets");
+    }
+  };
+
   const scrollable = groups.length > SCROLL_FROM_ROWS;
 
   return (
@@ -1047,35 +1077,55 @@ export function SoldTicketsTable({
         <span className="text-sm text-muted-foreground">
           {selectedIds.size} Ticket(s) ausgewählt
         </span>
-        {unpaidSelectedTickets.length > 0 && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setBatchPaidDialogOpen(true)}
-          >
-            <BanknoteArrowUp className="mr-2 h-4 w-4" />
-            {unpaidSelectedTickets.length} als bezahlt markieren
-          </Button>
-        )}
-        {activeSelectedTickets.length > 0 && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleBatchMarkForReturn}
-          >
-            <RotateCcw className="mr-2 h-4 w-4" />
-            {activeSelectedTickets.length} Rückgabe markieren
-          </Button>
-        )}
-        {returnSelectedTickets.length > 0 && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setBatchRefundDialogOpen(true)}
-          >
-            <CheckCircle2 className="mr-2 h-4 w-4" />
-            {returnSelectedTickets.length} Rückerstattung abschließen
-          </Button>
+        {selectedIds.size > 0 && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="sm">
+                Aktionen für {selectedIds.size} Ticket(s)
+                <ChevronDown className="ml-2 h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              {unpaidSelectedTickets.length > 0 && (
+                <DropdownMenuItem onClick={() => setBatchPaidDialogOpen(true)}>
+                  <BanknoteArrowUp className="mr-2 h-4 w-4" />
+                  Als bezahlt markieren ({unpaidSelectedTickets.length})
+                </DropdownMenuItem>
+              )}
+              {paidSelectedTickets.length > 0 && (
+                <DropdownMenuItem onClick={handleBatchUnpaid}>
+                  <Undo2 className="mr-2 h-4 w-4" />
+                  Als reserviert zurücksetzen ({paidSelectedTickets.length})
+                </DropdownMenuItem>
+              )}
+              {activeSelectedTickets.length > 0 && (
+                <DropdownMenuItem onClick={handleBatchMarkForReturn}>
+                  <RotateCcw className="mr-2 h-4 w-4" />
+                  Rückgabe markieren ({activeSelectedTickets.length})
+                </DropdownMenuItem>
+              )}
+              {returnSelectedTickets.length > 0 && (
+                <DropdownMenuItem
+                  onClick={() => setBatchRefundDialogOpen(true)}
+                >
+                  <CheckCircle2 className="mr-2 h-4 w-4" />
+                  Rückerstattung abschließen ({returnSelectedTickets.length})
+                </DropdownMenuItem>
+              )}
+              {isAdmin && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => setBatchDeleteOpen(true)}
+                    className="text-destructive focus:text-destructive"
+                  >
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    Löschen ({selectedIds.size})
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -1104,6 +1154,14 @@ export function SoldTicketsTable({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      <DeleteConfirmationDialog
+        open={batchDeleteOpen}
+        onOpenChange={setBatchDeleteOpen}
+        onConfirm={handleBatchDelete}
+        title="Tickets löschen"
+        description={`${selectedIds.size} Ticket(s) werden gelöscht. Das lässt sich nicht rückgängig machen.`}
+      />
 
       <MarkAsPaidDialog
         open={batchPaidDialogOpen}
