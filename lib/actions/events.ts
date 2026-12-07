@@ -15,6 +15,7 @@ export const getEventById = async (eventId: string) => {
         include: {
           customer: {
             select: {
+              parentId: true,
               id: true,
               firstName: true,
               lastName: true,
@@ -24,7 +25,7 @@ export const getEventById = async (eventId: string) => {
               emergencyContact: true,
             },
           },
-          ticketType: { select: { id: true, name: true, price: true } },
+          ticketType: { select: { id: true, name: true, price: true, category: true } },
         },
         orderBy: { purchaseDate: "desc" },
       },

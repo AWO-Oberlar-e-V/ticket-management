@@ -40,11 +40,13 @@ type Ticket = {
     isMember: boolean;
     mobilityAid: string;
     emergencyContact: string;
+    parentId?: string | null;
   };
   ticketType: {
     id: string;
     name: string;
     price: number;
+    category?: string;
   };
 };
 
@@ -274,15 +276,6 @@ export function exportEventToPDF(
       groups.get(key)?.items.push(item);
     }
 
-    // Widths in order; the quantity column is dropped for bus tours.
-    // Columns size to their content and text is never wrapped; a value too long
-    // for its column is shortened with "…" instead of breaking the line.
-    const columnStyles: Record<number, { cellWidth: "auto" }> = {};
-    const columnCount = showQuantity ? 7 : 6;
-    for (let i = 0; i < columnCount; i++) {
-      columnStyles[i] = { cellWidth: "auto" };
-    }
-
     for (const group of groups.values()) {
       const ticketCount = group.items.reduce(
         (sum, item) => sum + item.ticket.quantity,
@@ -297,13 +290,16 @@ export function exportEventToPDF(
       doc.text(`${group.name} (${ticketCount} Tickets)`, 14, yPosition);
       yPosition += 4;
 
+      // Child tickets carry no mobility aid.
+      const showMobility = group.items.some(({ ticket }) => ticket.ticketType.category !== "child");
+
       const head = [
         "Nr.",
         "Kunde",
         ...(showQuantity ? ["Anzahl"] : []),
         "Handynummer",
         "Notfallkontakt",
-        "Mobilitätshilfe",
+        ...(showMobility ? ["Mobilitätshilfe"] : []),
         "Status",
         "Zahlung",
       ];
@@ -313,10 +309,20 @@ export function exportEventToPDF(
         ...(showQuantity ? [`${ticket.quantity}x`] : []),
         ticket.customer.phone,
         ticket.customer.emergencyContact?.trim() || "-",
-        MOBILITY_AID_LABELS[ticket.customer.mobilityAid as mobility_aid] ?? "-",
+        ...(showMobility
+          ? [
+              ticket.customer.parentId
+                ? "-"
+                : (MOBILITY_AID_LABELS[ticket.customer.mobilityAid as mobility_aid] ?? "-"),
+            ]
+          : []),
         ticket.status === "rückgabe" ? "Rückgabe" : "Aktiv",
         formatPayment(ticket.paymentStatus, ticket.paymentMethod),
       ]);
+
+      // Columns size to their content and text is never wrapped; a value too long
+      // for its column is shortened with "…" instead of breaking the line.
+      const columnStyles = Object.fromEntries(head.map((_, i) => [i, { cellWidth: "auto" as const }]));
 
       autoTable(doc, {
         startY: yPosition,

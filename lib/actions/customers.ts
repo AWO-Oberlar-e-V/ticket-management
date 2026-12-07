@@ -181,6 +181,25 @@ export const updateCustomer = async (customerId: string, data: z.infer<typeof cr
 	}
 };
 
+/** A grown-up child becomes a customer of its own; tickets stay with the person. */
+export const makeIndependentCustomer = async (childId: string) => {
+	try {
+		const child = await prisma.customer.findUnique({
+			where: { id: childId },
+			select: { parentId: true, birthDate: true },
+		});
+		if (!child?.parentId || !child.birthDate || !isGrownUp(child.birthDate)) {
+			return { success: false, error: "Das geht erst ab 18 Jahren." };
+		}
+		await prisma.customer.update({ where: { id: childId }, data: { parentId: null } });
+		revalidatePath("/kunden", "layout");
+		return { success: true };
+	} catch (error) {
+		console.error("Error making child independent:", error);
+		return { success: false, error: "Fehler beim Anlegen des eigenständigen Kunden." };
+	}
+};
+
 /** A child's own data: name and birth date. */
 export const updateChild = async (childId: string, data: ChildInput) => {
 	try {

@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
 import { isGrownUp } from "@/lib/age";
-import { createCustomer, updateCustomer, updateChild } from "@/lib/actions/customers";
+import { makeIndependentCustomer, createCustomer, updateCustomer, updateChild } from "@/lib/actions/customers";
 import type { Customer } from "@/lib/generated/prisma";
 import { childSchema, createCustomerSchema } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
@@ -161,6 +161,23 @@ function AdultForm({
   });
   const childFields = useFieldArray({ control: form.control, name: "children" });
 
+  // Takes effect at once, so it asks for a second click.
+  const [confirmChildId, setConfirmChildId] = useState<string>();
+  const makeIndependent = async (childId: string, index: number) => {
+    if (confirmChildId !== childId) {
+      setConfirmChildId(childId);
+      return;
+    }
+    const result = await makeIndependentCustomer(childId);
+    if (result.success) {
+      childFields.remove(index);
+      toast.success("Als eigenständiger Kunde angelegt");
+    } else {
+      toast.error(result.error || "Ein Fehler ist aufgetreten");
+    }
+    setConfirmChildId(undefined);
+  };
+
   const onSubmit = async (data: z.infer<typeof createCustomerSchema>) => {
     setIsSubmitting(true);
 
@@ -286,9 +303,21 @@ function AdultForm({
               {field.childId && field.birthDate && isGrownUp(field.birthDate) && (
                 <p className="text-sm text-muted-foreground">18 Jahre alt: inaktiv und nicht mehr auswählbar.</p>
               )}
-              <Button type="button" variant="ghost" size="sm" onClick={() => childFields.remove(index)}>
-                Kind entfernen
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" variant="ghost" size="sm" onClick={() => childFields.remove(index)}>
+                  Kind entfernen
+                </Button>
+                {field.childId && field.birthDate && isGrownUp(field.birthDate) && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => makeIndependent(field.childId as string, index)}
+                  >
+                    {confirmChildId === field.childId ? "Wirklich anlegen?" : "Als eigenständigen Kunden anlegen"}
+                  </Button>
+                )}
+              </div>
             </div>
           ))}
         </section>
