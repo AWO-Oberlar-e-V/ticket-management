@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus, Trash2 } from "lucide-react";
+import { Bus, CalendarDays, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -52,6 +52,8 @@ export default function CreateEventForm({ onSuccessAction: setOpen }: { onSucces
 		setIsSubmitting(false);
 	};
 
+	const isBus = form.watch("bus");
+
 	const addTicketType = () => {
 		append({ name: "", price: "" });
 	};
@@ -62,6 +64,25 @@ export default function CreateEventForm({ onSuccessAction: setOpen }: { onSucces
 				<DialogTitle>Neue Veranstaltung erstellen</DialogTitle>
 			</DialogHeader>
 			<form onSubmit={form.handleSubmit(onSubmit)}>
+				<fieldset className="mb-6 grid grid-cols-2 gap-3">
+					<legend className="sr-only">Art der Veranstaltung</legend>
+					{[
+						{ bus: true, label: "Bustour", Icon: Bus },
+						{ bus: false, label: "Andere Veranstaltung", Icon: CalendarDays },
+					].map(({ bus, label, Icon }) => (
+						<Button
+							key={label}
+							type="button"
+							variant={isBus === bus ? "default" : "outline"}
+							aria-pressed={isBus === bus}
+							onClick={() => form.setValue("bus", bus)}
+							className="h-24 flex-col gap-2 whitespace-normal"
+						>
+							<Icon className="size-8" />
+							{label}
+						</Button>
+					))}
+				</fieldset>
 				<FieldGroup>
 					<FormField
 						control={form.control}
@@ -100,7 +121,6 @@ export default function CreateEventForm({ onSuccessAction: setOpen }: { onSucces
 							min: "1",
 						}}
 					/>
-					<FormField control={form.control} name="bus" label="Busfahrt" type="checkbox" />
 				</FieldGroup>
 
 				<Separator className="my-6" />

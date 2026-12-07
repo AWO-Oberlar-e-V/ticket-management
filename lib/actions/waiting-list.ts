@@ -6,6 +6,17 @@ import { getCurrentUserName } from "@/lib/auth";
 import prisma from "@/prisma/client";
 import { addToWaitingListSchema, updateWaitingListSchema } from "@/lib/schemas";
 
+/** Bus tours: one ticket per person, so an entry asks for exactly one. */
+const busRuleError = async (
+	eventId: string,
+	ticketTypes: { requestedTickets: number }[],
+): Promise<string | null> => {
+	const event = await prisma.event.findUnique({ where: { id: eventId }, select: { bus: true } });
+	if (!event?.bus) return null;
+	const total = ticketTypes.reduce((sum, t) => sum + t.requestedTickets, 0);
+	return total > 1 ? "Bei Busfahrten gibt es nur 1 Ticket pro Person" : null;
+};
+
 export const addToWaitingList = async (data: z.infer<typeof addToWaitingListSchema>) => {
 	try {
 		// Validate input
@@ -26,6 +37,20 @@ export const addToWaitingList = async (data: z.infer<typeof addToWaitingListSche
 				success: false,
 				error: "Kunde steht bereits auf der Warteliste",
 			};
+		}
+
+		const ruleError = await busRuleError(validated.eventId, validated.ticketTypes);
+		if (ruleError) return { success: false, error: ruleError };
+
+		const event = await prisma.event.findUnique({
+			where: { id: validated.eventId },
+			select: { bus: true },
+		});
+		if (event?.bus) {
+			const held = await prisma.ticket.findFirst({
+				where: { eventId: validated.eventId, customerId: validated.customerId },
+			});
+			if (held) return { success: false, error: "Dieser Kunde hat bereits ein Ticket für diese Busfahrt" };
 		}
 
 		// Add to waiting list with ticket types.
@@ -92,6 +117,9 @@ export const updateWaitingListEntry = async (data: z.infer<typeof updateWaitingL
 	try {
 		// Validate input
 		const validated = updateWaitingListSchema.parse(data);
+
+		const ruleError = await busRuleError(validated.eventId, validated.ticketTypes);
+		if (ruleError) return { success: false, error: ruleError };
 
 		// Delete existing ticket types and create new ones in a transaction
 		await prisma.$transaction([

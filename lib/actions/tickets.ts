@@ -209,12 +209,12 @@ export const sellTicket = async (data: z.infer<typeof sellTicketSchema>) => {
 
     // 4. Business rule: Check if bus tour and customer already has ticket
     if (event.bus) {
+      if (validated.quantity > 1) {
+        return { success: false, error: "Bei Busfahrten gibt es nur 1 Ticket pro Person" };
+      }
+      // Any ticket counts, also one in return: it can become active again.
       const existingTicket = await prisma.ticket.findFirst({
-        where: {
-          eventId: validated.eventId,
-          customerId: validated.customerId,
-          status: "active",
-        },
+        where: { eventId: validated.eventId, customerId: validated.customerId },
       });
 
       if (existingTicket) {
@@ -294,14 +294,16 @@ export const updateSoldTicketAction = async (data: {
 
     // Bus tour constraint: new customer must not already have a different active ticket
     if (event.bus) {
-      const existingTicket = await prisma.ticket.findFirst({
-        where: {
-          eventId: validated.eventId,
-          customerId: validated.customerId,
-          status: "active",
-          id: { not: validated.ticketId },
-        },
+      const current = await prisma.ticket.findUnique({
+        where: { id: validated.ticketId },
+        select: { customerId: true },
       });
+      const existingTicket =
+        current?.customerId === validated.customerId
+          ? null
+          : await prisma.ticket.findFirst({
+              where: { eventId: validated.eventId, customerId: validated.customerId },
+            });
       if (existingTicket) {
         return {
           success: false,
@@ -563,6 +565,20 @@ export const completeTicketRefund = async (data: {
       };
     }
 
+    // Bus tours: one ticket per person.
+    const eventInfo = await prisma.event.findUnique({
+      where: { id: data.eventId },
+      select: { bus: true },
+    });
+    if (eventInfo?.bus) {
+      const held = await prisma.ticket.findFirst({
+        where: { eventId: data.eventId, customerId: data.waitingListCustomerId },
+      });
+      if (held) {
+        return { success: false, error: "Dieser Kunde hat bereits ein Ticket für diese Busfahrt" };
+      }
+    }
+
     // Calculate total requested tickets across all types
     const totalRequested = waitingListEntry.waitingListTicketTypes.reduce(
       (sum, wltt) => sum + wltt.requestedTickets,
@@ -640,7 +656,8 @@ export const completeTicketRefund = async (data: {
     ];
 
     // Handle partial fulfillment: reduce total by 1 ticket
-    if (totalRequested > 1) {
+    // On a bus tour one ticket satisfies the entry.
+    if (totalRequested > 1 && !eventInfo?.bus) {
       // Reduce the assigned ticket type
       if (ticketTypeToAssign.requestedTickets > 1) {
         // Reduce quantity by 1
@@ -718,14 +735,33 @@ export const completeTicketRefunds = async (data: {
       },
     });
 
+    // Bus tours: one ticket per person, and none for someone who already has one.
+    const eventInfo = await prisma.event.findUnique({
+      where: { id: data.eventId },
+      select: { bus: true },
+    });
+    const holders = new Set<string>();
+    if (eventInfo?.bus) {
+      const held = await prisma.ticket.findMany({
+        where: { eventId: data.eventId, customerId: { in: data.waitingListCustomerIds } },
+        select: { customerId: true },
+      });
+      for (const ticket of held) holders.add(ticket.customerId);
+    }
+
     // Calculate total requested tickets across all types for each entry
-    const entriesWithTotals = waitingListEntries.map((entry) => ({
-      ...entry,
-      totalRequested: entry.waitingListTicketTypes.reduce(
-        (sum, wltt) => sum + wltt.requestedTickets,
-        0,
-      ),
-    }));
+    const entriesWithTotals = waitingListEntries
+      .filter((entry) => !holders.has(entry.customerId))
+      .map((entry) => ({
+        ...entry,
+        totalRequested: eventInfo?.bus
+          ? 1
+          : entry.waitingListTicketTypes.reduce((sum, wltt) => sum + wltt.requestedTickets, 0),
+      }));
+
+    if (entriesWithTotals.length === 0) {
+      return { success: false, error: "Keiner der ausgewählten Kunden kann ein Ticket erhalten" };
+    }
 
     // Calculate grand total requested
     const totalRequested = entriesWithTotals.reduce(

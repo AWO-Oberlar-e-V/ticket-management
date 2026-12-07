@@ -142,7 +142,7 @@ export default function AddToWaitingListForm({
 								requestedTickets: 1,
 							})
 						}
-						disabled={isLoading || fields.length >= ticketTypes.length}
+						disabled={isLoading || isBusTour || fields.length >= ticketTypes.length}
 					>
 						<Plus className="h-4 w-4 mr-1" />
 						Hinzufügen

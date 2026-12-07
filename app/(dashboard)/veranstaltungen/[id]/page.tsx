@@ -27,6 +27,19 @@ export default async function Page({
     return <div>Event not found</div>;
   }
 
+  // Bus tours: for refunds only offer people without a ticket, one each.
+  const ticketHolders = new Set(event.tickets.map((t) => t.customer.id));
+  const refundWaitingList = event.bus
+    ? event.waitingLists
+        .filter((entry) => !ticketHolders.has(entry.customer.id))
+        .map((entry) => ({
+          ...entry,
+          waitingListTicketTypes: entry.waitingListTicketTypes
+            .slice(0, 1)
+            .map((wlt) => ({ ...wlt, requestedTickets: 1 })),
+        }))
+    : event.waitingLists;
+
   const ticketTypes = [...event.ticketTypes].sort((a, b) => a.order - b.order);
 
   return (
@@ -111,7 +124,7 @@ export default async function Page({
           eventId={event.id}
           eventTitle={event.title}
           eventDate={event.date}
-          waitingList={event.waitingLists}
+          waitingList={refundWaitingList}
           isBusTour={event.bus}
           ticketTypes={event.ticketTypes}
           isAdmin={admin}

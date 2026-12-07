@@ -132,12 +132,8 @@ export default function EditEventForm({
             type="input"
             inputProps={{ placeholder: "Veranstaltungsort" }}
           />
-          <FormField
-            control={form.control}
-            name="bus"
-            label="Busfahrt"
-            type="checkbox"
-          />
+          {/* A normal event can never become a bus tour, so the box only exists for bus tours. */}
+          {event.bus && <FormField control={form.control} name="bus" label="Busfahrt" type="checkbox" />}
           {isAdmin && (
             <FormField
               control={form.control}

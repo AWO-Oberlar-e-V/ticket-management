@@ -189,6 +189,14 @@ export const updateEvent = async (
   try {
     const validatedData = updateEventSchema.parse(data);
 
+    const existing = await prisma.event.findUnique({
+      where: { id: eventId },
+      select: { bus: true },
+    });
+    if (existing && !existing.bus && validatedData.bus) {
+      return { success: false, error: "Eine Veranstaltung kann nicht nachträglich zur Bustour werden." };
+    }
+
     const updatedEvent = await prisma.event.update({
       where: { id: eventId },
       data: {

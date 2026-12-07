@@ -213,7 +213,7 @@ export async function updateUser(
 
   const current = await prisma.user.findUnique({
     where: { id },
-    select: { role: true, banned: true },
+    select: { role: true, banned: true, username: true, email: true },
   });
   if (!current) return { success: false, error: "Benutzer nicht gefunden." };
 
@@ -246,9 +246,12 @@ export async function updateUser(
         userId: id,
         data: {
           name: valid.name,
-          email: valid.email,
-          username: valid.username,
-          displayUsername: input.username.trim(),
+          // Better Auth reports an unchanged username as "already taken", so
+          // username and e-mail are only sent when they really change.
+          ...(valid.email !== current.email ? { email: valid.email } : {}),
+          ...(valid.username !== current.username
+            ? { username: valid.username, displayUsername: input.username.trim() }
+            : {}),
         },
       },
     });

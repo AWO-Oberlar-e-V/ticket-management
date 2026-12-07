@@ -155,7 +155,7 @@ export function CustomerForm({
           <FormField
             control={form.control}
             name="isMember"
-            label="Mitgliedschaft in der AWO Oberlar"
+            label="Mitgliedschaft in der AWO"
             type="checkbox"
           />
         </FieldGroup>
