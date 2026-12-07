@@ -1,4 +1,5 @@
 import { ArrowLeft, Badge, CalendarIcon, EuroIcon, Mail, Siren, Smartphone, User } from "lucide-react";
+import { isInactive } from "@/lib/age";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CustomerDialog } from "@/components/customer/customer-dialog";
@@ -51,7 +52,7 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
             </h1>
             {customer.parent && (
               <p className="mt-1 text-sm">
-                Kind
+                {isInactive(customer) ? "Inaktiv (18+)" : "Kind"}
                 {customer.birthDate && `, geb. ${customer.birthDate.toLocaleDateString("de-DE", { timeZone: "UTC" })}`}
                 {", Erwachsener: "}
                 <Link href={`/kunden/${customer.parent.id}`} className="underline">
@@ -69,6 +70,7 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
                       {child.firstName} {child.lastName}
                     </Link>
                     {child.birthDate && ` (geb. ${child.birthDate.toLocaleDateString("de-DE", { timeZone: "UTC" })})`}
+                    {isInactive(child) && <span className="text-muted-foreground"> – inaktiv</span>}
                   </span>
                 ))}
               </p>

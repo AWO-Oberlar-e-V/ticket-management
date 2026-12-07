@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import type * as z from "zod";
 import { getCurrentUserName } from "@/lib/auth";
 import { busCategoryError } from "@/lib/bus-category-rule";
+import { inactiveChildError } from "@/lib/inactive-child-rule";
 import prisma from "@/prisma/client";
 import { addToWaitingListSchema, updateWaitingListSchema } from "@/lib/schemas";
 
@@ -51,6 +52,7 @@ export const addToWaitingList = async (data: z.infer<typeof addToWaitingListSche
 		}
 
 		const ruleError =
+			(await inactiveChildError(validated.customerId)) ??
 			(await busRuleError(validated.eventId, validated.ticketTypes)) ??
 			(await childRuleError(validated.customerId, validated.ticketTypes)) ??
 			(await busCategoryError(validated.eventId, validated.customerId, validated.ticketTypes.map((t) => t.ticketTypeId)));

@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
+import { isGrownUp } from "@/lib/age";
 import { createCustomer, updateCustomer, updateChild } from "@/lib/actions/customers";
 import type { Customer } from "@/lib/generated/prisma";
 import { childSchema, createCustomerSchema } from "@/lib/schemas";
@@ -28,6 +29,14 @@ const isoDate = (date: Date | string | null | undefined) =>
  * quick creation during a ticket sale or a waiting-list entry, so all places
  * ask for the same fields.
  */
+/** The earliest birth date a child may have today. */
+const youngestAdultDate = () => {
+  const date = new Date();
+  date.setFullYear(date.getFullYear() - 18);
+  date.setDate(date.getDate() + 1);
+  return isoDate(date);
+};
+
 /** Edit window for a child: only name and birth date, the rest comes from the adult. */
 function ChildForm({
   customer,
@@ -270,8 +279,13 @@ function AdultForm({
                 name={`children.${index}.birthDate`}
                 label="Geburtsdatum"
                 type="input"
-                inputProps={{ type: "date" }}
+                inputProps={
+                  field.childId ? { type: "date" } : { type: "date", min: youngestAdultDate(), max: isoDate(new Date()) }
+                }
               />
+              {field.childId && field.birthDate && isGrownUp(field.birthDate) && (
+                <p className="text-sm text-muted-foreground">18 Jahre alt: inaktiv und nicht mehr auswählbar.</p>
+              )}
               <Button type="button" variant="ghost" size="sm" onClick={() => childFields.remove(index)}>
                 Kind entfernen
               </Button>

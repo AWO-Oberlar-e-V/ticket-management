@@ -1,5 +1,6 @@
 "use client";
 
+import { isInactive } from "@/lib/age";
 import {
   type ColumnDef,
   type ColumnFiltersState,
@@ -71,7 +72,11 @@ function getColumns(isAdmin: boolean): ColumnDef<Customer>[] {
         <Link href={`/kunden/${row.original.id}`} className="font-medium hover:underline">
           {row.original.firstName} {row.original.lastName}
           {row.original.parentId && (
-            <span className="ml-2 rounded-full border px-2 py-0.5 text-xs font-normal">Kind</span>
+            <span
+              className={`ml-2 rounded-full border px-2 py-0.5 text-xs font-normal ${isInactive(row.original) ? "text-muted-foreground" : ""}`}
+            >
+              {isInactive(row.original) ? "Inaktiv (18+)" : "Kind"}
+            </span>
           )}
         </Link>
       ),

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type * as z from "zod";
+import { isGrownUp } from "@/lib/age";
 import type { mobility_aid } from "@/lib/generated/prisma";
 import { childSchema, createCustomerSchema } from "@/lib/schemas";
 import prisma from "@/prisma/client";
@@ -84,6 +85,18 @@ const childData = (child: ChildInput) => ({
 const childConflict = async (children: ChildInput[]): Promise<string | null> => {
 	const seen = new Set<string>();
 	for (const child of children) {
+		// An existing child may have grown up; only new or changed dates are checked.
+		const stored = child.childId
+			? await prisma.customer.findUnique({ where: { id: child.childId }, select: { birthDate: true } })
+			: null;
+		if (stored?.birthDate?.toISOString().slice(0, 10) !== child.birthDate) {
+			if (new Date(child.birthDate) > new Date()) {
+				return "Das Geburtsdatum liegt in der Zukunft.";
+			}
+			if (isGrownUp(child.birthDate)) {
+				return `${child.firstName} ${child.lastName} ist schon 18 und kann nicht als Kind angelegt werden.`;
+			}
+		}
 		const key = `${child.firstName.toLowerCase()}|${child.lastName.toLowerCase()}|${child.birthDate}`;
 		const other = await prisma.customer.findFirst({
 			where: {

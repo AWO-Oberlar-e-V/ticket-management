@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { isInactive } from "@/lib/age";
 import { cn } from "@/lib/utils";
 
 type Customer = {
@@ -76,7 +77,9 @@ export function CustomerCombobox({
 					<CommandList>
 						<CommandEmpty>Kein Kunde gefunden.</CommandEmpty>
 						<CommandGroup>
-							{customers.map((customer) => (
+							{customers
+								.filter((customer) => !isInactive(customer))
+								.map((customer) => (
 								<CommandItem
 									key={customer.id}
 									value={`${describe(customer)} ${customer.phone} ${customer.id}`}

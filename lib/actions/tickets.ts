@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import type * as z from "zod";
 import { getCurrentUserName, isAdmin } from "@/lib/auth";
 import { busCategoryError } from "@/lib/bus-category-rule";
+import { inactiveChildError } from "@/lib/inactive-child-rule";
 import { reserveTicketNumbers } from "@/lib/ticket-numbers";
 import prisma from "@/prisma/client";
 import type { Prisma, payment_method } from "../generated/prisma";
@@ -221,6 +222,9 @@ export const sellTicket = async (data: z.infer<typeof sellTicketSchema>) => {
       return { success: false, error: "Für ein Kind gibt es 1 Ticket" };
     }
 
+    const inactiveError = await inactiveChildError(validated.customerId);
+    if (inactiveError) return { success: false, error: inactiveError };
+
     const categoryError = await busCategoryError(validated.eventId, validated.customerId, [validated.ticketTypeId]);
     if (categoryError) return { success: false, error: categoryError };
 
@@ -314,6 +318,15 @@ export const updateSoldTicketAction = async (data: {
       select: { bus: true },
     });
     if (!event) return { success: false, error: "Event nicht gefunden" };
+
+    const holder = await prisma.ticket.findUnique({
+      where: { id: validated.ticketId },
+      select: { customerId: true },
+    });
+    if (holder?.customerId !== validated.customerId) {
+      const inactiveError = await inactiveChildError(validated.customerId);
+      if (inactiveError) return { success: false, error: inactiveError };
+    }
 
     // Bus tour constraint: new customer must not already have a different active ticket
     if (event.bus) {
@@ -629,6 +642,9 @@ export const completeTicketRefund = async (data: {
       return { success: false, error: "Tickettyp nicht gefunden" };
     }
 
+    const inactiveError = await inactiveChildError(data.waitingListCustomerId);
+    if (inactiveError) return { success: false, error: inactiveError };
+
     const categoryError = await busCategoryError(data.eventId, data.waitingListCustomerId, [newTicketType.id]);
     if (categoryError) return { success: false, error: categoryError };
 
@@ -766,7 +782,10 @@ export const completeTicketRefunds = async (data: {
     const misfits = new Set<string>();
     for (const entry of waitingListEntries) {
       const requested = entry.waitingListTicketTypes.map((wltt) => wltt.ticketTypeId);
-      if (await busCategoryError(data.eventId, entry.customerId, requested)) misfits.add(entry.customerId);
+      const blocked =
+        (await inactiveChildError(entry.customerId)) ??
+        (await busCategoryError(data.eventId, entry.customerId, requested));
+      if (blocked) misfits.add(entry.customerId);
     }
 
     // Calculate total requested tickets across all types for each entry
