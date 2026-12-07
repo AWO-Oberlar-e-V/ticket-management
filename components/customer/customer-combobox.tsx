@@ -54,23 +54,23 @@ export function CustomerCombobox({
 					variant="outline"
 					role="combobox"
 					aria-expanded={open}
-					className="w-full justify-between"
+					className="w-full min-w-0 justify-between"
 					disabled={disabled}
 				>
-					<span className="truncate">
-						{selectedCustomer ? (
-							<span className="flex items-center gap-2">
+					{selectedCustomer ? (
+						<span className="flex min-w-0 items-center gap-2">
+							<span className="truncate" title={describe(selectedCustomer)}>
 								{describe(selectedCustomer)}
-								{selectedCustomer.isMember && <Badge variant="secondary">Mitglied</Badge>}
 							</span>
-						) : (
-							placeholder
-						)}
-					</span>
+							{selectedCustomer.isMember && <Badge variant="secondary">Mitglied</Badge>}
+						</span>
+					) : (
+						<span className="truncate">{placeholder}</span>
+					)}
 					<ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
 				</Button>
 			</PopoverTrigger>
-			<PopoverContent className="w-[400px] p-0">
+			<PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
 				<Command>
 					<CommandInput placeholder="Kunde suchen..." />
 					<CommandList>
@@ -86,7 +86,7 @@ export function CustomerCombobox({
 									}}
 								>
 									<Check className={cn("mr-2 h-4 w-4", value === customer.id ? "opacity-100" : "opacity-0")} />
-									<span className="flex items-center gap-2">
+									<span className="flex min-w-0 flex-wrap items-center gap-2">
 										{describe(customer)}
 										{customer.isMember && <Badge variant="secondary">Mitglied</Badge>}
 									</span>

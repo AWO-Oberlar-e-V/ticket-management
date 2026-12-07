@@ -87,7 +87,7 @@ export default function EditSoldTicketForm({ ticket, ticketTypes, onSuccessActio
 			<DialogHeader>
 				<DialogTitle>Ticket bearbeiten</DialogTitle>
 			</DialogHeader>
-			<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-2">
+			<form onSubmit={form.handleSubmit(onSubmit)} className="min-w-0 space-y-4 py-2">
 				<Controller
 					control={form.control}
 					name="customerId"
