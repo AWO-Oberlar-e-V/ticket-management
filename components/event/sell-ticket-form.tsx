@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { getCustomersForCombobox } from "@/lib/actions/customers";
 import { sellTicket } from "@/lib/actions/tickets";
 import { sellTicketSchema } from "@/lib/schemas";
+import { typesFor } from "@/lib/ticket-category";
 
 type Customer = {
   id: string;
@@ -82,7 +83,7 @@ export default function SellTicketForm({ event, onSuccessAction }: SellTicketFor
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
       .find((t) => t.category === category);
     if (match) form.setValue("ticketTypeId", match.id, { shouldValidate: true });
-    else if (event.ticketTypes.length > 1) form.setValue("ticketTypeId", "");
+    else if (event.bus || event.ticketTypes.length > 1) form.setValue("ticketTypeId", "");
   };
 
   const form = useForm<z.infer<typeof sellTicketSchema>>({
@@ -101,8 +102,12 @@ export default function SellTicketForm({ event, onSuccessAction }: SellTicketFor
   const selectedTicketTypeId = form.watch("ticketTypeId");
   const quantity = form.watch("quantity");
   const selectedCustomerId = form.watch("customerId");
-  const isChild = Boolean(customers.find((c) => c.id === selectedCustomerId)?.parentId);
-  const hasChildType = event.ticketTypes.some((t) => t.category === "child");
+  const buyer = customers.find((c) => c.id === selectedCustomerId);
+  const isChild = Boolean(buyer?.parentId);
+  // On a bus tour only the types for this person are offered.
+  const offeredTypes = typesFor(event.bus, buyer, event.ticketTypes);
+  const missingType =
+    buyer && (event.bus || isChild) && !event.ticketTypes.some((t) => t.category === (isChild ? "child" : "adult"));
 
   const selectedTicketType = event.ticketTypes.find((t) => t.id === selectedTicketTypeId);
   const totalPrice = selectedTicketType ? selectedTicketType.price * quantity : 0;
@@ -171,15 +176,15 @@ export default function SellTicketForm({ event, onSuccessAction }: SellTicketFor
                 <SelectValue placeholder="Tickettyp auswählen" />
               </SelectTrigger>
               <SelectContent>
-                {event.ticketTypes.map((ticketType) => (
+                {offeredTypes.map((ticketType) => (
                   <SelectItem key={ticketType.id} value={ticketType.id}>
                     {ticketType.name} - {ticketType.price.toFixed(2)}€
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            {isChild && !hasChildType && (
-              <FieldDescription>Es gibt keinen Tickettyp der Kategorie „Kind“.</FieldDescription>
+            {missingType && (
+              <FieldDescription>Es gibt keinen Tickettyp der Kategorie „{isChild ? "Kind" : "Erwachsene"}“.</FieldDescription>
             )}
             {fieldState.invalid && <FieldError>{fieldState.error?.message}</FieldError>}
           </Field>

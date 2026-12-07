@@ -12,11 +12,13 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { updateWaitingListEntry } from "@/lib/actions/waiting-list";
 import { updateWaitingListSchema } from "@/lib/schemas";
+import { typesFor } from "@/lib/ticket-category";
 
 type TicketType = {
 	id: string;
 	name: string;
 	price: number;
+	category?: string;
 };
 
 type CurrentTicketType = {
@@ -30,6 +32,7 @@ interface EditWaitingListFormProps {
 	currentTicketTypes: CurrentTicketType[];
 	isBusTour: boolean;
 	customerName: string;
+	customerParentId?: string | null;
 	ticketTypes: TicketType[];
 	onSuccessAction?: (open: boolean) => void;
 }
@@ -40,6 +43,7 @@ export default function EditWaitingListForm({
 	currentTicketTypes,
 	isBusTour,
 	customerName,
+	customerParentId,
 	ticketTypes,
 	onSuccessAction,
 }: EditWaitingListFormProps) {
@@ -81,7 +85,7 @@ export default function EditWaitingListForm({
 	// Get available ticket types (not already selected)
 	const getAvailableTicketTypes = (currentIndex: number) => {
 		const selectedIds = form.watch("ticketTypes")?.map((tt, idx) => (idx !== currentIndex ? tt.ticketTypeId : null)) || [];
-		return ticketTypes.filter((tt) => !selectedIds.includes(tt.id));
+		return typesFor(isBusTour, { parentId: customerParentId }, ticketTypes).filter((tt) => !selectedIds.includes(tt.id));
 	};
 
 	return (

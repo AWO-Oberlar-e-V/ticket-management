@@ -32,6 +32,7 @@ export const getEventById = async (eventId: string) => {
         include: {
           customer: {
             select: {
+              parentId: true,
               id: true,
               firstName: true,
               lastName: true,

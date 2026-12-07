@@ -8,6 +8,7 @@ type TicketType = {
 	id: string;
 	name: string;
 	price: number;
+	category?: string;
 };
 
 type CurrentTicketType = {
@@ -21,6 +22,7 @@ interface EditWaitingListDialogProps {
 	currentTicketTypes: CurrentTicketType[];
 	isBusTour: boolean;
 	customerName: string;
+	customerParentId?: string | null;
 	ticketTypes: TicketType[];
 	children: React.ReactNode;
 }
@@ -31,6 +33,7 @@ export function EditWaitingListDialog({
 	currentTicketTypes,
 	isBusTour,
 	customerName,
+	customerParentId,
 	ticketTypes,
 	children,
 }: EditWaitingListDialogProps) {
@@ -50,6 +53,7 @@ export function EditWaitingListDialog({
 					currentTicketTypes={currentTicketTypes}
 					isBusTour={isBusTour}
 					customerName={customerName}
+					customerParentId={customerParentId}
 					ticketTypes={ticketTypes}
 					onSuccessAction={setOpen}
 				/>

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type * as z from "zod";
 import { getCurrentUserName, isAdmin } from "@/lib/auth";
+import { busCategoryError } from "@/lib/bus-category-rule";
 import { reserveTicketNumbers } from "@/lib/ticket-numbers";
 import prisma from "@/prisma/client";
 import type { Prisma, payment_method } from "../generated/prisma";
@@ -220,6 +221,9 @@ export const sellTicket = async (data: z.infer<typeof sellTicketSchema>) => {
       return { success: false, error: "Für ein Kind gibt es 1 Ticket" };
     }
 
+    const categoryError = await busCategoryError(validated.eventId, validated.customerId, [validated.ticketTypeId]);
+    if (categoryError) return { success: false, error: categoryError };
+
     // 4. Business rule: Check if bus tour and customer already has ticket
     if (event.bus) {
       if (validated.quantity > 1) {
@@ -317,6 +321,14 @@ export const updateSoldTicketAction = async (data: {
         where: { id: validated.ticketId },
         select: { customerId: true },
       });
+      const changed = await prisma.ticket.findFirst({
+        where: { id: validated.ticketId, customerId: validated.customerId, ticketTypeId: validated.ticketTypeId },
+      });
+      const categoryError = changed
+        ? null
+        : await busCategoryError(validated.eventId, validated.customerId, [validated.ticketTypeId]);
+      if (categoryError) return { success: false, error: categoryError };
+
       const existingTicket =
         current?.customerId === validated.customerId
           ? null
@@ -617,6 +629,9 @@ export const completeTicketRefund = async (data: {
       return { success: false, error: "Tickettyp nicht gefunden" };
     }
 
+    const categoryError = await busCategoryError(data.eventId, data.waitingListCustomerId, [newTicketType.id]);
+    if (categoryError) return { success: false, error: categoryError };
+
     // refundedBy is taken from the signed-in user, not the client, so it can't be spoofed.
     const refundedBy = await getCurrentUserName();
 
@@ -748,9 +763,15 @@ export const completeTicketRefunds = async (data: {
       for (const ticket of held) holders.add(ticket.customerId);
     }
 
+    const misfits = new Set<string>();
+    for (const entry of waitingListEntries) {
+      const requested = entry.waitingListTicketTypes.map((wltt) => wltt.ticketTypeId);
+      if (await busCategoryError(data.eventId, entry.customerId, requested)) misfits.add(entry.customerId);
+    }
+
     // Calculate total requested tickets across all types for each entry
     const entriesWithTotals = waitingListEntries
-      .filter((entry) => !holders.has(entry.customerId))
+      .filter((entry) => !holders.has(entry.customerId) && !misfits.has(entry.customerId))
       .map((entry) => ({
         ...entry,
         totalRequested: eventInfo?.bus

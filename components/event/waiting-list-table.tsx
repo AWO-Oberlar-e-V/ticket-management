@@ -58,6 +58,7 @@ type WaitingListEntry = {
   createdAt: Date;
   createdBy: string | null;
   customer: {
+    parentId?: string | null;
     id: string;
     firstName: string;
     lastName: string;
@@ -174,6 +175,7 @@ function ActionsCell({
             }))}
             isBusTour={isBusTour}
             customerName={`${entry.customer.firstName} ${entry.customer.lastName}`}
+            customerParentId={entry.customer.parentId}
             ticketTypes={ticketTypes}
           >
             <DropdownMenuItem onSelect={(e) => e.preventDefault()}>

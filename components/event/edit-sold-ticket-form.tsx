@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { getCustomersForCombobox } from "@/lib/actions/customers";
 import { updateSoldTicketAction } from "@/lib/actions/tickets";
 import { editSoldTicketSchema } from "@/lib/schemas";
+import { typesFor } from "@/lib/ticket-category";
 
 type Customer = {
 	id: string;
@@ -21,12 +22,14 @@ type Customer = {
 	lastName: string;
 	phone: string;
 	isMember: boolean;
+	parentId?: string | null;
 };
 
 type TicketType = {
 	id: string;
 	name: string;
 	price: number;
+	category?: string;
 };
 
 interface EditSoldTicketFormProps {
@@ -65,6 +68,24 @@ export default function EditSoldTicketForm({ ticket, ticketTypes, onSuccessActio
 	const selectedTicketTypeId = form.watch("ticketTypeId");
 	const selectedTicketType = ticketTypes.find((t) => t.id === selectedTicketTypeId);
 
+	const selectedCustomerId = form.watch("customerId");
+	const holder = customers.find((c) => c.id === selectedCustomerId);
+	// Bus tour: offer the types for this person, plus the one the ticket already has.
+	const fitting = typesFor(ticket.isBusTour, holder, ticketTypes);
+	const offeredTypes = ticketTypes.filter(
+		(t) => fitting.includes(t) || (selectedCustomerId === ticket.customerId && t.id === ticket.ticketTypeId),
+	);
+
+	const chooseCustomer = (customerId: string) => {
+		form.setValue("customerId", customerId);
+		const customer = customers.find((c) => c.id === customerId);
+		if (!ticket.isBusTour || !customer) return;
+		const allowed = typesFor(true, customer, ticketTypes);
+		if (!allowed.some((t) => t.id === form.getValues("ticketTypeId"))) {
+			form.setValue("ticketTypeId", allowed[0]?.id ?? "");
+		}
+	};
+
 	const onSubmit = async (data: z.infer<typeof editSoldTicketSchema>) => {
 		setIsLoading(true);
 		try {
@@ -97,7 +118,7 @@ export default function EditSoldTicketForm({ ticket, ticketTypes, onSuccessActio
 							<CustomerCombobox
 								customers={customers}
 								value={field.value}
-								onValueChange={field.onChange}
+								onValueChange={chooseCustomer}
 								disabled={isLoading}
 							/>
 							{fieldState.invalid && <FieldError>{fieldState.error?.message}</FieldError>}
@@ -116,7 +137,7 @@ export default function EditSoldTicketForm({ ticket, ticketTypes, onSuccessActio
 									<SelectValue placeholder="Tickettyp auswählen" />
 								</SelectTrigger>
 								<SelectContent>
-									{ticketTypes.map((ticketType) => (
+									{offeredTypes.map((ticketType) => (
 										<SelectItem key={ticketType.id} value={ticketType.id}>
 											{ticketType.name} - {ticketType.price.toFixed(2)}€
 										</SelectItem>

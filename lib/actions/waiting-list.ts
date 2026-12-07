@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type * as z from "zod";
 import { getCurrentUserName } from "@/lib/auth";
+import { busCategoryError } from "@/lib/bus-category-rule";
 import prisma from "@/prisma/client";
 import { addToWaitingListSchema, updateWaitingListSchema } from "@/lib/schemas";
 
@@ -51,7 +52,8 @@ export const addToWaitingList = async (data: z.infer<typeof addToWaitingListSche
 
 		const ruleError =
 			(await busRuleError(validated.eventId, validated.ticketTypes)) ??
-			(await childRuleError(validated.customerId, validated.ticketTypes));
+			(await childRuleError(validated.customerId, validated.ticketTypes)) ??
+			(await busCategoryError(validated.eventId, validated.customerId, validated.ticketTypes.map((t) => t.ticketTypeId)));
 		if (ruleError) return { success: false, error: ruleError };
 
 		const event = await prisma.event.findUnique({
@@ -136,7 +138,10 @@ export const updateWaitingListEntry = async (data: z.infer<typeof updateWaitingL
 		});
 		const ruleError =
 			(await busRuleError(validated.eventId, validated.ticketTypes)) ??
-			(entry ? await childRuleError(entry.customerId, validated.ticketTypes) : null);
+			(entry ? await childRuleError(entry.customerId, validated.ticketTypes) : null) ??
+			(entry
+				? await busCategoryError(validated.eventId, entry.customerId, validated.ticketTypes.map((t) => t.ticketTypeId))
+				: null);
 		if (ruleError) return { success: false, error: ruleError };
 
 		// Delete existing ticket types and create new ones in a transaction

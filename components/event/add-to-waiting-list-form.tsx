@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { getCustomersForCombobox } from "@/lib/actions/customers";
 import { addToWaitingList } from "@/lib/actions/waiting-list";
 import { addToWaitingListSchema } from "@/lib/schemas";
+import { typesFor } from "@/lib/ticket-category";
 
 type Customer = {
 	id: string;
@@ -100,7 +101,8 @@ export default function AddToWaitingListForm({
 	});
 
 	const selectedCustomerId = form.watch("customerId");
-	const isChild = Boolean(customers.find((c) => c.id === selectedCustomerId)?.parentId);
+	const selectedCustomer = customers.find((c) => c.id === selectedCustomerId);
+	const isChild = Boolean(selectedCustomer?.parentId);
 	const onePerPerson = isBusTour || isChild;
 
 	const onSubmit = async (data: z.infer<typeof addToWaitingListSchema>) => {
@@ -126,7 +128,7 @@ export default function AddToWaitingListForm({
 	// Get available ticket types (not already selected)
 	const getAvailableTicketTypes = (currentIndex: number) => {
 		const selectedIds = form.watch("ticketTypes")?.map((tt, idx) => (idx !== currentIndex ? tt.ticketTypeId : null)) || [];
-		return ticketTypes.filter((tt) => !selectedIds.includes(tt.id));
+		return typesFor(isBusTour, selectedCustomer, ticketTypes).filter((tt) => !selectedIds.includes(tt.id));
 	};
 
 	return (
