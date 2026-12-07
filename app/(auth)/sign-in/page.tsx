@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
+import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
@@ -149,6 +150,11 @@ export default function Page() {
               </FieldGroup>
             </FieldGroup>
           </form>
+          <p className="mt-4 text-center text-sm">
+            <Link href="/passwort-vergessen" className="underline">
+              Passwort vergessen?
+            </Link>
+          </p>
         </CardContent>
       </Card>
     </div>

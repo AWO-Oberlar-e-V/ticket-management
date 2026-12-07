@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 
 // Routes that work without a session.
-const PUBLIC_PREFIXES = ["/sign-in", "/api/auth", "/api/cleanup"];
+const PUBLIC_PREFIXES = ["/sign-in", "/passwort-vergessen", "/api/auth", "/api/cleanup"];
 const PASSWORD_CHANGE_PATH = "/passwort-aendern";
 
 function isPublic(pathname: string) {

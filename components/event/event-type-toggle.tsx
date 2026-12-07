@@ -17,9 +17,9 @@ export function EventTypeToggle({
   ];
 
   return (
-    <fieldset className="mb-6">
+    <fieldset className="mb-4">
       <legend className="sr-only">Art der Veranstaltung</legend>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="flex flex-wrap gap-2">
         {options.map(({ bus, label, Icon, disabled }) => (
           <Button
             key={label}
@@ -28,9 +28,9 @@ export function EventTypeToggle({
             aria-pressed={isBus === bus}
             disabled={disabled}
             onClick={() => onChange(bus)}
-            className="h-24 flex-col gap-2 whitespace-normal"
+            size="sm"
           >
-            <Icon className="size-8" />
+            <Icon className="size-4" />
             {label}
           </Button>
         ))}

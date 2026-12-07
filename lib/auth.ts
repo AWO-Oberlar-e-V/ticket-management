@@ -1,7 +1,8 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { admin, username } from "better-auth/plugins";
+import { admin, emailOTP, username } from "better-auth/plugins";
 import { headers } from "next/headers";
+import { sendMail } from "@/lib/mail";
 import prisma from "@/prisma/client";
 
 export const auth = betterAuth({
@@ -17,6 +18,10 @@ export const auth = betterAuth({
     maxPasswordLength: 128,
     // A password reset by an admin ends all sessions of that user.
     revokeSessionsOnPasswordReset: true,
+    // Someone who just chose a password by e-mail code does not have to change it again.
+    onPasswordReset: async ({ user }) => {
+      await prisma.user.update({ where: { id: user.id }, data: { mustChangePassword: false } });
+    },
   },
   user: {
     additionalFields: {
@@ -39,8 +44,21 @@ export const auth = betterAuth({
       // deliberately not tight: 20 sign-ins per 15 minutes per IP and path.
       "/sign-in/email": { window: 900, max: 20 },
       "/sign-in/username": { window: 900, max: 20 },
+      "/email-otp/request-password-reset": { window: 900, max: 5 },
+      "/email-otp/reset-password": { window: 900, max: 20 },
     },
   },
+  // The e-mail code plugin is only used to reset passwords. Everything else it
+  // offers, above all signing in with just a code, is switched off.
+  disabledPaths: [
+    "/sign-in/email-otp",
+    "/forget-password/email-otp",
+    "/email-otp/send-verification-otp",
+    "/email-otp/check-verification-otp",
+    "/email-otp/verify-email",
+    "/email-otp/request-email-change",
+    "/email-otp/change-email",
+  ],
   advanced: {
     ipAddress: {
       // Caddy sets X-Real-IP to the client address. X-Forwarded-For is built from
@@ -50,6 +68,22 @@ export const auth = betterAuth({
   },
   plugins: [
     username(),
+    emailOTP({
+      expiresIn: 600, // 10 minutes
+      otpLength: 6,
+      allowedAttempts: 3,
+      storeOTP: "hashed",
+      disableSignUp: true,
+      async sendVerificationOTP({ email, otp, type }) {
+        if (type !== "forget-password" || email.endsWith("@intern.invalid")) return;
+        // Not awaited, so the response time does not reveal whether the account exists.
+        void sendMail(
+          email,
+          "Ticketsystem AWO Oberlar: Passwort zurücksetzen",
+          `Dein Einmalcode lautet: ${otp}\n\nEr gilt 10 Minuten. Wenn du das Zurücksetzen nicht angefordert hast, ignoriere diese E-Mail.`,
+        ).catch((error) => console.error("Password reset mail failed:", error));
+      },
+    }),
     admin({
       defaultRole: "user",
       adminRoles: ["admin"],
