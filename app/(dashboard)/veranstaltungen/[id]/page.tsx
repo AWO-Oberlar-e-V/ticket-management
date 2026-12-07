@@ -106,7 +106,10 @@ export default async function Page({
                     key={type.id}
                     className="flex items-center justify-between px-3 py-2"
                   >
-                    <span className="font-medium">{type.name}</span>
+                    <span className="flex items-center gap-2 font-medium">
+                      {type.name}
+                      {type.category === "child" && <Badge variant="outline">Kind</Badge>}
+                    </span>
                     <span className="tabular-nums text-muted-foreground">
                       {type.price.toFixed(2)} €
                     </span>

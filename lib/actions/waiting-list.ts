@@ -17,6 +17,16 @@ const busRuleError = async (
 	return total > 1 ? "Bei Busfahrten gibt es nur 1 Ticket pro Person" : null;
 };
 
+/** A child is one person, so it waits for one ticket. */
+const childRuleError = async (
+	customerId: string,
+	ticketTypes: { requestedTickets: number }[],
+): Promise<string | null> => {
+	const customer = await prisma.customer.findUnique({ where: { id: customerId }, select: { parentId: true } });
+	const total = ticketTypes.reduce((sum, t) => sum + t.requestedTickets, 0);
+	return customer?.parentId && total > 1 ? "Für ein Kind gibt es nur 1 Ticket" : null;
+};
+
 export const addToWaitingList = async (data: z.infer<typeof addToWaitingListSchema>) => {
 	try {
 		// Validate input
@@ -39,7 +49,9 @@ export const addToWaitingList = async (data: z.infer<typeof addToWaitingListSche
 			};
 		}
 
-		const ruleError = await busRuleError(validated.eventId, validated.ticketTypes);
+		const ruleError =
+			(await busRuleError(validated.eventId, validated.ticketTypes)) ??
+			(await childRuleError(validated.customerId, validated.ticketTypes));
 		if (ruleError) return { success: false, error: ruleError };
 
 		const event = await prisma.event.findUnique({
@@ -118,7 +130,13 @@ export const updateWaitingListEntry = async (data: z.infer<typeof updateWaitingL
 		// Validate input
 		const validated = updateWaitingListSchema.parse(data);
 
-		const ruleError = await busRuleError(validated.eventId, validated.ticketTypes);
+		const entry = await prisma.waitingList.findUnique({
+			where: { id: validated.waitingListId },
+			select: { customerId: true },
+		});
+		const ruleError =
+			(await busRuleError(validated.eventId, validated.ticketTypes)) ??
+			(entry ? await childRuleError(entry.customerId, validated.ticketTypes) : null);
 		if (ruleError) return { success: false, error: ruleError };
 
 		// Delete existing ticket types and create new ones in a transaction

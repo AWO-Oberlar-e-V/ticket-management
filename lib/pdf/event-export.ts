@@ -24,6 +24,7 @@ type TicketType = {
 };
 
 type Ticket = {
+  ticketNumber: number | null;
   id: string;
   quantity: number;
   totalPrice: number;
@@ -48,6 +49,7 @@ type Ticket = {
 };
 
 type RefundedTicket = {
+  ticketNumber: number | null;
   id: string;
   totalPrice: number;
   status: string;
@@ -251,19 +253,16 @@ export function exportEventToPDF(
 
     // Sort tickets by purchase date to get ticket numbers
     // Secondary sort by ID ensures stable ordering for tickets with same purchaseDate (batch purchases)
-    const sortedTickets = [...event.tickets].sort((a, b) => {
-      const dateDiff =
-        new Date(a.purchaseDate).getTime() - new Date(b.purchaseDate).getTime();
-      if (dateDiff !== 0) return dateDiff;
-      return a.id.localeCompare(b.id);
-    });
+    const sortedTickets = [...event.tickets].sort(
+      (a, b) => (a.ticketNumber ?? 0) - (b.ticketNumber ?? 0),
+    );
 
     // One table per ticket type; the type is the heading, so no column for it.
     // Ticket numbers stay in purchase order across all groups.
     const showQuantity = !event.bus;
-    const numbered = sortedTickets.map((ticket, index) => ({
+    const numbered = sortedTickets.map((ticket) => ({
       ticket,
-      number: index + 1,
+      number: ticket.ticketNumber ?? 0,
     }));
 
     const groups = new Map<string, { name: string; items: typeof numbered }>();
@@ -408,8 +407,8 @@ export function exportEventToPDF(
       return a.id.localeCompare(b.id);
     });
 
-    const refundData = sortedRefunds.map((refund, index) => [
-      `#${index + 1}`,
+    const refundData = sortedRefunds.map((refund) => [
+      refund.ticketNumber ? `#${refund.ticketNumber}` : "-",
       `${refund.customer.firstName} ${refund.customer.lastName}`,
       refund.ticketType.name,
       formatPrice(refund.totalPrice),

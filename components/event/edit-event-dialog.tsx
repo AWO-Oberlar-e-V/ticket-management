@@ -19,6 +19,7 @@ type Event = {
     id: string;
     name: string;
     price: number;
+    category: string;
     eventId: string;
     order: number;
   }[];

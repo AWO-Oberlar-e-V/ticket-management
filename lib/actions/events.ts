@@ -86,6 +86,7 @@ export const getEventById = async (eventId: string) => {
       id: ticketType.id,
       name: ticketType.name,
       price: ticketType.price.valueOf(),
+      category: ticketType.category,
       eventId: ticketType.eventId,
       order: ticketType.order,
     })),
@@ -139,6 +140,7 @@ export const createEvent = async (data: z.infer<typeof createEventSchema>) => {
           create: validatedData.ticketTypes.map((ticketType) => ({
             name: ticketType.name,
             price: Number(ticketType.price),
+            category: ticketType.category,
           })),
         },
       },

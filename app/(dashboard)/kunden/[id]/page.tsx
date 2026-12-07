@@ -49,6 +49,30 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
             <h1 className="text-3xl font-bold tracking-tight">
               {customer.firstName} {customer.lastName}
             </h1>
+            {customer.parent && (
+              <p className="mt-1 text-sm">
+                Kind
+                {customer.birthDate && `, geb. ${customer.birthDate.toLocaleDateString("de-DE", { timeZone: "UTC" })}`}
+                {", Erwachsener: "}
+                <Link href={`/kunden/${customer.parent.id}`} className="underline">
+                  {customer.parent.firstName} {customer.parent.lastName}
+                </Link>
+              </p>
+            )}
+            {customer.children.length > 0 && (
+              <p className="mt-1 text-sm">
+                Kinder:{" "}
+                {customer.children.map((child, index) => (
+                  <span key={child.id}>
+                    {index > 0 && ", "}
+                    <Link href={`/kunden/${child.id}`} className="underline">
+                      {child.firstName} {child.lastName}
+                    </Link>
+                    {child.birthDate && ` (geb. ${child.birthDate.toLocaleDateString("de-DE", { timeZone: "UTC" })})`}
+                  </span>
+                ))}
+              </p>
+            )}
             <div className="flex items-center gap-4 mt-2 text-muted-foreground">
               <div className="flex items-center gap-1">
                 <Mail className="h-4 w-4" />

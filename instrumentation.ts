@@ -3,6 +3,8 @@ export async function register() {
   const { ensureInitialAdmin } = await import("@/lib/bootstrap-admin");
   try {
     await ensureInitialAdmin();
+    const { backfillTicketNumbers } = await import("@/lib/ticket-numbers");
+    await backfillTicketNumbers();
   } catch (error) {
     console.error("Initialer Admin konnte nicht angelegt werden:", error);
   }

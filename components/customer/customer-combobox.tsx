@@ -14,7 +14,19 @@ type Customer = {
 	lastName: string;
 	phone: string;
 	isMember: boolean;
+	parentId?: string | null;
+	birthDate?: Date | string | null;
+	parent?: { firstName: string; lastName: string } | null;
 };
+
+/** Children are told apart by birth date and their adult. */
+function describe(customer: Customer) {
+	const name = `${customer.firstName} ${customer.lastName}`;
+	if (!customer.parentId) return `${name} (${customer.phone})`;
+	const born = customer.birthDate ? `, geb. ${new Date(customer.birthDate).toLocaleDateString("de-DE", { timeZone: "UTC" })}` : "";
+	const adult = customer.parent ? `, zu ${customer.parent.firstName} ${customer.parent.lastName}` : "";
+	return `${name} (Kind${born}${adult})`;
+}
 
 interface CustomerComboboxProps {
 	customers: Customer[];
@@ -48,7 +60,7 @@ export function CustomerCombobox({
 					<span className="truncate">
 						{selectedCustomer ? (
 							<span className="flex items-center gap-2">
-								{selectedCustomer.firstName} {selectedCustomer.lastName} ({selectedCustomer.phone})
+								{describe(selectedCustomer)}
 								{selectedCustomer.isMember && <Badge variant="secondary">Mitglied</Badge>}
 							</span>
 						) : (
@@ -67,7 +79,7 @@ export function CustomerCombobox({
 							{customers.map((customer) => (
 								<CommandItem
 									key={customer.id}
-									value={`${customer.firstName} ${customer.lastName} ${customer.phone}`}
+									value={`${describe(customer)} ${customer.phone} ${customer.id}`}
 									onSelect={() => {
 										onValueChange(customer.id);
 										setOpen(false);
@@ -75,7 +87,7 @@ export function CustomerCombobox({
 								>
 									<Check className={cn("mr-2 h-4 w-4", value === customer.id ? "opacity-100" : "opacity-0")} />
 									<span className="flex items-center gap-2">
-										{customer.firstName} {customer.lastName} ({customer.phone})
+										{describe(customer)}
 										{customer.isMember && <Badge variant="secondary">Mitglied</Badge>}
 									</span>
 								</CommandItem>

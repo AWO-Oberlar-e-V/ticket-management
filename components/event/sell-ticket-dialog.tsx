@@ -19,6 +19,8 @@ type Event = {
     id: string;
     name: string;
     price: number;
+    category: string;
+    order?: number;
   }>;
   remainingCapacity: number;
 };

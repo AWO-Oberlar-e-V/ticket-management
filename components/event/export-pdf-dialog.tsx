@@ -26,6 +26,7 @@ type TicketType = {
 };
 
 type Ticket = {
+  ticketNumber: number | null;
   id: string;
   quantity: number;
   totalPrice: number;
@@ -50,6 +51,7 @@ type Ticket = {
 };
 
 type RefundedTicket = {
+  ticketNumber: number | null;
   id: string;
   totalPrice: number;
   status: string;

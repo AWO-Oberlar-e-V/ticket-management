@@ -16,6 +16,7 @@ type TicketType = {
 	id: string;
 	name: string;
 	price: number;
+	category: string;
 	eventId: string;
 };
 
@@ -37,6 +38,7 @@ export default function EditTicketForm({
 			id: ticketType.id,
 			eventId: ticketType.eventId,
 			title: ticketType.name,
+			category: ticketType.category === "child" ? "child" : "adult",
 			price: ticketType.price.toString(),
 		},
 	});
@@ -70,6 +72,16 @@ export default function EditTicketForm({
 						type="input"
 						inputProps={{ placeholder: "z.B. Erwachsene, Kinder, Studenten" }}
 					/>
+					<FormField
+            control={form.control}
+            name="category"
+            label="Kategorie"
+            type="select"
+            selectOptions={[
+              { value: "adult", label: "Erwachsene" },
+              { value: "child", label: "Kind" },
+            ]}
+          />
 					<FormField
 						name="price"
 						control={form.control}

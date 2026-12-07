@@ -22,12 +22,15 @@ type Customer = {
   lastName: string;
   phone: string;
   isMember: boolean;
+  parentId?: string | null;
 };
 
 type TicketType = {
   id: string;
   name: string;
   price: number;
+  category: string;
+  order?: number;
 };
 
 type Event = {
@@ -49,6 +52,7 @@ export default function SellTicketForm({ event, onSuccessAction }: SellTicketFor
   const loadCustomers = async () => {
     const data = await getCustomersForCombobox();
     setCustomers(data);
+    return data;
   };
 
   useEffect(() => {
@@ -57,10 +61,28 @@ export default function SellTicketForm({ event, onSuccessAction }: SellTicketFor
 
   const handleCustomerCreated = (customerId: string) => {
     // Reload customers and select the newly created one
-    loadCustomers().then(() => {
-      form.setValue("customerId", customerId, { shouldValidate: false });
-      form.clearErrors("customerId");
-    });
+    loadCustomers().then((list) => chooseCustomer(customerId, list));
+  };
+
+  /** Selecting a person also picks the matching ticket type. */
+  const chooseCustomer = (customerId: string, list: Customer[] = customers) => {
+    form.setValue("customerId", customerId, { shouldValidate: false });
+    form.clearErrors("customerId");
+    const customer = list.find((c) => c.id === customerId);
+    if (!customer) return;
+
+    // A child is one person: one ticket.
+    if (customer.parentId) form.setValue("quantity", 1);
+
+    const category = customer.parentId ? "child" : "adult";
+    const current = event.ticketTypes.find((t) => t.id === form.getValues("ticketTypeId"));
+    if (current?.category === category) return;
+
+    const match = [...event.ticketTypes]
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .find((t) => t.category === category);
+    if (match) form.setValue("ticketTypeId", match.id, { shouldValidate: true });
+    else if (event.ticketTypes.length > 1) form.setValue("ticketTypeId", "");
   };
 
   const form = useForm<z.infer<typeof sellTicketSchema>>({
@@ -78,6 +100,9 @@ export default function SellTicketForm({ event, onSuccessAction }: SellTicketFor
 
   const selectedTicketTypeId = form.watch("ticketTypeId");
   const quantity = form.watch("quantity");
+  const selectedCustomerId = form.watch("customerId");
+  const isChild = Boolean(customers.find((c) => c.id === selectedCustomerId)?.parentId);
+  const hasChildType = event.ticketTypes.some((t) => t.category === "child");
 
   const selectedTicketType = event.ticketTypes.find((t) => t.id === selectedTicketTypeId);
   const totalPrice = selectedTicketType ? selectedTicketType.price * quantity : 0;
@@ -127,7 +152,7 @@ export default function SellTicketForm({ event, onSuccessAction }: SellTicketFor
             <CustomerCombobox
               customers={customers}
               value={field.value}
-              onValueChange={field.onChange}
+              onValueChange={(value) => chooseCustomer(value)}
               disabled={isLoading}
             />
             {fieldState.invalid && <FieldError>{fieldState.error?.message}</FieldError>}
@@ -153,6 +178,9 @@ export default function SellTicketForm({ event, onSuccessAction }: SellTicketFor
                 ))}
               </SelectContent>
             </Select>
+            {isChild && !hasChildType && (
+              <FieldDescription>Es gibt keinen Tickettyp der Kategorie „Kind“.</FieldDescription>
+            )}
             {fieldState.invalid && <FieldError>{fieldState.error?.message}</FieldError>}
           </Field>
         )}
@@ -170,13 +198,14 @@ export default function SellTicketForm({ event, onSuccessAction }: SellTicketFor
               id={field.name}
               value={field.value}
               onChange={(e) => field.onChange(Number(e.target.value))}
-              disabled={event.bus || isSoldOut || isLoading}
+              disabled={event.bus || isChild || isSoldOut || isLoading}
               min={1}
               max={event.remainingCapacity}
               aria-invalid={fieldState.invalid || exceedsCapacity}
             />
             {event.bus && <FieldDescription>Nur 1 Ticket pro Person bei Busfahrten</FieldDescription>}
-            {!event.bus && !isSoldOut && (
+            {!event.bus && isChild && <FieldDescription>Nur 1 Ticket pro Kind</FieldDescription>}
+            {!event.bus && !isChild && !isSoldOut && (
               <FieldDescription>Noch {event.remainingCapacity} Ticket(s) verfügbar</FieldDescription>
             )}
             {exceedsCapacity && !isSoldOut && (

@@ -29,6 +29,7 @@ export default function CreateTicketForm({
 		defaultValues: {
 			eventId,
 			title: "",
+			category: "adult",
 			price: "",
 		},
 	});
@@ -63,6 +64,16 @@ export default function CreateTicketForm({
 						type="input"
 						inputProps={{ placeholder: "z.B. Erwachsene, Kinder, Studenten" }}
 					/>
+					<FormField
+            control={form.control}
+            name="category"
+            label="Kategorie"
+            type="select"
+            selectOptions={[
+              { value: "adult", label: "Erwachsene" },
+              { value: "child", label: "Kind" },
+            ]}
+          />
 					<FormField
 						name="price"
 						control={form.control}

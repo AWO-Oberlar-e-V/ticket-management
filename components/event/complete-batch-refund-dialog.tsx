@@ -37,6 +37,7 @@ type WaitingListEntry = {
 
 type Ticket = {
   id: string;
+  ticketNumber: number | null;
   customer: {
     firstName: string;
     lastName: string;
@@ -165,9 +166,9 @@ export function CompleteBatchRefundDialog({
               Tickets zur Rückerstattung: {tickets.length}
             </p>
             <div className="max-h-32 space-y-1 overflow-y-auto text-xs text-muted-foreground">
-              {tickets.map((ticket, index) => (
+              {tickets.map((ticket) => (
                 <div key={ticket.id}>
-                  #{index + 1}: {ticket.customer.firstName}{" "}
+                  #{ticket.ticketNumber}: {ticket.customer.firstName}{" "}
                   {ticket.customer.lastName}
                 </div>
               ))}

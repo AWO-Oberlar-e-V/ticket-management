@@ -28,6 +28,7 @@ type TicketTypeRow = {
   id: string;
   name: string;
   price: number;
+  category: string;
   eventId: string;
   order: number;
 };
@@ -89,8 +90,10 @@ export default function EditEventForm({
   };
 
   return (
-    <DialogContent className="max-h-[90vh] overflow-y-auto">
-      <DialogHeader>
+    <DialogContent>
+      {/* Only this part scrolls, so the buttons stay visible (and may sit outside). */}
+      <div className="-mx-2 max-h-[calc(90vh-8rem)] min-w-0 overflow-y-auto px-2 lg:max-h-[calc(90vh-3rem)]">
+      <DialogHeader className="mb-4">
         <DialogTitle>Veranstaltung bearbeiten</DialogTitle>
       </DialogHeader>
 
@@ -175,7 +178,10 @@ export default function EditEventForm({
         <TicketTypes types={event.ticketTypes ?? []} />
       </section>
 
-      <DialogFooter className="mt-8">
+      </div>
+
+      {/* Large screens: floating to the right of the window. Otherwise: below. */}
+      <DialogFooter className="lg:absolute lg:top-0 lg:left-full lg:ml-3 lg:w-56 lg:flex-col-reverse lg:rounded-lg lg:border lg:bg-background lg:p-3 lg:shadow-lg">
         <Button asChild variant="secondary" disabled={isSubmitting}>
           <DialogClose>Abbrechen</DialogClose>
         </Button>

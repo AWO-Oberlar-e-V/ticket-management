@@ -22,12 +22,14 @@ type Customer = {
 	lastName: string;
 	phone: string;
 	isMember: boolean;
+	parentId?: string | null;
 };
 
 type TicketType = {
 	id: string;
 	name: string;
 	price: number;
+	category?: string;
 };
 
 interface AddToWaitingListFormProps {
@@ -49,6 +51,7 @@ export default function AddToWaitingListForm({
 	const loadCustomers = async () => {
 		const data = await getCustomersForCombobox();
 		setCustomers(data);
+		return data;
 	};
 
 	useEffect(() => {
@@ -56,10 +59,25 @@ export default function AddToWaitingListForm({
 	}, []);
 
 	const handleCustomerCreated = (customerId: string) => {
-		loadCustomers().then(() => {
-			form.setValue("customerId", customerId, { shouldValidate: false });
-			form.clearErrors("customerId");
-		});
+		loadCustomers().then((list) => chooseCustomer(customerId, list));
+	};
+
+	/** Selecting a person also picks the matching ticket type. */
+	const chooseCustomer = (customerId: string, list: Customer[] = customers) => {
+		form.setValue("customerId", customerId, { shouldValidate: false });
+		form.clearErrors("customerId");
+		const customer = list.find((c) => c.id === customerId);
+		const rows = form.getValues("ticketTypes");
+		if (!customer || (!customer.parentId && rows.length > 1)) return;
+
+		const category = customer.parentId ? "child" : "adult";
+		const match = ticketTypes.find((t) => t.category === category);
+		replace([
+			{
+				ticketTypeId: match?.id ?? "",
+				requestedTickets: customer.parentId ? 1 : rows[0].requestedTickets,
+			},
+		]);
 	};
 
 	const form = useForm<z.infer<typeof addToWaitingListSchema>>({
@@ -76,10 +94,14 @@ export default function AddToWaitingListForm({
 		},
 	});
 
-	const { fields, append, remove } = useFieldArray({
+	const { fields, append, remove, replace } = useFieldArray({
 		control: form.control,
 		name: "ticketTypes",
 	});
+
+	const selectedCustomerId = form.watch("customerId");
+	const isChild = Boolean(customers.find((c) => c.id === selectedCustomerId)?.parentId);
+	const onePerPerson = isBusTour || isChild;
 
 	const onSubmit = async (data: z.infer<typeof addToWaitingListSchema>) => {
 		setIsLoading(true);
@@ -121,7 +143,7 @@ export default function AddToWaitingListForm({
 						<CustomerCombobox
 							customers={customers}
 							value={field.value}
-							onValueChange={field.onChange}
+							onValueChange={(value) => chooseCustomer(value)}
 							disabled={isLoading}
 						/>
 						{fieldState.invalid && <FieldError>{fieldState.error?.message}</FieldError>}
@@ -142,7 +164,7 @@ export default function AddToWaitingListForm({
 								requestedTickets: 1,
 							})
 						}
-						disabled={isLoading || isBusTour || fields.length >= ticketTypes.length}
+						disabled={isLoading || onePerPerson || fields.length >= ticketTypes.length}
 					>
 						<Plus className="h-4 w-4 mr-1" />
 						Hinzufügen
@@ -183,7 +205,7 @@ export default function AddToWaitingListForm({
 										{...field}
 										value={field.value}
 										onChange={(e) => field.onChange(Number(e.target.value))}
-										disabled={isBusTour || isLoading}
+										disabled={onePerPerson || isLoading}
 										min={1}
 										max={100}
 										aria-invalid={fieldState.invalid}
@@ -201,6 +223,7 @@ export default function AddToWaitingListForm({
 					</div>
 				))}
 				{isBusTour && <FieldDescription>Nur 1 Ticket pro Person bei Busfahrten</FieldDescription>}
+				{!isBusTour && isChild && <FieldDescription>Nur 1 Ticket pro Kind</FieldDescription>}
 			</div>
 
 			<div className="flex justify-end gap-2">

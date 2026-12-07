@@ -1820,12 +1820,14 @@ export namespace Prisma {
    */
 
   export type CustomerCountOutputType = {
+    children: number
     tickets: number
     waitingLists: number
     refundedTickets: number
   }
 
   export type CustomerCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    children?: boolean | CustomerCountOutputTypeCountChildrenArgs
     tickets?: boolean | CustomerCountOutputTypeCountTicketsArgs
     waitingLists?: boolean | CustomerCountOutputTypeCountWaitingListsArgs
     refundedTickets?: boolean | CustomerCountOutputTypeCountRefundedTicketsArgs
@@ -1840,6 +1842,13 @@ export namespace Prisma {
      * Select specific fields to fetch from the CustomerCountOutputType
      */
     select?: CustomerCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * CustomerCountOutputType without action
+   */
+  export type CustomerCountOutputTypeCountChildrenArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: CustomerWhereInput
   }
 
   /**
@@ -2067,6 +2076,8 @@ export namespace Prisma {
     updatedAt: Date | null
     mobilityAid: $Enums.mobility_aid | null
     emergencyContact: string | null
+    parentId: string | null
+    birthDate: Date | null
   }
 
   export type CustomerMaxAggregateOutputType = {
@@ -2080,6 +2091,8 @@ export namespace Prisma {
     updatedAt: Date | null
     mobilityAid: $Enums.mobility_aid | null
     emergencyContact: string | null
+    parentId: string | null
+    birthDate: Date | null
   }
 
   export type CustomerCountAggregateOutputType = {
@@ -2093,6 +2106,8 @@ export namespace Prisma {
     updatedAt: number
     mobilityAid: number
     emergencyContact: number
+    parentId: number
+    birthDate: number
     _all: number
   }
 
@@ -2108,6 +2123,8 @@ export namespace Prisma {
     updatedAt?: true
     mobilityAid?: true
     emergencyContact?: true
+    parentId?: true
+    birthDate?: true
   }
 
   export type CustomerMaxAggregateInputType = {
@@ -2121,6 +2138,8 @@ export namespace Prisma {
     updatedAt?: true
     mobilityAid?: true
     emergencyContact?: true
+    parentId?: true
+    birthDate?: true
   }
 
   export type CustomerCountAggregateInputType = {
@@ -2134,6 +2153,8 @@ export namespace Prisma {
     updatedAt?: true
     mobilityAid?: true
     emergencyContact?: true
+    parentId?: true
+    birthDate?: true
     _all?: true
   }
 
@@ -2220,6 +2241,8 @@ export namespace Prisma {
     updatedAt: Date
     mobilityAid: $Enums.mobility_aid
     emergencyContact: string
+    parentId: string | null
+    birthDate: Date | null
     _count: CustomerCountAggregateOutputType | null
     _min: CustomerMinAggregateOutputType | null
     _max: CustomerMaxAggregateOutputType | null
@@ -2250,6 +2273,10 @@ export namespace Prisma {
     updatedAt?: boolean
     mobilityAid?: boolean
     emergencyContact?: boolean
+    parentId?: boolean
+    birthDate?: boolean
+    parent?: boolean | Customer$parentArgs<ExtArgs>
+    children?: boolean | Customer$childrenArgs<ExtArgs>
     tickets?: boolean | Customer$ticketsArgs<ExtArgs>
     waitingLists?: boolean | Customer$waitingListsArgs<ExtArgs>
     refundedTickets?: boolean | Customer$refundedTicketsArgs<ExtArgs>
@@ -2267,6 +2294,9 @@ export namespace Prisma {
     updatedAt?: boolean
     mobilityAid?: boolean
     emergencyContact?: boolean
+    parentId?: boolean
+    birthDate?: boolean
+    parent?: boolean | Customer$parentArgs<ExtArgs>
   }, ExtArgs["result"]["customer"]>
 
   export type CustomerSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -2280,6 +2310,9 @@ export namespace Prisma {
     updatedAt?: boolean
     mobilityAid?: boolean
     emergencyContact?: boolean
+    parentId?: boolean
+    birthDate?: boolean
+    parent?: boolean | Customer$parentArgs<ExtArgs>
   }, ExtArgs["result"]["customer"]>
 
   export type CustomerSelectScalar = {
@@ -2293,21 +2326,31 @@ export namespace Prisma {
     updatedAt?: boolean
     mobilityAid?: boolean
     emergencyContact?: boolean
+    parentId?: boolean
+    birthDate?: boolean
   }
 
-  export type CustomerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "firstName" | "lastName" | "phone" | "email" | "isMember" | "createdAt" | "updatedAt" | "mobilityAid" | "emergencyContact", ExtArgs["result"]["customer"]>
+  export type CustomerOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "firstName" | "lastName" | "phone" | "email" | "isMember" | "createdAt" | "updatedAt" | "mobilityAid" | "emergencyContact" | "parentId" | "birthDate", ExtArgs["result"]["customer"]>
   export type CustomerInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    parent?: boolean | Customer$parentArgs<ExtArgs>
+    children?: boolean | Customer$childrenArgs<ExtArgs>
     tickets?: boolean | Customer$ticketsArgs<ExtArgs>
     waitingLists?: boolean | Customer$waitingListsArgs<ExtArgs>
     refundedTickets?: boolean | Customer$refundedTicketsArgs<ExtArgs>
     _count?: boolean | CustomerCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type CustomerIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
-  export type CustomerIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type CustomerIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    parent?: boolean | Customer$parentArgs<ExtArgs>
+  }
+  export type CustomerIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    parent?: boolean | Customer$parentArgs<ExtArgs>
+  }
 
   export type $CustomerPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Customer"
     objects: {
+      parent: Prisma.$CustomerPayload<ExtArgs> | null
+      children: Prisma.$CustomerPayload<ExtArgs>[]
       tickets: Prisma.$TicketPayload<ExtArgs>[]
       waitingLists: Prisma.$WaitingListPayload<ExtArgs>[]
       refundedTickets: Prisma.$RefundedTicketPayload<ExtArgs>[]
@@ -2323,6 +2366,8 @@ export namespace Prisma {
       updatedAt: Date
       mobilityAid: $Enums.mobility_aid
       emergencyContact: string
+      parentId: string | null
+      birthDate: Date | null
     }, ExtArgs["result"]["customer"]>
     composites: {}
   }
@@ -2717,6 +2762,8 @@ export namespace Prisma {
    */
   export interface Prisma__CustomerClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    parent<T extends Customer$parentArgs<ExtArgs> = {}>(args?: Subset<T, Customer$parentArgs<ExtArgs>>): Prisma__CustomerClient<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    children<T extends Customer$childrenArgs<ExtArgs> = {}>(args?: Subset<T, Customer$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     tickets<T extends Customer$ticketsArgs<ExtArgs> = {}>(args?: Subset<T, Customer$ticketsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     waitingLists<T extends Customer$waitingListsArgs<ExtArgs> = {}>(args?: Subset<T, Customer$waitingListsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WaitingListPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     refundedTickets<T extends Customer$refundedTicketsArgs<ExtArgs> = {}>(args?: Subset<T, Customer$refundedTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RefundedTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2759,6 +2806,8 @@ export namespace Prisma {
     readonly updatedAt: FieldRef<"Customer", 'DateTime'>
     readonly mobilityAid: FieldRef<"Customer", 'mobility_aid'>
     readonly emergencyContact: FieldRef<"Customer", 'String'>
+    readonly parentId: FieldRef<"Customer", 'String'>
+    readonly birthDate: FieldRef<"Customer", 'DateTime'>
   }
     
 
@@ -3013,6 +3062,10 @@ export namespace Prisma {
      */
     data: CustomerCreateManyInput | CustomerCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -3083,6 +3136,10 @@ export namespace Prisma {
      * Limit how many Customers to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -3149,6 +3206,49 @@ export namespace Prisma {
      * Limit how many Customers to delete.
      */
     limit?: number
+  }
+
+  /**
+   * Customer.parent
+   */
+  export type Customer$parentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Customer
+     */
+    select?: CustomerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Customer
+     */
+    omit?: CustomerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerInclude<ExtArgs> | null
+    where?: CustomerWhereInput
+  }
+
+  /**
+   * Customer.children
+   */
+  export type Customer$childrenArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Customer
+     */
+    select?: CustomerSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Customer
+     */
+    omit?: CustomerOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: CustomerInclude<ExtArgs> | null
+    where?: CustomerWhereInput
+    orderBy?: CustomerOrderByWithRelationInput | CustomerOrderByWithRelationInput[]
+    cursor?: CustomerWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: CustomerScalarFieldEnum | CustomerScalarFieldEnum[]
   }
 
   /**
@@ -4513,17 +4613,20 @@ export namespace Prisma {
   }
 
   export type TicketAvgAggregateOutputType = {
+    ticketNumber: number | null
     quantity: number | null
     totalPrice: number | null
   }
 
   export type TicketSumAggregateOutputType = {
+    ticketNumber: number | null
     quantity: number | null
     totalPrice: number | null
   }
 
   export type TicketMinAggregateOutputType = {
     id: string | null
+    ticketNumber: number | null
     customerId: string | null
     eventId: string | null
     ticketTypeId: string | null
@@ -4543,6 +4646,7 @@ export namespace Prisma {
 
   export type TicketMaxAggregateOutputType = {
     id: string | null
+    ticketNumber: number | null
     customerId: string | null
     eventId: string | null
     ticketTypeId: string | null
@@ -4562,6 +4666,7 @@ export namespace Prisma {
 
   export type TicketCountAggregateOutputType = {
     id: number
+    ticketNumber: number
     customerId: number
     eventId: number
     ticketTypeId: number
@@ -4582,17 +4687,20 @@ export namespace Prisma {
 
 
   export type TicketAvgAggregateInputType = {
+    ticketNumber?: true
     quantity?: true
     totalPrice?: true
   }
 
   export type TicketSumAggregateInputType = {
+    ticketNumber?: true
     quantity?: true
     totalPrice?: true
   }
 
   export type TicketMinAggregateInputType = {
     id?: true
+    ticketNumber?: true
     customerId?: true
     eventId?: true
     ticketTypeId?: true
@@ -4612,6 +4720,7 @@ export namespace Prisma {
 
   export type TicketMaxAggregateInputType = {
     id?: true
+    ticketNumber?: true
     customerId?: true
     eventId?: true
     ticketTypeId?: true
@@ -4631,6 +4740,7 @@ export namespace Prisma {
 
   export type TicketCountAggregateInputType = {
     id?: true
+    ticketNumber?: true
     customerId?: true
     eventId?: true
     ticketTypeId?: true
@@ -4737,6 +4847,7 @@ export namespace Prisma {
 
   export type TicketGroupByOutputType = {
     id: string
+    ticketNumber: number | null
     customerId: string
     eventId: string
     ticketTypeId: string
@@ -4775,6 +4886,7 @@ export namespace Prisma {
 
   export type TicketSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    ticketNumber?: boolean
     customerId?: boolean
     eventId?: boolean
     ticketTypeId?: boolean
@@ -4797,6 +4909,7 @@ export namespace Prisma {
 
   export type TicketSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    ticketNumber?: boolean
     customerId?: boolean
     eventId?: boolean
     ticketTypeId?: boolean
@@ -4819,6 +4932,7 @@ export namespace Prisma {
 
   export type TicketSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    ticketNumber?: boolean
     customerId?: boolean
     eventId?: boolean
     ticketTypeId?: boolean
@@ -4841,6 +4955,7 @@ export namespace Prisma {
 
   export type TicketSelectScalar = {
     id?: boolean
+    ticketNumber?: boolean
     customerId?: boolean
     eventId?: boolean
     ticketTypeId?: boolean
@@ -4858,7 +4973,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type TicketOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "customerId" | "eventId" | "ticketTypeId" | "quantity" | "totalPrice" | "status" | "paymentStatus" | "paymentMethod" | "paidAt" | "paidBy" | "soldBy" | "notes" | "purchaseDate" | "createdAt" | "updatedAt", ExtArgs["result"]["ticket"]>
+  export type TicketOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "ticketNumber" | "customerId" | "eventId" | "ticketTypeId" | "quantity" | "totalPrice" | "status" | "paymentStatus" | "paymentMethod" | "paidAt" | "paidBy" | "soldBy" | "notes" | "purchaseDate" | "createdAt" | "updatedAt", ExtArgs["result"]["ticket"]>
   export type TicketInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     customer?: boolean | CustomerDefaultArgs<ExtArgs>
     event?: boolean | EventDefaultArgs<ExtArgs>
@@ -4884,6 +4999,7 @@ export namespace Prisma {
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
+      ticketNumber: number | null
       customerId: string
       eventId: string
       ticketTypeId: string
@@ -5326,6 +5442,7 @@ export namespace Prisma {
    */
   interface TicketFieldRefs {
     readonly id: FieldRef<"Ticket", 'String'>
+    readonly ticketNumber: FieldRef<"Ticket", 'Int'>
     readonly customerId: FieldRef<"Ticket", 'String'>
     readonly eventId: FieldRef<"Ticket", 'String'>
     readonly ticketTypeId: FieldRef<"Ticket", 'String'>
@@ -5786,6 +5903,7 @@ export namespace Prisma {
     id: string | null
     name: string | null
     price: number | null
+    category: string | null
     eventId: string | null
     order: number | null
   }
@@ -5794,6 +5912,7 @@ export namespace Prisma {
     id: string | null
     name: string | null
     price: number | null
+    category: string | null
     eventId: string | null
     order: number | null
   }
@@ -5802,6 +5921,7 @@ export namespace Prisma {
     id: number
     name: number
     price: number
+    category: number
     eventId: number
     order: number
     _all: number
@@ -5822,6 +5942,7 @@ export namespace Prisma {
     id?: true
     name?: true
     price?: true
+    category?: true
     eventId?: true
     order?: true
   }
@@ -5830,6 +5951,7 @@ export namespace Prisma {
     id?: true
     name?: true
     price?: true
+    category?: true
     eventId?: true
     order?: true
   }
@@ -5838,6 +5960,7 @@ export namespace Prisma {
     id?: true
     name?: true
     price?: true
+    category?: true
     eventId?: true
     order?: true
     _all?: true
@@ -5933,6 +6056,7 @@ export namespace Prisma {
     id: string
     name: string
     price: number
+    category: string
     eventId: string
     order: number
     _count: TicketTypeCountAggregateOutputType | null
@@ -5960,6 +6084,7 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     price?: boolean
+    category?: boolean
     eventId?: boolean
     order?: boolean
     event?: boolean | EventDefaultArgs<ExtArgs>
@@ -5973,6 +6098,7 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     price?: boolean
+    category?: boolean
     eventId?: boolean
     order?: boolean
     event?: boolean | EventDefaultArgs<ExtArgs>
@@ -5982,6 +6108,7 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     price?: boolean
+    category?: boolean
     eventId?: boolean
     order?: boolean
     event?: boolean | EventDefaultArgs<ExtArgs>
@@ -5991,11 +6118,12 @@ export namespace Prisma {
     id?: boolean
     name?: boolean
     price?: boolean
+    category?: boolean
     eventId?: boolean
     order?: boolean
   }
 
-  export type TicketTypeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "price" | "eventId" | "order", ExtArgs["result"]["ticketType"]>
+  export type TicketTypeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "price" | "category" | "eventId" | "order", ExtArgs["result"]["ticketType"]>
   export type TicketTypeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     event?: boolean | EventDefaultArgs<ExtArgs>
     tickets?: boolean | TicketType$ticketsArgs<ExtArgs>
@@ -6022,6 +6150,7 @@ export namespace Prisma {
       id: string
       name: string
       price: number
+      category: string
       eventId: string
       order: number
     }, ExtArgs["result"]["ticketType"]>
@@ -6454,6 +6583,7 @@ export namespace Prisma {
     readonly id: FieldRef<"TicketType", 'String'>
     readonly name: FieldRef<"TicketType", 'String'>
     readonly price: FieldRef<"TicketType", 'Int'>
+    readonly category: FieldRef<"TicketType", 'String'>
     readonly eventId: FieldRef<"TicketType", 'String'>
     readonly order: FieldRef<"TicketType", 'Int'>
   }
@@ -14965,7 +15095,9 @@ export namespace Prisma {
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
     mobilityAid: 'mobilityAid',
-    emergencyContact: 'emergencyContact'
+    emergencyContact: 'emergencyContact',
+    parentId: 'parentId',
+    birthDate: 'birthDate'
   };
 
   export type CustomerScalarFieldEnum = (typeof CustomerScalarFieldEnum)[keyof typeof CustomerScalarFieldEnum]
@@ -14989,6 +15121,7 @@ export namespace Prisma {
 
   export const TicketScalarFieldEnum: {
     id: 'id',
+    ticketNumber: 'ticketNumber',
     customerId: 'customerId',
     eventId: 'eventId',
     ticketTypeId: 'ticketTypeId',
@@ -15013,6 +15146,7 @@ export namespace Prisma {
     id: 'id',
     name: 'name',
     price: 'price',
+    category: 'category',
     eventId: 'eventId',
     order: 'order'
   };
@@ -15282,6 +15416,10 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Customer"> | Date | string
     mobilityAid?: Enummobility_aidFilter<"Customer"> | $Enums.mobility_aid
     emergencyContact?: StringFilter<"Customer"> | string
+    parentId?: StringNullableFilter<"Customer"> | string | null
+    birthDate?: DateTimeNullableFilter<"Customer"> | Date | string | null
+    parent?: XOR<CustomerNullableScalarRelationFilter, CustomerWhereInput> | null
+    children?: CustomerListRelationFilter
     tickets?: TicketListRelationFilter
     waitingLists?: WaitingListListRelationFilter
     refundedTickets?: RefundedTicketListRelationFilter
@@ -15298,6 +15436,10 @@ export namespace Prisma {
     updatedAt?: SortOrder
     mobilityAid?: SortOrder
     emergencyContact?: SortOrder
+    parentId?: SortOrderInput | SortOrder
+    birthDate?: SortOrderInput | SortOrder
+    parent?: CustomerOrderByWithRelationInput
+    children?: CustomerOrderByRelationAggregateInput
     tickets?: TicketOrderByRelationAggregateInput
     waitingLists?: WaitingListOrderByRelationAggregateInput
     refundedTickets?: RefundedTicketOrderByRelationAggregateInput
@@ -15317,6 +15459,10 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Customer"> | Date | string
     mobilityAid?: Enummobility_aidFilter<"Customer"> | $Enums.mobility_aid
     emergencyContact?: StringFilter<"Customer"> | string
+    parentId?: StringNullableFilter<"Customer"> | string | null
+    birthDate?: DateTimeNullableFilter<"Customer"> | Date | string | null
+    parent?: XOR<CustomerNullableScalarRelationFilter, CustomerWhereInput> | null
+    children?: CustomerListRelationFilter
     tickets?: TicketListRelationFilter
     waitingLists?: WaitingListListRelationFilter
     refundedTickets?: RefundedTicketListRelationFilter
@@ -15333,6 +15479,8 @@ export namespace Prisma {
     updatedAt?: SortOrder
     mobilityAid?: SortOrder
     emergencyContact?: SortOrder
+    parentId?: SortOrderInput | SortOrder
+    birthDate?: SortOrderInput | SortOrder
     _count?: CustomerCountOrderByAggregateInput
     _max?: CustomerMaxOrderByAggregateInput
     _min?: CustomerMinOrderByAggregateInput
@@ -15352,6 +15500,8 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"Customer"> | Date | string
     mobilityAid?: Enummobility_aidWithAggregatesFilter<"Customer"> | $Enums.mobility_aid
     emergencyContact?: StringWithAggregatesFilter<"Customer"> | string
+    parentId?: StringNullableWithAggregatesFilter<"Customer"> | string | null
+    birthDate?: DateTimeNullableWithAggregatesFilter<"Customer"> | Date | string | null
   }
 
   export type EventWhereInput = {
@@ -15450,6 +15600,7 @@ export namespace Prisma {
     OR?: TicketWhereInput[]
     NOT?: TicketWhereInput | TicketWhereInput[]
     id?: StringFilter<"Ticket"> | string
+    ticketNumber?: IntNullableFilter<"Ticket"> | number | null
     customerId?: StringFilter<"Ticket"> | string
     eventId?: StringFilter<"Ticket"> | string
     ticketTypeId?: StringFilter<"Ticket"> | string
@@ -15472,6 +15623,7 @@ export namespace Prisma {
 
   export type TicketOrderByWithRelationInput = {
     id?: SortOrder
+    ticketNumber?: SortOrderInput | SortOrder
     customerId?: SortOrder
     eventId?: SortOrder
     ticketTypeId?: SortOrder
@@ -15497,6 +15649,7 @@ export namespace Prisma {
     AND?: TicketWhereInput | TicketWhereInput[]
     OR?: TicketWhereInput[]
     NOT?: TicketWhereInput | TicketWhereInput[]
+    ticketNumber?: IntNullableFilter<"Ticket"> | number | null
     customerId?: StringFilter<"Ticket"> | string
     eventId?: StringFilter<"Ticket"> | string
     ticketTypeId?: StringFilter<"Ticket"> | string
@@ -15519,6 +15672,7 @@ export namespace Prisma {
 
   export type TicketOrderByWithAggregationInput = {
     id?: SortOrder
+    ticketNumber?: SortOrderInput | SortOrder
     customerId?: SortOrder
     eventId?: SortOrder
     ticketTypeId?: SortOrder
@@ -15546,6 +15700,7 @@ export namespace Prisma {
     OR?: TicketScalarWhereWithAggregatesInput[]
     NOT?: TicketScalarWhereWithAggregatesInput | TicketScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"Ticket"> | string
+    ticketNumber?: IntNullableWithAggregatesFilter<"Ticket"> | number | null
     customerId?: StringWithAggregatesFilter<"Ticket"> | string
     eventId?: StringWithAggregatesFilter<"Ticket"> | string
     ticketTypeId?: StringWithAggregatesFilter<"Ticket"> | string
@@ -15570,6 +15725,7 @@ export namespace Prisma {
     id?: StringFilter<"TicketType"> | string
     name?: StringFilter<"TicketType"> | string
     price?: IntFilter<"TicketType"> | number
+    category?: StringFilter<"TicketType"> | string
     eventId?: StringFilter<"TicketType"> | string
     order?: IntFilter<"TicketType"> | number
     event?: XOR<EventScalarRelationFilter, EventWhereInput>
@@ -15582,6 +15738,7 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     price?: SortOrder
+    category?: SortOrder
     eventId?: SortOrder
     order?: SortOrder
     event?: EventOrderByWithRelationInput
@@ -15597,6 +15754,7 @@ export namespace Prisma {
     NOT?: TicketTypeWhereInput | TicketTypeWhereInput[]
     name?: StringFilter<"TicketType"> | string
     price?: IntFilter<"TicketType"> | number
+    category?: StringFilter<"TicketType"> | string
     eventId?: StringFilter<"TicketType"> | string
     order?: IntFilter<"TicketType"> | number
     event?: XOR<EventScalarRelationFilter, EventWhereInput>
@@ -15609,6 +15767,7 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     price?: SortOrder
+    category?: SortOrder
     eventId?: SortOrder
     order?: SortOrder
     _count?: TicketTypeCountOrderByAggregateInput
@@ -15625,6 +15784,7 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"TicketType"> | string
     name?: StringWithAggregatesFilter<"TicketType"> | string
     price?: IntWithAggregatesFilter<"TicketType"> | number
+    category?: StringWithAggregatesFilter<"TicketType"> | string
     eventId?: StringWithAggregatesFilter<"TicketType"> | string
     order?: IntWithAggregatesFilter<"TicketType"> | number
   }
@@ -16216,6 +16376,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     mobilityAid?: $Enums.mobility_aid
     emergencyContact: string
+    birthDate?: Date | string | null
+    parent?: CustomerCreateNestedOneWithoutChildrenInput
+    children?: CustomerCreateNestedManyWithoutParentInput
     tickets?: TicketCreateNestedManyWithoutCustomerInput
     waitingLists?: WaitingListCreateNestedManyWithoutCustomerInput
     refundedTickets?: RefundedTicketCreateNestedManyWithoutCustomerInput
@@ -16232,6 +16395,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     mobilityAid?: $Enums.mobility_aid
     emergencyContact: string
+    parentId?: string | null
+    birthDate?: Date | string | null
+    children?: CustomerUncheckedCreateNestedManyWithoutParentInput
     tickets?: TicketUncheckedCreateNestedManyWithoutCustomerInput
     waitingLists?: WaitingListUncheckedCreateNestedManyWithoutCustomerInput
     refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutCustomerInput
@@ -16248,6 +16414,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
     emergencyContact?: StringFieldUpdateOperationsInput | string
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    parent?: CustomerUpdateOneWithoutChildrenNestedInput
+    children?: CustomerUpdateManyWithoutParentNestedInput
     tickets?: TicketUpdateManyWithoutCustomerNestedInput
     waitingLists?: WaitingListUpdateManyWithoutCustomerNestedInput
     refundedTickets?: RefundedTicketUpdateManyWithoutCustomerNestedInput
@@ -16264,6 +16433,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
     emergencyContact?: StringFieldUpdateOperationsInput | string
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    children?: CustomerUncheckedUpdateManyWithoutParentNestedInput
     tickets?: TicketUncheckedUpdateManyWithoutCustomerNestedInput
     waitingLists?: WaitingListUncheckedUpdateManyWithoutCustomerNestedInput
     refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutCustomerNestedInput
@@ -16280,6 +16452,8 @@ export namespace Prisma {
     updatedAt?: Date | string
     mobilityAid?: $Enums.mobility_aid
     emergencyContact: string
+    parentId?: string | null
+    birthDate?: Date | string | null
   }
 
   export type CustomerUpdateManyMutationInput = {
@@ -16293,6 +16467,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
     emergencyContact?: StringFieldUpdateOperationsInput | string
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type CustomerUncheckedUpdateManyInput = {
@@ -16306,6 +16481,8 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
     emergencyContact?: StringFieldUpdateOperationsInput | string
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type EventCreateInput = {
@@ -16417,6 +16594,7 @@ export namespace Prisma {
 
   export type TicketCreateInput = {
     id?: string
+    ticketNumber?: number | null
     quantity?: number
     totalPrice: number
     status?: string
@@ -16436,6 +16614,7 @@ export namespace Prisma {
 
   export type TicketUncheckedCreateInput = {
     id?: string
+    ticketNumber?: number | null
     customerId: string
     eventId: string
     ticketTypeId: string
@@ -16455,6 +16634,7 @@ export namespace Prisma {
 
   export type TicketUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     quantity?: IntFieldUpdateOperationsInput | number
     totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
@@ -16474,6 +16654,7 @@ export namespace Prisma {
 
   export type TicketUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     customerId?: StringFieldUpdateOperationsInput | string
     eventId?: StringFieldUpdateOperationsInput | string
     ticketTypeId?: StringFieldUpdateOperationsInput | string
@@ -16493,6 +16674,7 @@ export namespace Prisma {
 
   export type TicketCreateManyInput = {
     id?: string
+    ticketNumber?: number | null
     customerId: string
     eventId: string
     ticketTypeId: string
@@ -16512,6 +16694,7 @@ export namespace Prisma {
 
   export type TicketUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     quantity?: IntFieldUpdateOperationsInput | number
     totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
@@ -16528,6 +16711,7 @@ export namespace Prisma {
 
   export type TicketUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     customerId?: StringFieldUpdateOperationsInput | string
     eventId?: StringFieldUpdateOperationsInput | string
     ticketTypeId?: StringFieldUpdateOperationsInput | string
@@ -16549,6 +16733,7 @@ export namespace Prisma {
     id?: string
     name: string
     price: number
+    category?: string
     order?: number
     event: EventCreateNestedOneWithoutTicketTypesInput
     tickets?: TicketCreateNestedManyWithoutTicketTypeInput
@@ -16560,6 +16745,7 @@ export namespace Prisma {
     id?: string
     name: string
     price: number
+    category?: string
     eventId: string
     order?: number
     tickets?: TicketUncheckedCreateNestedManyWithoutTicketTypeInput
@@ -16571,6 +16757,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     price?: IntFieldUpdateOperationsInput | number
+    category?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
     event?: EventUpdateOneRequiredWithoutTicketTypesNestedInput
     tickets?: TicketUpdateManyWithoutTicketTypeNestedInput
@@ -16582,6 +16769,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     price?: IntFieldUpdateOperationsInput | number
+    category?: StringFieldUpdateOperationsInput | string
     eventId?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
     tickets?: TicketUncheckedUpdateManyWithoutTicketTypeNestedInput
@@ -16593,6 +16781,7 @@ export namespace Prisma {
     id?: string
     name: string
     price: number
+    category?: string
     eventId: string
     order?: number
   }
@@ -16601,6 +16790,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     price?: IntFieldUpdateOperationsInput | number
+    category?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
   }
 
@@ -16608,6 +16798,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     price?: IntFieldUpdateOperationsInput | number
+    category?: StringFieldUpdateOperationsInput | string
     eventId?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
   }
@@ -17298,6 +17489,28 @@ export namespace Prisma {
     not?: NestedEnummobility_aidFilter<$PrismaModel> | $Enums.mobility_aid
   }
 
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type CustomerNullableScalarRelationFilter = {
+    is?: CustomerWhereInput | null
+    isNot?: CustomerWhereInput | null
+  }
+
+  export type CustomerListRelationFilter = {
+    every?: CustomerWhereInput
+    some?: CustomerWhereInput
+    none?: CustomerWhereInput
+  }
+
   export type TicketListRelationFilter = {
     every?: TicketWhereInput
     some?: TicketWhereInput
@@ -17319,6 +17532,10 @@ export namespace Prisma {
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
+  }
+
+  export type CustomerOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type TicketOrderByRelationAggregateInput = {
@@ -17344,6 +17561,8 @@ export namespace Prisma {
     updatedAt?: SortOrder
     mobilityAid?: SortOrder
     emergencyContact?: SortOrder
+    parentId?: SortOrder
+    birthDate?: SortOrder
   }
 
   export type CustomerMaxOrderByAggregateInput = {
@@ -17357,6 +17576,8 @@ export namespace Prisma {
     updatedAt?: SortOrder
     mobilityAid?: SortOrder
     emergencyContact?: SortOrder
+    parentId?: SortOrder
+    birthDate?: SortOrder
   }
 
   export type CustomerMinOrderByAggregateInput = {
@@ -17370,6 +17591,8 @@ export namespace Prisma {
     updatedAt?: SortOrder
     mobilityAid?: SortOrder
     emergencyContact?: SortOrder
+    parentId?: SortOrder
+    birthDate?: SortOrder
   }
 
   export type StringWithAggregatesFilter<$PrismaModel = never> = {
@@ -17438,6 +17661,20 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnummobility_aidFilter<$PrismaModel>
     _max?: NestedEnummobility_aidFilter<$PrismaModel>
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type IntFilter<$PrismaModel = never> = {
@@ -17524,6 +17761,17 @@ export namespace Prisma {
     _max?: NestedIntFilter<$PrismaModel>
   }
 
+  export type IntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
   export type Enumpayment_statusFilter<$PrismaModel = never> = {
     equals?: $Enums.payment_status | Enumpayment_statusFieldRefInput<$PrismaModel>
     in?: $Enums.payment_status[] | ListEnumpayment_statusFieldRefInput<$PrismaModel>
@@ -17536,17 +17784,6 @@ export namespace Prisma {
     in?: $Enums.payment_method[] | ListEnumpayment_methodFieldRefInput<$PrismaModel> | null
     notIn?: $Enums.payment_method[] | ListEnumpayment_methodFieldRefInput<$PrismaModel> | null
     not?: NestedEnumpayment_methodNullableFilter<$PrismaModel> | $Enums.payment_method | null
-  }
-
-  export type DateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
   }
 
   export type CustomerScalarRelationFilter = {
@@ -17566,6 +17803,7 @@ export namespace Prisma {
 
   export type TicketCountOrderByAggregateInput = {
     id?: SortOrder
+    ticketNumber?: SortOrder
     customerId?: SortOrder
     eventId?: SortOrder
     ticketTypeId?: SortOrder
@@ -17584,12 +17822,14 @@ export namespace Prisma {
   }
 
   export type TicketAvgOrderByAggregateInput = {
+    ticketNumber?: SortOrder
     quantity?: SortOrder
     totalPrice?: SortOrder
   }
 
   export type TicketMaxOrderByAggregateInput = {
     id?: SortOrder
+    ticketNumber?: SortOrder
     customerId?: SortOrder
     eventId?: SortOrder
     ticketTypeId?: SortOrder
@@ -17609,6 +17849,7 @@ export namespace Prisma {
 
   export type TicketMinOrderByAggregateInput = {
     id?: SortOrder
+    ticketNumber?: SortOrder
     customerId?: SortOrder
     eventId?: SortOrder
     ticketTypeId?: SortOrder
@@ -17627,8 +17868,25 @@ export namespace Prisma {
   }
 
   export type TicketSumOrderByAggregateInput = {
+    ticketNumber?: SortOrder
     quantity?: SortOrder
     totalPrice?: SortOrder
+  }
+
+  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
   export type Enumpayment_statusWithAggregatesFilter<$PrismaModel = never> = {
@@ -17651,20 +17909,6 @@ export namespace Prisma {
     _max?: NestedEnumpayment_methodNullableFilter<$PrismaModel>
   }
 
-  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
-  }
-
   export type WaitingListTicketTypeListRelationFilter = {
     every?: WaitingListTicketTypeWhereInput
     some?: WaitingListTicketTypeWhereInput
@@ -17679,6 +17923,7 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     price?: SortOrder
+    category?: SortOrder
     eventId?: SortOrder
     order?: SortOrder
   }
@@ -17692,6 +17937,7 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     price?: SortOrder
+    category?: SortOrder
     eventId?: SortOrder
     order?: SortOrder
   }
@@ -17700,6 +17946,7 @@ export namespace Prisma {
     id?: SortOrder
     name?: SortOrder
     price?: SortOrder
+    category?: SortOrder
     eventId?: SortOrder
     order?: SortOrder
   }
@@ -17792,17 +18039,6 @@ export namespace Prisma {
     requestedTickets?: SortOrder
   }
 
-  export type IntNullableFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableFilter<$PrismaModel> | number | null
-  }
-
   export type RefundedTicketCountOrderByAggregateInput = {
     id?: SortOrder
     customerId?: SortOrder
@@ -17859,22 +18095,6 @@ export namespace Prisma {
   export type RefundedTicketSumOrderByAggregateInput = {
     totalPrice?: SortOrder
     ticketNumber?: SortOrder
-  }
-
-  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedIntNullableFilter<$PrismaModel>
-    _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
   export type SessionListRelationFilter = {
@@ -18064,6 +18284,19 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
+  export type CustomerCreateNestedOneWithoutChildrenInput = {
+    create?: XOR<CustomerCreateWithoutChildrenInput, CustomerUncheckedCreateWithoutChildrenInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutChildrenInput
+    connect?: CustomerWhereUniqueInput
+  }
+
+  export type CustomerCreateNestedManyWithoutParentInput = {
+    create?: XOR<CustomerCreateWithoutParentInput, CustomerUncheckedCreateWithoutParentInput> | CustomerCreateWithoutParentInput[] | CustomerUncheckedCreateWithoutParentInput[]
+    connectOrCreate?: CustomerCreateOrConnectWithoutParentInput | CustomerCreateOrConnectWithoutParentInput[]
+    createMany?: CustomerCreateManyParentInputEnvelope
+    connect?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
+  }
+
   export type TicketCreateNestedManyWithoutCustomerInput = {
     create?: XOR<TicketCreateWithoutCustomerInput, TicketUncheckedCreateWithoutCustomerInput> | TicketCreateWithoutCustomerInput[] | TicketUncheckedCreateWithoutCustomerInput[]
     connectOrCreate?: TicketCreateOrConnectWithoutCustomerInput | TicketCreateOrConnectWithoutCustomerInput[]
@@ -18083,6 +18316,13 @@ export namespace Prisma {
     connectOrCreate?: RefundedTicketCreateOrConnectWithoutCustomerInput | RefundedTicketCreateOrConnectWithoutCustomerInput[]
     createMany?: RefundedTicketCreateManyCustomerInputEnvelope
     connect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+  }
+
+  export type CustomerUncheckedCreateNestedManyWithoutParentInput = {
+    create?: XOR<CustomerCreateWithoutParentInput, CustomerUncheckedCreateWithoutParentInput> | CustomerCreateWithoutParentInput[] | CustomerUncheckedCreateWithoutParentInput[]
+    connectOrCreate?: CustomerCreateOrConnectWithoutParentInput | CustomerCreateOrConnectWithoutParentInput[]
+    createMany?: CustomerCreateManyParentInputEnvelope
+    connect?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
   }
 
   export type TicketUncheckedCreateNestedManyWithoutCustomerInput = {
@@ -18126,6 +18366,34 @@ export namespace Prisma {
     set?: $Enums.mobility_aid
   }
 
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
+  }
+
+  export type CustomerUpdateOneWithoutChildrenNestedInput = {
+    create?: XOR<CustomerCreateWithoutChildrenInput, CustomerUncheckedCreateWithoutChildrenInput>
+    connectOrCreate?: CustomerCreateOrConnectWithoutChildrenInput
+    upsert?: CustomerUpsertWithoutChildrenInput
+    disconnect?: CustomerWhereInput | boolean
+    delete?: CustomerWhereInput | boolean
+    connect?: CustomerWhereUniqueInput
+    update?: XOR<XOR<CustomerUpdateToOneWithWhereWithoutChildrenInput, CustomerUpdateWithoutChildrenInput>, CustomerUncheckedUpdateWithoutChildrenInput>
+  }
+
+  export type CustomerUpdateManyWithoutParentNestedInput = {
+    create?: XOR<CustomerCreateWithoutParentInput, CustomerUncheckedCreateWithoutParentInput> | CustomerCreateWithoutParentInput[] | CustomerUncheckedCreateWithoutParentInput[]
+    connectOrCreate?: CustomerCreateOrConnectWithoutParentInput | CustomerCreateOrConnectWithoutParentInput[]
+    upsert?: CustomerUpsertWithWhereUniqueWithoutParentInput | CustomerUpsertWithWhereUniqueWithoutParentInput[]
+    createMany?: CustomerCreateManyParentInputEnvelope
+    set?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
+    disconnect?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
+    delete?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
+    connect?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
+    update?: CustomerUpdateWithWhereUniqueWithoutParentInput | CustomerUpdateWithWhereUniqueWithoutParentInput[]
+    updateMany?: CustomerUpdateManyWithWhereWithoutParentInput | CustomerUpdateManyWithWhereWithoutParentInput[]
+    deleteMany?: CustomerScalarWhereInput | CustomerScalarWhereInput[]
+  }
+
   export type TicketUpdateManyWithoutCustomerNestedInput = {
     create?: XOR<TicketCreateWithoutCustomerInput, TicketUncheckedCreateWithoutCustomerInput> | TicketCreateWithoutCustomerInput[] | TicketUncheckedCreateWithoutCustomerInput[]
     connectOrCreate?: TicketCreateOrConnectWithoutCustomerInput | TicketCreateOrConnectWithoutCustomerInput[]
@@ -18166,6 +18434,20 @@ export namespace Prisma {
     update?: RefundedTicketUpdateWithWhereUniqueWithoutCustomerInput | RefundedTicketUpdateWithWhereUniqueWithoutCustomerInput[]
     updateMany?: RefundedTicketUpdateManyWithWhereWithoutCustomerInput | RefundedTicketUpdateManyWithWhereWithoutCustomerInput[]
     deleteMany?: RefundedTicketScalarWhereInput | RefundedTicketScalarWhereInput[]
+  }
+
+  export type CustomerUncheckedUpdateManyWithoutParentNestedInput = {
+    create?: XOR<CustomerCreateWithoutParentInput, CustomerUncheckedCreateWithoutParentInput> | CustomerCreateWithoutParentInput[] | CustomerUncheckedCreateWithoutParentInput[]
+    connectOrCreate?: CustomerCreateOrConnectWithoutParentInput | CustomerCreateOrConnectWithoutParentInput[]
+    upsert?: CustomerUpsertWithWhereUniqueWithoutParentInput | CustomerUpsertWithWhereUniqueWithoutParentInput[]
+    createMany?: CustomerCreateManyParentInputEnvelope
+    set?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
+    disconnect?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
+    delete?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
+    connect?: CustomerWhereUniqueInput | CustomerWhereUniqueInput[]
+    update?: CustomerUpdateWithWhereUniqueWithoutParentInput | CustomerUpdateWithWhereUniqueWithoutParentInput[]
+    updateMany?: CustomerUpdateManyWithWhereWithoutParentInput | CustomerUpdateManyWithWhereWithoutParentInput[]
+    deleteMany?: CustomerScalarWhereInput | CustomerScalarWhereInput[]
   }
 
   export type TicketUncheckedUpdateManyWithoutCustomerNestedInput = {
@@ -18404,16 +18686,20 @@ export namespace Prisma {
     connect?: TicketTypeWhereUniqueInput
   }
 
+  export type NullableIntFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
   export type Enumpayment_statusFieldUpdateOperationsInput = {
     set?: $Enums.payment_status
   }
 
   export type NullableEnumpayment_methodFieldUpdateOperationsInput = {
     set?: $Enums.payment_method | null
-  }
-
-  export type NullableDateTimeFieldUpdateOperationsInput = {
-    set?: Date | string | null
   }
 
   export type CustomerUpdateOneRequiredWithoutTicketsNestedInput = {
@@ -18696,14 +18982,6 @@ export namespace Prisma {
     connect?: TicketTypeWhereUniqueInput
   }
 
-  export type NullableIntFieldUpdateOperationsInput = {
-    set?: number | null
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
-  }
-
   export type CustomerUpdateOneRequiredWithoutRefundedTicketsNestedInput = {
     create?: XOR<CustomerCreateWithoutRefundedTicketsInput, CustomerUncheckedCreateWithoutRefundedTicketsInput>
     connectOrCreate?: CustomerCreateOrConnectWithoutRefundedTicketsInput
@@ -18891,6 +19169,17 @@ export namespace Prisma {
     not?: NestedEnummobility_aidFilter<$PrismaModel> | $Enums.mobility_aid
   }
 
+  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
   export type NestedStringWithAggregatesFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -18979,6 +19268,20 @@ export namespace Prisma {
     _max?: NestedEnummobility_aidFilter<$PrismaModel>
   }
 
+  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
   export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -19020,51 +19323,6 @@ export namespace Prisma {
     not?: NestedEnumpayment_methodNullableFilter<$PrismaModel> | $Enums.payment_method | null
   }
 
-  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
-  }
-
-  export type NestedEnumpayment_statusWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: $Enums.payment_status | Enumpayment_statusFieldRefInput<$PrismaModel>
-    in?: $Enums.payment_status[] | ListEnumpayment_statusFieldRefInput<$PrismaModel>
-    notIn?: $Enums.payment_status[] | ListEnumpayment_statusFieldRefInput<$PrismaModel>
-    not?: NestedEnumpayment_statusWithAggregatesFilter<$PrismaModel> | $Enums.payment_status
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedEnumpayment_statusFilter<$PrismaModel>
-    _max?: NestedEnumpayment_statusFilter<$PrismaModel>
-  }
-
-  export type NestedEnumpayment_methodNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: $Enums.payment_method | Enumpayment_methodFieldRefInput<$PrismaModel> | null
-    in?: $Enums.payment_method[] | ListEnumpayment_methodFieldRefInput<$PrismaModel> | null
-    notIn?: $Enums.payment_method[] | ListEnumpayment_methodFieldRefInput<$PrismaModel> | null
-    not?: NestedEnumpayment_methodNullableWithAggregatesFilter<$PrismaModel> | $Enums.payment_method | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedEnumpayment_methodNullableFilter<$PrismaModel>
-    _max?: NestedEnumpayment_methodNullableFilter<$PrismaModel>
-  }
-
-  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
-  }
-
   export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel> | null
     in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
@@ -19092,8 +19350,116 @@ export namespace Prisma {
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
+  export type NestedEnumpayment_statusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.payment_status | Enumpayment_statusFieldRefInput<$PrismaModel>
+    in?: $Enums.payment_status[] | ListEnumpayment_statusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.payment_status[] | ListEnumpayment_statusFieldRefInput<$PrismaModel>
+    not?: NestedEnumpayment_statusWithAggregatesFilter<$PrismaModel> | $Enums.payment_status
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumpayment_statusFilter<$PrismaModel>
+    _max?: NestedEnumpayment_statusFilter<$PrismaModel>
+  }
+
+  export type NestedEnumpayment_methodNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.payment_method | Enumpayment_methodFieldRefInput<$PrismaModel> | null
+    in?: $Enums.payment_method[] | ListEnumpayment_methodFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.payment_method[] | ListEnumpayment_methodFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumpayment_methodNullableWithAggregatesFilter<$PrismaModel> | $Enums.payment_method | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumpayment_methodNullableFilter<$PrismaModel>
+    _max?: NestedEnumpayment_methodNullableFilter<$PrismaModel>
+  }
+
+  export type CustomerCreateWithoutChildrenInput = {
+    id?: string
+    firstName: string
+    lastName: string
+    phone: string
+    email?: string | null
+    isMember?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    mobilityAid?: $Enums.mobility_aid
+    emergencyContact: string
+    birthDate?: Date | string | null
+    parent?: CustomerCreateNestedOneWithoutChildrenInput
+    tickets?: TicketCreateNestedManyWithoutCustomerInput
+    waitingLists?: WaitingListCreateNestedManyWithoutCustomerInput
+    refundedTickets?: RefundedTicketCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerUncheckedCreateWithoutChildrenInput = {
+    id?: string
+    firstName: string
+    lastName: string
+    phone: string
+    email?: string | null
+    isMember?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    mobilityAid?: $Enums.mobility_aid
+    emergencyContact: string
+    parentId?: string | null
+    birthDate?: Date | string | null
+    tickets?: TicketUncheckedCreateNestedManyWithoutCustomerInput
+    waitingLists?: WaitingListUncheckedCreateNestedManyWithoutCustomerInput
+    refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerCreateOrConnectWithoutChildrenInput = {
+    where: CustomerWhereUniqueInput
+    create: XOR<CustomerCreateWithoutChildrenInput, CustomerUncheckedCreateWithoutChildrenInput>
+  }
+
+  export type CustomerCreateWithoutParentInput = {
+    id?: string
+    firstName: string
+    lastName: string
+    phone: string
+    email?: string | null
+    isMember?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    mobilityAid?: $Enums.mobility_aid
+    emergencyContact: string
+    birthDate?: Date | string | null
+    children?: CustomerCreateNestedManyWithoutParentInput
+    tickets?: TicketCreateNestedManyWithoutCustomerInput
+    waitingLists?: WaitingListCreateNestedManyWithoutCustomerInput
+    refundedTickets?: RefundedTicketCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerUncheckedCreateWithoutParentInput = {
+    id?: string
+    firstName: string
+    lastName: string
+    phone: string
+    email?: string | null
+    isMember?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    mobilityAid?: $Enums.mobility_aid
+    emergencyContact: string
+    birthDate?: Date | string | null
+    children?: CustomerUncheckedCreateNestedManyWithoutParentInput
+    tickets?: TicketUncheckedCreateNestedManyWithoutCustomerInput
+    waitingLists?: WaitingListUncheckedCreateNestedManyWithoutCustomerInput
+    refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutCustomerInput
+  }
+
+  export type CustomerCreateOrConnectWithoutParentInput = {
+    where: CustomerWhereUniqueInput
+    create: XOR<CustomerCreateWithoutParentInput, CustomerUncheckedCreateWithoutParentInput>
+  }
+
+  export type CustomerCreateManyParentInputEnvelope = {
+    data: CustomerCreateManyParentInput | CustomerCreateManyParentInput[]
+    skipDuplicates?: boolean
+  }
+
   export type TicketCreateWithoutCustomerInput = {
     id?: string
+    ticketNumber?: number | null
     quantity?: number
     totalPrice: number
     status?: string
@@ -19112,6 +19478,7 @@ export namespace Prisma {
 
   export type TicketUncheckedCreateWithoutCustomerInput = {
     id?: string
+    ticketNumber?: number | null
     eventId: string
     ticketTypeId: string
     quantity?: number
@@ -19210,6 +19577,87 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type CustomerUpsertWithoutChildrenInput = {
+    update: XOR<CustomerUpdateWithoutChildrenInput, CustomerUncheckedUpdateWithoutChildrenInput>
+    create: XOR<CustomerCreateWithoutChildrenInput, CustomerUncheckedCreateWithoutChildrenInput>
+    where?: CustomerWhereInput
+  }
+
+  export type CustomerUpdateToOneWithWhereWithoutChildrenInput = {
+    where?: CustomerWhereInput
+    data: XOR<CustomerUpdateWithoutChildrenInput, CustomerUncheckedUpdateWithoutChildrenInput>
+  }
+
+  export type CustomerUpdateWithoutChildrenInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firstName?: StringFieldUpdateOperationsInput | string
+    lastName?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isMember?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
+    emergencyContact?: StringFieldUpdateOperationsInput | string
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    parent?: CustomerUpdateOneWithoutChildrenNestedInput
+    tickets?: TicketUpdateManyWithoutCustomerNestedInput
+    waitingLists?: WaitingListUpdateManyWithoutCustomerNestedInput
+    refundedTickets?: RefundedTicketUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type CustomerUncheckedUpdateWithoutChildrenInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firstName?: StringFieldUpdateOperationsInput | string
+    lastName?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isMember?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
+    emergencyContact?: StringFieldUpdateOperationsInput | string
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tickets?: TicketUncheckedUpdateManyWithoutCustomerNestedInput
+    waitingLists?: WaitingListUncheckedUpdateManyWithoutCustomerNestedInput
+    refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type CustomerUpsertWithWhereUniqueWithoutParentInput = {
+    where: CustomerWhereUniqueInput
+    update: XOR<CustomerUpdateWithoutParentInput, CustomerUncheckedUpdateWithoutParentInput>
+    create: XOR<CustomerCreateWithoutParentInput, CustomerUncheckedCreateWithoutParentInput>
+  }
+
+  export type CustomerUpdateWithWhereUniqueWithoutParentInput = {
+    where: CustomerWhereUniqueInput
+    data: XOR<CustomerUpdateWithoutParentInput, CustomerUncheckedUpdateWithoutParentInput>
+  }
+
+  export type CustomerUpdateManyWithWhereWithoutParentInput = {
+    where: CustomerScalarWhereInput
+    data: XOR<CustomerUpdateManyMutationInput, CustomerUncheckedUpdateManyWithoutParentInput>
+  }
+
+  export type CustomerScalarWhereInput = {
+    AND?: CustomerScalarWhereInput | CustomerScalarWhereInput[]
+    OR?: CustomerScalarWhereInput[]
+    NOT?: CustomerScalarWhereInput | CustomerScalarWhereInput[]
+    id?: StringFilter<"Customer"> | string
+    firstName?: StringFilter<"Customer"> | string
+    lastName?: StringFilter<"Customer"> | string
+    phone?: StringFilter<"Customer"> | string
+    email?: StringNullableFilter<"Customer"> | string | null
+    isMember?: BoolFilter<"Customer"> | boolean
+    createdAt?: DateTimeFilter<"Customer"> | Date | string
+    updatedAt?: DateTimeFilter<"Customer"> | Date | string
+    mobilityAid?: Enummobility_aidFilter<"Customer"> | $Enums.mobility_aid
+    emergencyContact?: StringFilter<"Customer"> | string
+    parentId?: StringNullableFilter<"Customer"> | string | null
+    birthDate?: DateTimeNullableFilter<"Customer"> | Date | string | null
+  }
+
   export type TicketUpsertWithWhereUniqueWithoutCustomerInput = {
     where: TicketWhereUniqueInput
     update: XOR<TicketUpdateWithoutCustomerInput, TicketUncheckedUpdateWithoutCustomerInput>
@@ -19231,6 +19679,7 @@ export namespace Prisma {
     OR?: TicketScalarWhereInput[]
     NOT?: TicketScalarWhereInput | TicketScalarWhereInput[]
     id?: StringFilter<"Ticket"> | string
+    ticketNumber?: IntNullableFilter<"Ticket"> | number | null
     customerId?: StringFilter<"Ticket"> | string
     eventId?: StringFilter<"Ticket"> | string
     ticketTypeId?: StringFilter<"Ticket"> | string
@@ -19317,6 +19766,7 @@ export namespace Prisma {
     id?: string
     name: string
     price: number
+    category?: string
     order?: number
     tickets?: TicketCreateNestedManyWithoutTicketTypeInput
     refundedTickets?: RefundedTicketCreateNestedManyWithoutTicketTypeInput
@@ -19327,6 +19777,7 @@ export namespace Prisma {
     id?: string
     name: string
     price: number
+    category?: string
     order?: number
     tickets?: TicketUncheckedCreateNestedManyWithoutTicketTypeInput
     refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutTicketTypeInput
@@ -19345,6 +19796,7 @@ export namespace Prisma {
 
   export type TicketCreateWithoutEventInput = {
     id?: string
+    ticketNumber?: number | null
     quantity?: number
     totalPrice: number
     status?: string
@@ -19363,6 +19815,7 @@ export namespace Prisma {
 
   export type TicketUncheckedCreateWithoutEventInput = {
     id?: string
+    ticketNumber?: number | null
     customerId: string
     ticketTypeId: string
     quantity?: number
@@ -19484,6 +19937,7 @@ export namespace Prisma {
     id?: StringFilter<"TicketType"> | string
     name?: StringFilter<"TicketType"> | string
     price?: IntFilter<"TicketType"> | number
+    category?: StringFilter<"TicketType"> | string
     eventId?: StringFilter<"TicketType"> | string
     order?: IntFilter<"TicketType"> | number
   }
@@ -19547,6 +20001,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     mobilityAid?: $Enums.mobility_aid
     emergencyContact: string
+    birthDate?: Date | string | null
+    parent?: CustomerCreateNestedOneWithoutChildrenInput
+    children?: CustomerCreateNestedManyWithoutParentInput
     waitingLists?: WaitingListCreateNestedManyWithoutCustomerInput
     refundedTickets?: RefundedTicketCreateNestedManyWithoutCustomerInput
   }
@@ -19562,6 +20019,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     mobilityAid?: $Enums.mobility_aid
     emergencyContact: string
+    parentId?: string | null
+    birthDate?: Date | string | null
+    children?: CustomerUncheckedCreateNestedManyWithoutParentInput
     waitingLists?: WaitingListUncheckedCreateNestedManyWithoutCustomerInput
     refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutCustomerInput
   }
@@ -19612,6 +20072,7 @@ export namespace Prisma {
     id?: string
     name: string
     price: number
+    category?: string
     order?: number
     event: EventCreateNestedOneWithoutTicketTypesInput
     refundedTickets?: RefundedTicketCreateNestedManyWithoutTicketTypeInput
@@ -19622,6 +20083,7 @@ export namespace Prisma {
     id?: string
     name: string
     price: number
+    category?: string
     eventId: string
     order?: number
     refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutTicketTypeInput
@@ -19655,6 +20117,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
     emergencyContact?: StringFieldUpdateOperationsInput | string
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    parent?: CustomerUpdateOneWithoutChildrenNestedInput
+    children?: CustomerUpdateManyWithoutParentNestedInput
     waitingLists?: WaitingListUpdateManyWithoutCustomerNestedInput
     refundedTickets?: RefundedTicketUpdateManyWithoutCustomerNestedInput
   }
@@ -19670,6 +20135,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
     emergencyContact?: StringFieldUpdateOperationsInput | string
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    children?: CustomerUncheckedUpdateManyWithoutParentNestedInput
     waitingLists?: WaitingListUncheckedUpdateManyWithoutCustomerNestedInput
     refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutCustomerNestedInput
   }
@@ -19732,6 +20200,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     price?: IntFieldUpdateOperationsInput | number
+    category?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
     event?: EventUpdateOneRequiredWithoutTicketTypesNestedInput
     refundedTickets?: RefundedTicketUpdateManyWithoutTicketTypeNestedInput
@@ -19742,6 +20211,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     price?: IntFieldUpdateOperationsInput | number
+    category?: StringFieldUpdateOperationsInput | string
     eventId?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
     refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutTicketTypeNestedInput
@@ -19787,6 +20257,7 @@ export namespace Prisma {
 
   export type TicketCreateWithoutTicketTypeInput = {
     id?: string
+    ticketNumber?: number | null
     quantity?: number
     totalPrice: number
     status?: string
@@ -19805,6 +20276,7 @@ export namespace Prisma {
 
   export type TicketUncheckedCreateWithoutTicketTypeInput = {
     id?: string
+    ticketNumber?: number | null
     customerId: string
     eventId: string
     quantity?: number
@@ -20011,6 +20483,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     mobilityAid?: $Enums.mobility_aid
     emergencyContact: string
+    birthDate?: Date | string | null
+    parent?: CustomerCreateNestedOneWithoutChildrenInput
+    children?: CustomerCreateNestedManyWithoutParentInput
     tickets?: TicketCreateNestedManyWithoutCustomerInput
     refundedTickets?: RefundedTicketCreateNestedManyWithoutCustomerInput
   }
@@ -20026,6 +20501,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     mobilityAid?: $Enums.mobility_aid
     emergencyContact: string
+    parentId?: string | null
+    birthDate?: Date | string | null
+    children?: CustomerUncheckedCreateNestedManyWithoutParentInput
     tickets?: TicketUncheckedCreateNestedManyWithoutCustomerInput
     refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutCustomerInput
   }
@@ -20120,6 +20598,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
     emergencyContact?: StringFieldUpdateOperationsInput | string
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    parent?: CustomerUpdateOneWithoutChildrenNestedInput
+    children?: CustomerUpdateManyWithoutParentNestedInput
     tickets?: TicketUpdateManyWithoutCustomerNestedInput
     refundedTickets?: RefundedTicketUpdateManyWithoutCustomerNestedInput
   }
@@ -20135,6 +20616,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
     emergencyContact?: StringFieldUpdateOperationsInput | string
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    children?: CustomerUncheckedUpdateManyWithoutParentNestedInput
     tickets?: TicketUncheckedUpdateManyWithoutCustomerNestedInput
     refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutCustomerNestedInput
   }
@@ -20229,6 +20713,7 @@ export namespace Prisma {
     id?: string
     name: string
     price: number
+    category?: string
     order?: number
     event: EventCreateNestedOneWithoutTicketTypesInput
     tickets?: TicketCreateNestedManyWithoutTicketTypeInput
@@ -20239,6 +20724,7 @@ export namespace Prisma {
     id?: string
     name: string
     price: number
+    category?: string
     eventId: string
     order?: number
     tickets?: TicketUncheckedCreateNestedManyWithoutTicketTypeInput
@@ -20298,6 +20784,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     price?: IntFieldUpdateOperationsInput | number
+    category?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
     event?: EventUpdateOneRequiredWithoutTicketTypesNestedInput
     tickets?: TicketUpdateManyWithoutTicketTypeNestedInput
@@ -20308,6 +20795,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     price?: IntFieldUpdateOperationsInput | number
+    category?: StringFieldUpdateOperationsInput | string
     eventId?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
     tickets?: TicketUncheckedUpdateManyWithoutTicketTypeNestedInput
@@ -20325,6 +20813,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     mobilityAid?: $Enums.mobility_aid
     emergencyContact: string
+    birthDate?: Date | string | null
+    parent?: CustomerCreateNestedOneWithoutChildrenInput
+    children?: CustomerCreateNestedManyWithoutParentInput
     tickets?: TicketCreateNestedManyWithoutCustomerInput
     waitingLists?: WaitingListCreateNestedManyWithoutCustomerInput
   }
@@ -20340,6 +20831,9 @@ export namespace Prisma {
     updatedAt?: Date | string
     mobilityAid?: $Enums.mobility_aid
     emergencyContact: string
+    parentId?: string | null
+    birthDate?: Date | string | null
+    children?: CustomerUncheckedCreateNestedManyWithoutParentInput
     tickets?: TicketUncheckedCreateNestedManyWithoutCustomerInput
     waitingLists?: WaitingListUncheckedCreateNestedManyWithoutCustomerInput
   }
@@ -20390,6 +20884,7 @@ export namespace Prisma {
     id?: string
     name: string
     price: number
+    category?: string
     order?: number
     event: EventCreateNestedOneWithoutTicketTypesInput
     tickets?: TicketCreateNestedManyWithoutTicketTypeInput
@@ -20400,6 +20895,7 @@ export namespace Prisma {
     id?: string
     name: string
     price: number
+    category?: string
     eventId: string
     order?: number
     tickets?: TicketUncheckedCreateNestedManyWithoutTicketTypeInput
@@ -20433,6 +20929,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
     emergencyContact?: StringFieldUpdateOperationsInput | string
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    parent?: CustomerUpdateOneWithoutChildrenNestedInput
+    children?: CustomerUpdateManyWithoutParentNestedInput
     tickets?: TicketUpdateManyWithoutCustomerNestedInput
     waitingLists?: WaitingListUpdateManyWithoutCustomerNestedInput
   }
@@ -20448,6 +20947,9 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
     emergencyContact?: StringFieldUpdateOperationsInput | string
+    parentId?: NullableStringFieldUpdateOperationsInput | string | null
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    children?: CustomerUncheckedUpdateManyWithoutParentNestedInput
     tickets?: TicketUncheckedUpdateManyWithoutCustomerNestedInput
     waitingLists?: WaitingListUncheckedUpdateManyWithoutCustomerNestedInput
   }
@@ -20510,6 +21012,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     price?: IntFieldUpdateOperationsInput | number
+    category?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
     event?: EventUpdateOneRequiredWithoutTicketTypesNestedInput
     tickets?: TicketUpdateManyWithoutTicketTypeNestedInput
@@ -20520,6 +21023,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     price?: IntFieldUpdateOperationsInput | number
+    category?: StringFieldUpdateOperationsInput | string
     eventId?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
     tickets?: TicketUncheckedUpdateManyWithoutTicketTypeNestedInput
@@ -20840,8 +21344,23 @@ export namespace Prisma {
     sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
   }
 
+  export type CustomerCreateManyParentInput = {
+    id?: string
+    firstName: string
+    lastName: string
+    phone: string
+    email?: string | null
+    isMember?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    mobilityAid?: $Enums.mobility_aid
+    emergencyContact: string
+    birthDate?: Date | string | null
+  }
+
   export type TicketCreateManyCustomerInput = {
     id?: string
+    ticketNumber?: number | null
     eventId: string
     ticketTypeId: string
     quantity?: number
@@ -20883,8 +21402,59 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type CustomerUpdateWithoutParentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firstName?: StringFieldUpdateOperationsInput | string
+    lastName?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isMember?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
+    emergencyContact?: StringFieldUpdateOperationsInput | string
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    children?: CustomerUpdateManyWithoutParentNestedInput
+    tickets?: TicketUpdateManyWithoutCustomerNestedInput
+    waitingLists?: WaitingListUpdateManyWithoutCustomerNestedInput
+    refundedTickets?: RefundedTicketUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type CustomerUncheckedUpdateWithoutParentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firstName?: StringFieldUpdateOperationsInput | string
+    lastName?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isMember?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
+    emergencyContact?: StringFieldUpdateOperationsInput | string
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    children?: CustomerUncheckedUpdateManyWithoutParentNestedInput
+    tickets?: TicketUncheckedUpdateManyWithoutCustomerNestedInput
+    waitingLists?: WaitingListUncheckedUpdateManyWithoutCustomerNestedInput
+    refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutCustomerNestedInput
+  }
+
+  export type CustomerUncheckedUpdateManyWithoutParentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firstName?: StringFieldUpdateOperationsInput | string
+    lastName?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    isMember?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    mobilityAid?: Enummobility_aidFieldUpdateOperationsInput | $Enums.mobility_aid
+    emergencyContact?: StringFieldUpdateOperationsInput | string
+    birthDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
   export type TicketUpdateWithoutCustomerInput = {
     id?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     quantity?: IntFieldUpdateOperationsInput | number
     totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
@@ -20903,6 +21473,7 @@ export namespace Prisma {
 
   export type TicketUncheckedUpdateWithoutCustomerInput = {
     id?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     eventId?: StringFieldUpdateOperationsInput | string
     ticketTypeId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
@@ -20921,6 +21492,7 @@ export namespace Prisma {
 
   export type TicketUncheckedUpdateManyWithoutCustomerInput = {
     id?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     eventId?: StringFieldUpdateOperationsInput | string
     ticketTypeId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
@@ -21018,11 +21590,13 @@ export namespace Prisma {
     id?: string
     name: string
     price: number
+    category?: string
     order?: number
   }
 
   export type TicketCreateManyEventInput = {
     id?: string
+    ticketNumber?: number | null
     customerId: string
     ticketTypeId: string
     quantity?: number
@@ -21068,6 +21642,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     price?: IntFieldUpdateOperationsInput | number
+    category?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
     tickets?: TicketUpdateManyWithoutTicketTypeNestedInput
     refundedTickets?: RefundedTicketUpdateManyWithoutTicketTypeNestedInput
@@ -21078,6 +21653,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     price?: IntFieldUpdateOperationsInput | number
+    category?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
     tickets?: TicketUncheckedUpdateManyWithoutTicketTypeNestedInput
     refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutTicketTypeNestedInput
@@ -21088,11 +21664,13 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     price?: IntFieldUpdateOperationsInput | number
+    category?: StringFieldUpdateOperationsInput | string
     order?: IntFieldUpdateOperationsInput | number
   }
 
   export type TicketUpdateWithoutEventInput = {
     id?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     quantity?: IntFieldUpdateOperationsInput | number
     totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
@@ -21111,6 +21689,7 @@ export namespace Prisma {
 
   export type TicketUncheckedUpdateWithoutEventInput = {
     id?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     customerId?: StringFieldUpdateOperationsInput | string
     ticketTypeId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
@@ -21129,6 +21708,7 @@ export namespace Prisma {
 
   export type TicketUncheckedUpdateManyWithoutEventInput = {
     id?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     customerId?: StringFieldUpdateOperationsInput | string
     ticketTypeId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
@@ -21224,6 +21804,7 @@ export namespace Prisma {
 
   export type TicketCreateManyTicketTypeInput = {
     id?: string
+    ticketNumber?: number | null
     customerId: string
     eventId: string
     quantity?: number
@@ -21265,6 +21846,7 @@ export namespace Prisma {
 
   export type TicketUpdateWithoutTicketTypeInput = {
     id?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     quantity?: IntFieldUpdateOperationsInput | number
     totalPrice?: IntFieldUpdateOperationsInput | number
     status?: StringFieldUpdateOperationsInput | string
@@ -21283,6 +21865,7 @@ export namespace Prisma {
 
   export type TicketUncheckedUpdateWithoutTicketTypeInput = {
     id?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     customerId?: StringFieldUpdateOperationsInput | string
     eventId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number
@@ -21301,6 +21884,7 @@ export namespace Prisma {
 
   export type TicketUncheckedUpdateManyWithoutTicketTypeInput = {
     id?: StringFieldUpdateOperationsInput | string
+    ticketNumber?: NullableIntFieldUpdateOperationsInput | number | null
     customerId?: StringFieldUpdateOperationsInput | string
     eventId?: StringFieldUpdateOperationsInput | string
     quantity?: IntFieldUpdateOperationsInput | number

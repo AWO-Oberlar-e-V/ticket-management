@@ -78,6 +78,7 @@ type TicketType = {
 
 type Ticket = {
   id: string;
+  ticketNumber: number | null;
   quantity: number;
   totalPrice: number;
   status: string;
@@ -967,21 +968,10 @@ export function SoldTicketsTable({
 
   const clearSelection = React.useCallback(() => setSelectedIds(new Set()), []);
 
-  // Ticket numbers follow the purchase order. Secondary sort by ID keeps batch
-  // purchases (same purchaseDate) in a stable order.
   const ticketsWithNumbers = React.useMemo(() => {
-    return [...tickets]
-      .sort((a, b) => {
-        const dateDiff =
-          new Date(a.purchaseDate).getTime() -
-          new Date(b.purchaseDate).getTime();
-        if (dateDiff !== 0) return dateDiff;
-        return a.id.localeCompare(b.id);
-      })
-      .map((ticket, index) => ({
-        ...ticket,
-        ticketNumber: index + 1,
-      }));
+    return tickets
+      .map((ticket) => ({ ...ticket, ticketNumber: ticket.ticketNumber ?? 0 }))
+      .sort((a, b) => a.ticketNumber - b.ticketNumber);
   }, [tickets]);
 
   const groups = React.useMemo(

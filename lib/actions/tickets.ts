@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type * as z from "zod";
 import { getCurrentUserName, isAdmin } from "@/lib/auth";
+import { reserveTicketNumbers } from "@/lib/ticket-numbers";
 import prisma from "@/prisma/client";
 import type { Prisma, payment_method } from "../generated/prisma";
 import {
@@ -70,6 +71,7 @@ export const createTicketTypeAction = async (data: {
   eventId: string;
   title: string;
   price: string;
+  category: "adult" | "child";
 }) => {
   try {
     const validatedData = createTicketSchema.parse(data);
@@ -84,6 +86,7 @@ export const createTicketTypeAction = async (data: {
         eventId: validatedData.eventId,
         name: validatedData.title,
         price: Number(validatedData.price),
+        category: validatedData.category,
         order: (maxOrder._max.order ?? -1) + 1,
       },
     });
@@ -162,6 +165,7 @@ export const updateTicketTypeAction = async (data: {
   eventId: string;
   title: string;
   price: string;
+  category: "adult" | "child";
 }) => {
   try {
     const validatedData = updateTicketSchema.parse(data);
@@ -170,6 +174,7 @@ export const updateTicketTypeAction = async (data: {
       data: {
         name: validatedData.title,
         price: Number(validatedData.price),
+        category: validatedData.category,
       },
     });
 
@@ -207,6 +212,14 @@ export const sellTicket = async (data: z.infer<typeof sellTicketSchema>) => {
     if (!ticketType)
       return { success: false, error: "Tickettyp nicht gefunden" };
 
+    const buyer = await prisma.customer.findUnique({
+      where: { id: validated.customerId },
+      select: { parentId: true },
+    });
+    if (buyer?.parentId && validated.quantity > 1) {
+      return { success: false, error: "Für ein Kind gibt es 1 Ticket" };
+    }
+
     // 4. Business rule: Check if bus tour and customer already has ticket
     if (event.bus) {
       if (validated.quantity > 1) {
@@ -240,23 +253,29 @@ export const sellTicket = async (data: z.infer<typeof sellTicketSchema>) => {
     // soldBy is taken from the signed-in user, not the client, so it can't be spoofed.
     const soldBy = await getCurrentUserName();
     const purchaseDate = new Date();
-    const tickets = await prisma.$transaction(
-      Array.from({ length: validated.quantity }).map(() =>
-        prisma.ticket.create({
-          data: {
-            customerId: validated.customerId,
-            eventId: validated.eventId,
-            ticketTypeId: validated.ticketTypeId,
-            quantity: 1, // Always 1 per ticket
-            totalPrice: ticketType.price,
-            status: "active",
-            soldBy,
-            notes: validated.notes?.trim() || null,
-            purchaseDate: purchaseDate,
-          },
-        }),
-      ),
-    );
+    const tickets = await prisma.$transaction(async (tx) => {
+      const numbers = await reserveTicketNumbers(tx, validated.eventId, validated.quantity);
+      const created = [];
+      for (const ticketNumber of numbers) {
+        created.push(
+          await tx.ticket.create({
+            data: {
+              ticketNumber,
+              customerId: validated.customerId,
+              eventId: validated.eventId,
+              ticketTypeId: validated.ticketTypeId,
+              quantity: 1, // Always 1 per ticket
+              totalPrice: ticketType.price,
+              status: "active",
+              soldBy,
+              notes: validated.notes?.trim() || null,
+              purchaseDate: purchaseDate,
+            },
+          }),
+        );
+      }
+      return created;
+    });
 
     // 7. Revalidate page
     revalidatePath(`/veranstaltungen/${validated.eventId}`);
@@ -503,23 +522,6 @@ export const markTicketsForReturn = async (
   }
 };
 
-/** Ticket numbers of an event as the sales table shows them: purchase order, ties by id. */
-const ticketNumberMap = async (
-  eventId: string,
-): Promise<Map<string, number>> => {
-  const all = await prisma.ticket.findMany({
-    where: { eventId },
-    select: { id: true, purchaseDate: true },
-  });
-  const sorted = [...all].sort((a, b) => {
-    const dateDiff =
-      new Date(a.purchaseDate).getTime() - new Date(b.purchaseDate).getTime();
-    if (dateDiff !== 0) return dateDiff;
-    return a.id.localeCompare(b.id);
-  });
-  return new Map(sorted.map((t, index) => [t.id, index + 1]));
-};
-
 export const completeTicketRefund = async (data: {
   ticketId: string;
   eventId: string;
@@ -618,9 +620,6 @@ export const completeTicketRefund = async (data: {
     // refundedBy is taken from the signed-in user, not the client, so it can't be spoofed.
     const refundedBy = await getCurrentUserName();
 
-    // Number of the original ticket, stored with the refund so it stays the same.
-    const numbers = await ticketNumberMap(data.eventId);
-
     // Transaction: Create refund record, transfer ticket to new customer with new type, update/remove from waiting list
     const operations: Prisma.PrismaPromise<unknown>[] = [
       // Create refunded ticket record for original customer's history
@@ -633,7 +632,7 @@ export const completeTicketRefund = async (data: {
           // Keep how the original customer paid, so the payout can use the same route.
           paymentMethod: originalTicket.paymentMethod,
           originalPurchaseDate: originalTicket.purchaseDate,
-          ticketNumber: numbers.get(originalTicket.id) ?? null,
+          ticketNumber: originalTicket.ticketNumber,
           refundDate: new Date(),
           refundedBy,
         },
@@ -793,8 +792,6 @@ export const completeTicketRefunds = async (data: {
     // refundedBy is taken from the signed-in user, not the client, so it can't be spoofed.
     const refundedBy = await getCurrentUserName();
 
-    const numbers = await ticketNumberMap(data.eventId);
-
     for (const entry of entriesWithTotals) {
       const ticketsToGive = Math.min(
         entry.totalRequested,
@@ -857,7 +854,7 @@ export const completeTicketRefunds = async (data: {
           // Keep how the original customer paid, so the payout can use the same route.
           paymentMethod: originalTicket.paymentMethod,
           originalPurchaseDate: originalTicket.purchaseDate,
-          ticketNumber: numbers.get(originalTicket.id) ?? null,
+          ticketNumber: originalTicket.ticketNumber,
           refundDate: new Date(),
           refundedBy,
         });

@@ -1,14 +1,25 @@
 import * as z from "zod";
 import { mobility_aid, payment_method } from "./generated/prisma";
 
+const ticketCategory = z.enum(["adult", "child"]);
+
 export const ticketTypeSchema = z.object({
   name: z.string().min(1, "Name ist erforderlich"),
+  category: ticketCategory,
   price: z
     .string()
     .min(1, "Preis ist erforderlich")
     .refine((val) => !Number.isNaN(Number(val)) && Number(val) >= 0, {
       message: "Muss eine gültige Zahl sein",
     }),
+});
+
+/** A child only has its own name and birth date; the rest comes from the adult. */
+export const childSchema = z.object({
+  childId: z.string().optional(),
+  firstName: z.string().trim().min(1, "Vorname ist erforderlich"),
+  lastName: z.string().trim().min(1, "Nachname ist erforderlich"),
+  birthDate: z.iso.date("Geburtsdatum ist erforderlich"),
 });
 
 export const createCustomerSchema = z.object({
@@ -20,6 +31,7 @@ export const createCustomerSchema = z.object({
   isMember: z.boolean(),
   mobilityAid: z.enum(mobility_aid),
   emergencyContact: z.string(),
+  children: z.array(childSchema),
 });
 
 export const createEventSchema = z.object({
@@ -56,6 +68,7 @@ export const updateEventSchema = z.object({
 export const createTicketSchema = z.object({
   eventId: z.string().min(1, "Event-ID ist erforderlich"),
   title: z.string().min(1, "Ticket-Typ ist erforderlich"),
+  category: ticketCategory,
   price: z
     .string()
     .min(1, "Preis ist erforderlich")
@@ -68,6 +81,7 @@ export const updateTicketSchema = z.object({
   id: z.string().min(1, "Ticket-ID ist erforderlich"),
   eventId: z.string().min(1, "Event-ID ist erforderlich"),
   title: z.string().min(1, "Ticket-Typ ist erforderlich"),
+  category: ticketCategory,
   price: z
     .string()
     .min(1, "Preis ist erforderlich")

@@ -70,6 +70,9 @@ function getColumns(isAdmin: boolean): ColumnDef<Customer>[] {
       cell: ({ row }) => (
         <Link href={`/kunden/${row.original.id}`} className="font-medium hover:underline">
           {row.original.firstName} {row.original.lastName}
+          {row.original.parentId && (
+            <span className="ml-2 rounded-full border px-2 py-0.5 text-xs font-normal">Kind</span>
+          )}
         </Link>
       ),
     },

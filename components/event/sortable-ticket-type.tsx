@@ -4,6 +4,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Edit, Euro, GripVertical } from "lucide-react";
 import { useIsAdmin } from "@/hooks/use-is-admin";
+import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { DeleteTicketTypeButton } from "./delete-ticket-type-button";
 import EditTicketForm from "./edit-ticket-form";
@@ -13,6 +14,7 @@ type SerializedTicketType = {
 	id: string;
 	name: string;
 	price: number;
+	category: string;
 	eventId: string;
 	order: number;
 };
@@ -33,6 +35,7 @@ export default function SortableTicketType({ type }: { type: SerializedTicketTyp
 					<GripVertical className="size-4 text-muted-foreground" />
 				</button>
 				<h2>{type.name}</h2>
+				{type.category === "child" && <Badge variant="outline">Kind</Badge>}
 				<p className="flex gap-1 items-center">
 					<span>
 						<Euro className="size-4" />

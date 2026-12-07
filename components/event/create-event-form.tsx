@@ -28,7 +28,7 @@ export default function CreateEventForm({ onSuccessAction: setOpen }: { onSucces
 			location: "",
 			maxTickets: "",
 			bus: false,
-			ticketTypes: [{ name: "Erwachsene", price: "" }],
+			ticketTypes: [{ name: "Erwachsene", price: "", category: "adult" }],
 		},
 	});
 
@@ -56,7 +56,7 @@ export default function CreateEventForm({ onSuccessAction: setOpen }: { onSucces
 	const isBus = form.watch("bus");
 
 	const addTicketType = () => {
-		append({ name: "", price: "" });
+		append({ name: "", price: "", category: "adult" });
 	};
 
 	return (
@@ -142,6 +142,16 @@ export default function CreateEventForm({ onSuccessAction: setOpen }: { onSucces
 										placeholder: "z.B. Erwachsene, Kinder, Studenten",
 									}}
 								/>
+								<FormField
+            control={form.control}
+            name={`ticketTypes.${index}.category`}
+            label="Kategorie"
+            type="select"
+            selectOptions={[
+              { value: "adult", label: "Erwachsene" },
+              { value: "child", label: "Kind" },
+            ]}
+          />
 								<FormField
 									control={form.control}
 									name={`ticketTypes.${index}.price`}

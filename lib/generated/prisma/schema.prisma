@@ -18,6 +18,11 @@ model Customer {
   updatedAt        DateTime         @updatedAt
   mobilityAid      mobility_aid     @default(NONE)
   emergencyContact String
+  // Children are customers of their own, always assigned to one adult.
+  parentId         String?
+  birthDate        DateTime?        @db.Date
+  parent           Customer?        @relation("CustomerChildren", fields: [parentId], references: [id], onDelete: Cascade)
+  children         Customer[]       @relation("CustomerChildren")
   tickets          Ticket[]
   waitingLists     WaitingList[]
   refundedTickets  RefundedTicket[]
@@ -46,6 +51,8 @@ model Event {
 
 model Ticket {
   id            String          @id @default(cuid())
+  // Fixed number within the event; free again once the ticket is deleted.
+  ticketNumber  Int?
   customerId    String
   eventId       String
   ticketTypeId  String
@@ -72,6 +79,8 @@ model TicketType {
   id                     String                  @id @default(cuid())
   name                   String
   price                  Int
+  // "adult" or "child"
+  category               String                  @default("adult")
   eventId                String
   order                  Int                     @default(0)
   event                  Event                   @relation(fields: [eventId], references: [id], onDelete: Cascade)

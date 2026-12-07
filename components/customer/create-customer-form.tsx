@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type * as z from "zod";
 import { Button } from "@/components/ui/button";
@@ -14,17 +14,95 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
-import { createCustomer, updateCustomer } from "@/lib/actions/customers";
+import { createCustomer, updateCustomer, updateChild } from "@/lib/actions/customers";
 import type { Customer } from "@/lib/generated/prisma";
-import { createCustomerSchema } from "@/lib/schemas";
+import { childSchema, createCustomerSchema } from "@/lib/schemas";
+import { cn } from "@/lib/utils";
 import { FormField } from "../form-field";
+
+const isoDate = (date: Date | string | null | undefined) =>
+  date ? new Date(date).toISOString().slice(0, 10) : "";
 
 /**
  * The one customer form: used on the customer pages (create and edit) and for
  * quick creation during a ticket sale or a waiting-list entry, so all places
  * ask for the same fields.
  */
-export function CustomerForm({
+/** Edit window for a child: only name and birth date, the rest comes from the adult. */
+function ChildForm({
+  customer,
+  onSuccessAction,
+  className,
+}: {
+  customer: Customer;
+  onSuccessAction?: (open: boolean) => void;
+  className?: string;
+}) {
+  const form = useForm<z.infer<typeof childSchema>>({
+    resolver: zodResolver(childSchema),
+    defaultValues: {
+      firstName: customer.firstName,
+      lastName: customer.lastName,
+      birthDate: isoDate(customer.birthDate),
+    },
+  });
+
+  const onSubmit = async (data: z.infer<typeof childSchema>) => {
+    const result = await updateChild(customer.id, data);
+    if (result.success) {
+      toast.success("Kind gespeichert");
+      onSuccessAction?.(false);
+    } else {
+      toast.error(result.error || "Ein Fehler ist aufgetreten");
+    }
+  };
+
+  return (
+    <DialogContent className={className}>
+      <DialogHeader>
+        <DialogTitle>Kind bearbeiten</DialogTitle>
+      </DialogHeader>
+      <form
+        onSubmit={(event) => {
+          event.stopPropagation();
+          void form.handleSubmit(onSubmit)(event);
+        }}
+      >
+        <FieldGroup>
+          <FormField control={form.control} name="firstName" label="Vorname" type="input" />
+          <FormField control={form.control} name="lastName" label="Nachname" type="input" />
+          <FormField control={form.control} name="birthDate" label="Geburtsdatum" type="input" inputProps={{ type: "date" }} />
+        </FieldGroup>
+        <p className="mt-4 text-sm text-muted-foreground">
+          Telefon, Notfallkontakt, Mobilitätshilfe und Mitgliedschaft kommen vom Erwachsenen.
+        </p>
+        <DialogFooter className="mt-8">
+          <Button asChild variant="secondary">
+            <DialogClose>Abbrechen</DialogClose>
+          </Button>
+          <Button type="submit" disabled={form.formState.isSubmitting}>
+            Speichern
+          </Button>
+        </DialogFooter>
+      </form>
+    </DialogContent>
+  );
+}
+
+/**
+ * Chooses the form: adults get the full one (including their children),
+ * a child only its own data.
+ */
+export function CustomerForm(props: Parameters<typeof AdultForm>[0]) {
+  if (props.customer?.parentId) {
+    return (
+      <ChildForm customer={props.customer} onSuccessAction={props.onSuccessAction} className={props.className} />
+    );
+  }
+  return <AdultForm {...props} />;
+}
+
+function AdultForm({
   onSuccessAction: setOpen,
   onCreated,
   customer,
@@ -34,7 +112,7 @@ export function CustomerForm({
   className?: string;
   /** Called with the new customer's id after creating one. */
   onCreated?: (customerId: string) => void;
-  customer?: Customer;
+  customer?: Customer & { children?: Customer[] };
 }) {
   const setOpenRef = useRef(setOpen);
   setOpenRef.current = setOpen;
@@ -53,6 +131,12 @@ export function CustomerForm({
           emergencyContact: customer.emergencyContact,
           isMember: customer.isMember,
           mobilityAid: customer.mobilityAid,
+          children: (customer.children ?? []).map((child) => ({
+            childId: child.id,
+            firstName: child.firstName,
+            lastName: child.lastName,
+            birthDate: isoDate(child.birthDate),
+          })),
         }
       : undefined,
     defaultValues: {
@@ -63,8 +147,10 @@ export function CustomerForm({
       phone: "",
       isMember: false,
       mobilityAid: "NONE",
+      children: [],
     },
   });
+  const childFields = useFieldArray({ control: form.control, name: "children" });
 
   const onSubmit = async (data: z.infer<typeof createCustomerSchema>) => {
     setIsSubmitting(true);
@@ -90,7 +176,7 @@ export function CustomerForm({
   };
 
   return (
-    <DialogContent className={className}>
+    <DialogContent className={cn("max-h-[90vh] overflow-y-auto", className)}>
       <DialogHeader>
         <DialogTitle>
           {isEdit ? "Kunden bearbeiten" : "Neuen Kunden erstellen"}
@@ -159,6 +245,39 @@ export function CustomerForm({
             type="checkbox"
           />
         </FieldGroup>
+        <section className="mt-6 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-semibold">Kinder</h3>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                childFields.append({ firstName: "", lastName: form.getValues("lastName"), birthDate: "" })
+              }
+            >
+              Kind hinzufügen
+            </Button>
+          </div>
+          {childFields.fields.map((field, index) => (
+            <div key={field.id} className="space-y-3 rounded-md border p-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <FormField control={form.control} name={`children.${index}.firstName`} label="Vorname" type="input" />
+                <FormField control={form.control} name={`children.${index}.lastName`} label="Nachname" type="input" />
+              </div>
+              <FormField
+                control={form.control}
+                name={`children.${index}.birthDate`}
+                label="Geburtsdatum"
+                type="input"
+                inputProps={{ type: "date" }}
+              />
+              <Button type="button" variant="ghost" size="sm" onClick={() => childFields.remove(index)}>
+                Kind entfernen
+              </Button>
+            </div>
+          ))}
+        </section>
         <DialogFooter className="mt-8">
           <Button asChild variant="secondary" disabled={isSubmitting}>
             <DialogClose>Abbrechen</DialogClose>
