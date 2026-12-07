@@ -163,6 +163,9 @@ function getColumns(isAdmin: boolean): ColumnDef<Event>[] {
           }
         };
 
+        // Sellers have no actions on events.
+        if (!isAdmin) return null;
+
         return (
           <>
             <DropdownMenu>

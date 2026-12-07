@@ -5,6 +5,7 @@ import { APIError } from "better-auth/api";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { auth, getSession } from "@/lib/auth";
+import { canManageRole, isManager, ROLES, type Role, toRole } from "@/lib/roles";
 import prisma from "@/prisma/client";
 
 export type UserRow = {
@@ -49,21 +50,23 @@ function errorMessage(error: unknown): string {
   return "Die Aktion konnte nicht ausgeführt werden.";
 }
 
-/** Returns the signed-in admin, or an error result for everyone else. */
-type Gate = { user: { id: string } } | { error: string };
+/** Returns the signed-in admin or IT admin, or an error result for everyone else. */
+type Gate = { user: { id: string; role: Role } } | { error: string };
+
+const FORBIDDEN_ROLE = "Als Admin kannst du nur Verkäufer verwalten.";
 
 async function requireAdmin(): Promise<Gate> {
   const session = await getSession();
-  if (!session || session.user.banned || session.user.role !== "admin") {
+  if (!session || session.user.banned || !isManager(session.user.role)) {
     return { error: "Keine Berechtigung für diese Aktion." };
   }
-  return { user: { id: session.user.id } };
+  return { user: { id: session.user.id, role: toRole(session.user.role) } };
 }
 
-async function activeAdminCount(exceptId?: string): Promise<number> {
+async function activeItAdminCount(exceptId?: string): Promise<number> {
   return prisma.user.count({
     where: {
-      role: "admin",
+      role: "itadmin",
       banned: false,
       ...(exceptId ? { id: { not: exceptId } } : {}),
     },
@@ -134,11 +137,11 @@ export type UserInput = {
   name: string;
   username: string;
   email?: string;
-  role: "admin" | "user";
+  role: Role;
 };
 
 type Valid =
-  | { name: string; username: string; email: string; role: "admin" | "user" }
+  | { name: string; username: string; email: string; role: Role }
   | { error: string };
 
 function validateInput(input: UserInput): Valid {
@@ -155,7 +158,7 @@ function validateInput(input: UserInput): Valid {
     input.email?.trim().toLowerCase() || `${username}@${PLACEHOLDER_DOMAIN}`;
   if (!email.includes("@"))
     return { error: "Bitte eine gültige E-Mail-Adresse eingeben." };
-  if (input.role !== "admin" && input.role !== "user")
+  if (!ROLES.includes(input.role))
     return { error: "Unbekannte Rolle." };
   return { name, username, email, role: input.role };
 }
@@ -168,6 +171,8 @@ export async function createUser(
 
   const valid = validateInput(input);
   if ("error" in valid) return { success: false, error: valid.error };
+
+  if (!canManageRole(gate.user.role, valid.role)) return { success: false, error: FORBIDDEN_ROLE };
 
   if (await usernameTaken(valid.username))
     return { success: false, error: "Dieser Benutzername ist schon vergeben." };
@@ -216,6 +221,8 @@ export async function updateUser(
     select: { role: true, banned: true, username: true, email: true },
   });
   if (!current) return { success: false, error: "Benutzer nicht gefunden." };
+  if (!canManageRole(gate.user.role, current.role) || !canManageRole(gate.user.role, valid.role))
+    return { success: false, error: FORBIDDEN_ROLE };
 
   if (await usernameTaken(valid.username, id))
     return { success: false, error: "Dieser Benutzername ist schon vergeben." };
@@ -225,16 +232,16 @@ export async function updateUser(
       error: "Diese E-Mail-Adresse ist schon vergeben.",
     };
 
-  const demoting = current.role === "admin" && valid.role !== "admin";
+  const demoting = current.role === "itadmin" && valid.role !== "itadmin";
   if (demoting && id === gate.user.id)
     return {
       success: false,
-      error: "Du kannst dir selbst die Admin-Rolle nicht entziehen.",
+      error: "Du kannst dir selbst die IT-Admin-Rolle nicht entziehen.",
     };
-  if (demoting && !current.banned && (await activeAdminCount(id)) === 0) {
+  if (demoting && !current.banned && (await activeItAdminCount(id)) === 0) {
     return {
       success: false,
-      error: "Mindestens ein aktiver Admin muss bleiben.",
+      error: "Mindestens ein aktiver IT-Admin muss bleiben.",
     };
   }
 
@@ -276,6 +283,10 @@ export async function resetPassword(
   const gate = await requireAdmin();
   if ("error" in gate) return { success: false, error: gate.error };
 
+  const target = await prisma.user.findUnique({ where: { id }, select: { role: true } });
+  if (!target) return { success: false, error: "Benutzer nicht gefunden." };
+  if (!canManageRole(gate.user.role, target.role)) return { success: false, error: FORBIDDEN_ROLE };
+
   const password = temporaryPassword();
   try {
     const h = await headers();
@@ -308,16 +319,17 @@ export async function setBanned(id: string, banned: boolean): Promise<Result> {
     select: { role: true, banned: true },
   });
   if (!target) return { success: false, error: "Benutzer nicht gefunden." };
+  if (!canManageRole(gate.user.role, target.role)) return { success: false, error: FORBIDDEN_ROLE };
 
   if (
     banned &&
-    target.role === "admin" &&
+    target.role === "itadmin" &&
     !target.banned &&
-    (await activeAdminCount(id)) === 0
+    (await activeItAdminCount(id)) === 0
   ) {
     return {
       success: false,
-      error: "Mindestens ein aktiver Admin muss bleiben.",
+      error: "Mindestens ein aktiver IT-Admin muss bleiben.",
     };
   }
 
@@ -352,15 +364,16 @@ export async function deleteUser(id: string): Promise<Result> {
     select: { role: true, banned: true },
   });
   if (!target) return { success: false, error: "Benutzer nicht gefunden." };
+  if (!canManageRole(gate.user.role, target.role)) return { success: false, error: FORBIDDEN_ROLE };
 
   if (
-    target.role === "admin" &&
+    target.role === "itadmin" &&
     !target.banned &&
-    (await activeAdminCount(id)) === 0
+    (await activeItAdminCount(id)) === 0
   ) {
     return {
       success: false,
-      error: "Mindestens ein aktiver Admin muss bleiben.",
+      error: "Mindestens ein aktiver IT-Admin muss bleiben.",
     };
   }
 

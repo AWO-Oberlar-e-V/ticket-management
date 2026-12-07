@@ -49,6 +49,7 @@ import {
   type UserRow,
   updateUser,
 } from "@/lib/actions/users";
+import { canManageRole, ROLE_LABELS, ROLES, type Role, toRole } from "@/lib/roles";
 
 const PLACEHOLDER_DOMAIN = "@intern.invalid";
 const emptyForm: UserInput = {
@@ -71,7 +72,8 @@ function shownEmail(email: string) {
   return email.endsWith(PLACEHOLDER_DOMAIN) ? "–" : email;
 }
 
-export function UsersAdmin({ initialUsers }: { initialUsers: UserRow[] }) {
+export function UsersAdmin({ initialUsers, viewerRole }: { initialUsers: UserRow[]; viewerRole: Role }) {
+  const assignableRoles = ROLES.filter((role) => canManageRole(viewerRole, role));
   const [users, setUsers] = useState(initialUsers);
   const [editing, setEditing] = useState<{
     id: string | null;
@@ -103,7 +105,7 @@ export function UsersAdmin({ initialUsers }: { initialUsers: UserRow[] }) {
         name: user.name,
         username: user.username ?? "",
         email: user.email.endsWith(PLACEHOLDER_DOMAIN) ? "" : user.email,
-        role: user.role === "admin" ? "admin" : "user",
+        role: toRole(user.role),
       },
     });
   };
@@ -205,10 +207,8 @@ export function UsersAdmin({ initialUsers }: { initialUsers: UserRow[] }) {
                   {shownEmail(user.email)}
                 </TableCell>
                 <TableCell>
-                  <Badge
-                    variant={user.role === "admin" ? "default" : "secondary"}
-                  >
-                    {user.role === "admin" ? "Admin" : "Benutzer"}
+                  <Badge variant={user.role === "user" ? "secondary" : "default"}>
+                    {ROLE_LABELS[toRole(user.role)]}
                   </Badge>
                 </TableCell>
                 <TableCell className="space-x-1">
@@ -219,6 +219,7 @@ export function UsersAdmin({ initialUsers }: { initialUsers: UserRow[] }) {
                 </TableCell>
                 <TableCell>{formatDate(user.lastLogin)}</TableCell>
                 <TableCell>
+                  {canManageRole(viewerRole, user.role) && (
                   <div className="flex flex-wrap justify-end gap-1">
                     <Button
                       size="sm"
@@ -255,6 +256,7 @@ export function UsersAdmin({ initialUsers }: { initialUsers: UserRow[] }) {
                       Löschen
                     </Button>
                   </div>
+                  )}
                 </TableCell>
               </TableRow>
             ))}
@@ -312,15 +314,18 @@ export function UsersAdmin({ initialUsers }: { initialUsers: UserRow[] }) {
                 <Select
                   value={editing.values.role}
                   onValueChange={(value) =>
-                    update({ role: value as "admin" | "user" })
+                    update({ role: value as Role })
                   }
                 >
                   <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="user">Benutzer</SelectItem>
-                    <SelectItem value="admin">Admin</SelectItem>
+                    {assignableRoles.map((role) => (
+                      <SelectItem key={role} value={role}>
+                        {ROLE_LABELS[role]}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </Field>

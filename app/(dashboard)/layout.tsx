@@ -3,6 +3,7 @@ import { TitleBar } from "@/components/title-bar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { getSession } from "@/lib/auth";
+import { isManager } from "@/lib/roles";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export default async function Layout({
   // proxy.ts already redirects anonymous visitors; this only decides what the
   // page shows. Server actions check admin rights themselves.
   const session = await getSession();
-  const isAdmin = session?.user.role === "admin";
+  const isAdmin = isManager(session?.user.role);
   const userName =
     session?.user.name?.trim() ||
     session?.user.username ||

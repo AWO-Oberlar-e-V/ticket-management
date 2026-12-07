@@ -126,6 +126,7 @@ export const getEvents = async () => {
 };
 
 export const createEvent = async (data: z.infer<typeof createEventSchema>) => {
+  if (!(await isAdmin())) return { success: false, error: "Keine Berechtigung für diese Aktion." };
   try {
     const validatedData = createEventSchema.parse(data);
 
@@ -190,6 +191,7 @@ export const updateEvent = async (
   eventId: string,
   data: z.infer<typeof updateEventSchema>,
 ) => {
+  if (!(await isAdmin())) return { success: false, error: "Keine Berechtigung für diese Aktion." };
   try {
     const validatedData = updateEventSchema.parse(data);
 

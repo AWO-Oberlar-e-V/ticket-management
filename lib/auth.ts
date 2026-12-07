@@ -1,8 +1,10 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { admin, emailOTP, username } from "better-auth/plugins";
+import { adminAc, userAc } from "better-auth/plugins/admin/access";
 import { headers } from "next/headers";
 import { sendMail } from "@/lib/mail";
+import { isManager } from "@/lib/roles";
 import prisma from "@/prisma/client";
 
 export const auth = betterAuth({
@@ -58,6 +60,23 @@ export const auth = betterAuth({
     "/email-otp/verify-email",
     "/email-otp/request-email-change",
     "/email-otp/change-email",
+    // User management only goes through lib/actions/users.ts, which knows who
+    // may manage which role. The library's own HTTP endpoints would not.
+    "/admin/ban-user",
+    "/admin/create-user",
+    "/admin/get-user",
+    "/admin/has-permission",
+    "/admin/impersonate-user",
+    "/admin/list-user-sessions",
+    "/admin/list-users",
+    "/admin/remove-user",
+    "/admin/revoke-user-session",
+    "/admin/revoke-user-sessions",
+    "/admin/set-role",
+    "/admin/set-user-password",
+    "/admin/stop-impersonating",
+    "/admin/unban-user",
+    "/admin/update-user",
   ],
   advanced: {
     ipAddress: {
@@ -86,7 +105,8 @@ export const auth = betterAuth({
     }),
     admin({
       defaultRole: "user",
-      adminRoles: ["admin"],
+      roles: { user: userAc, admin: adminAc, itadmin: adminAc },
+      adminRoles: ["admin", "itadmin"],
     }),
   ],
 });
@@ -98,10 +118,10 @@ export async function getSession() {
   return auth.api.getSession({ headers: await headers() });
 }
 
-/** True only for an active (not banned) admin. */
+/** True for an active (not banned) admin or IT admin. */
 export async function isAdmin(): Promise<boolean> {
   const session = await getSession();
-  return session?.user.role === "admin" && !session.user.banned;
+  return Boolean(session && !session.user.banned && isManager(session.user.role));
 }
 
 /** Display name of the signed-in user, or null. Used to record who did an action. */

@@ -3,6 +3,22 @@ import { hashPassword } from "better-auth/crypto";
 import prisma from "@/prisma/client";
 
 /**
+ * Installations from before the three roles have admins only: the oldest active
+ * one becomes IT admin, otherwise nobody could create admins.
+ */
+export async function ensureItAdmin(): Promise<void> {
+  if ((await prisma.user.count({ where: { role: "itadmin" } })) > 0) return;
+  const oldest = await prisma.user.findFirst({
+    where: { role: "admin", banned: false },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, username: true },
+  });
+  if (!oldest) return;
+  await prisma.user.update({ where: { id: oldest.id }, data: { role: "itadmin" } });
+  console.info(`"${oldest.username}" ist jetzt IT-Admin.`);
+}
+
+/**
  * Creates the first admin on start-up, if no admin exists yet and the
  * environment provides INITIAL_ADMIN_USERNAME and INITIAL_ADMIN_PASSWORD.
  *
@@ -16,7 +32,7 @@ export async function ensureInitialAdmin(): Promise<void> {
   const password = process.env.INITIAL_ADMIN_PASSWORD;
   if (!username || !password) return;
 
-  const existingAdmins = await prisma.user.count({ where: { role: "admin" } });
+  const existingAdmins = await prisma.user.count({ where: { role: { in: ["admin", "itadmin"] } } });
   if (existingAdmins > 0) return;
 
   const normalized = username.toLowerCase();
@@ -31,7 +47,7 @@ export async function ensureInitialAdmin(): Promise<void> {
         email,
         username: normalized,
         displayUsername: username,
-        role: "admin",
+        role: "itadmin",
         mustChangePassword: true,
       },
     });

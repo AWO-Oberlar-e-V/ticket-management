@@ -60,7 +60,7 @@ export default async function Page({
           </div>
           <div className="flex shrink-0 gap-2">
             <ExportPdfDialog event={event} />
-            <EditEventDialog event={event} canBeBus={canBeBus} />
+            {admin && <EditEventDialog event={event} canBeBus={canBeBus} />}
           </div>
         </div>
 

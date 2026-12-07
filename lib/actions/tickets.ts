@@ -75,6 +75,7 @@ export const createTicketTypeAction = async (data: {
   price: string;
   category: "adult" | "child";
 }) => {
+  if (!(await isAdmin())) return { success: false, error: "Keine Berechtigung für diese Aktion." };
   try {
     const validatedData = createTicketSchema.parse(data);
 
@@ -104,6 +105,7 @@ export const createTicketTypeAction = async (data: {
 export const updateTicketTypeOrderAction = async (
   ticketTypeUpdates: { id: string; order: number }[],
 ) => {
+  if (!(await isAdmin())) return { success: false, error: "Keine Berechtigung für diese Aktion." };
   try {
     await prisma.$transaction(
       ticketTypeUpdates.map(({ id, order }) =>
@@ -169,6 +171,7 @@ export const updateTicketTypeAction = async (data: {
   price: string;
   category: "adult" | "child";
 }) => {
+  if (!(await isAdmin())) return { success: false, error: "Keine Berechtigung für diese Aktion." };
   try {
     const validatedData = updateTicketSchema.parse(data);
     const updatedTicketType = await prisma.ticketType.update({
