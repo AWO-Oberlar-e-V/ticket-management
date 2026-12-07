@@ -83,7 +83,7 @@ function getColumns(isAdmin: boolean): ColumnDef<Customer>[] {
           </Button>
         );
       },
-      cell: ({ row }) => <div className="lowercase">{row.getValue("email")}</div>,
+      cell: ({ row }) => <div className="lowercase">{row.getValue("email") || "-"}</div>,
     },
     {
       accessorKey: "phone",

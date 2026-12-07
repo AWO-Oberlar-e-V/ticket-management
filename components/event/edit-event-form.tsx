@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import type * as z from "zod";
 import CreateTicketForm from "@/components/event/create-ticket-form";
 import { TicketDialog } from "@/components/event/ticket-dialog";
+import { EventTypeToggle } from "@/components/event/event-type-toggle";
 import TicketTypes from "@/components/event/ticket-types";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
@@ -48,8 +49,11 @@ const FORM_ID = "edit-event-form";
 export default function EditEventForm({
   event,
   onSuccessAction: setOpen,
+  canBeBus,
 }: {
   event: Event;
+  /** False while any customer holds more than one ticket. */
+  canBeBus: boolean;
   onSuccessAction: (isOpen: boolean) => void;
 }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -93,6 +97,11 @@ export default function EditEventForm({
       {/* Event fields and total ticket count. The ticket types below are saved
           immediately, so they stay outside this form (forms cannot be nested). */}
       <form id={FORM_ID} onSubmit={form.handleSubmit(onSubmit)}>
+        <EventTypeToggle
+          isBus={form.watch("bus")}
+          onChange={(bus) => form.setValue("bus", bus)}
+          busDisabled={!event.bus && !canBeBus}
+        />
         <FieldGroup>
           <FormField
             control={form.control}
@@ -132,8 +141,6 @@ export default function EditEventForm({
             type="input"
             inputProps={{ placeholder: "Veranstaltungsort" }}
           />
-          {/* A normal event can never become a bus tour, so the box only exists for bus tours. */}
-          {event.bus && <FormField control={form.control} name="bus" label="Busfahrt" type="checkbox" />}
           {isAdmin && (
             <FormField
               control={form.control}

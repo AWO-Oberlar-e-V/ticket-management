@@ -52,7 +52,7 @@ export default async function CustomerPage({ params }: CustomerPageProps) {
             <div className="flex items-center gap-4 mt-2 text-muted-foreground">
               <div className="flex items-center gap-1">
                 <Mail className="h-4 w-4" />
-                {customer.email}
+                {customer.email || "-"}
               </div>
               <div className="flex items-center gap-1">
                 <Smartphone className="h-4 w-4" />

@@ -15,7 +15,8 @@ export const createCustomerSchema = z.object({
   firstName: z.string().min(1, "Vorname ist erforderlich"),
   lastName: z.string().min(1, "Nachname ist erforderlich"),
   phone: z.string(),
-  email: z.email("Ungültige E-Mail-Adresse"),
+  // Optional: either empty or a valid address.
+  email: z.union([z.literal(""), z.email("Ungültige E-Mail-Adresse")]),
   isMember: z.boolean(),
   mobilityAid: z.enum(mobility_aid),
   emergencyContact: z.string(),

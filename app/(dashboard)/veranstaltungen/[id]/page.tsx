@@ -40,6 +40,13 @@ export default async function Page({
         }))
     : event.waitingLists;
 
+  // A normal event may become a bus tour only while nobody holds more than one ticket.
+  const ticketsPerCustomer = new Map<string, number>();
+  for (const ticket of event.tickets) {
+    ticketsPerCustomer.set(ticket.customer.id, (ticketsPerCustomer.get(ticket.customer.id) ?? 0) + ticket.quantity);
+  }
+  const canBeBus = [...ticketsPerCustomer.values()].every((count) => count <= 1);
+
   const ticketTypes = [...event.ticketTypes].sort((a, b) => a.order - b.order);
 
   return (
@@ -53,7 +60,7 @@ export default async function Page({
           </div>
           <div className="flex shrink-0 gap-2">
             <ExportPdfDialog event={event} />
-            <EditEventDialog event={event} />
+            <EditEventDialog event={event} canBeBus={canBeBus} />
           </div>
         </div>
 

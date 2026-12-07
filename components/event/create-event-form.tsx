@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Bus, CalendarDays, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import { Separator } from "@/components/ui/separator";
 import { createEvent } from "@/lib/actions/events";
 import { createEventSchema } from "@/lib/schemas";
 import { FormField } from "../form-field";
+import { EventTypeToggle } from "./event-type-toggle";
 
 export default function CreateEventForm({ onSuccessAction: setOpen }: { onSuccessAction: (isOpen: boolean) => void }) {
 	const [isSubmitting, setIsSubmitting] = useState(false);
@@ -64,25 +65,7 @@ export default function CreateEventForm({ onSuccessAction: setOpen }: { onSucces
 				<DialogTitle>Neue Veranstaltung erstellen</DialogTitle>
 			</DialogHeader>
 			<form onSubmit={form.handleSubmit(onSubmit)}>
-				<fieldset className="mb-6 grid grid-cols-2 gap-3">
-					<legend className="sr-only">Art der Veranstaltung</legend>
-					{[
-						{ bus: true, label: "Bustour", Icon: Bus },
-						{ bus: false, label: "Andere Veranstaltung", Icon: CalendarDays },
-					].map(({ bus, label, Icon }) => (
-						<Button
-							key={label}
-							type="button"
-							variant={isBus === bus ? "default" : "outline"}
-							aria-pressed={isBus === bus}
-							onClick={() => form.setValue("bus", bus)}
-							className="h-24 flex-col gap-2 whitespace-normal"
-						>
-							<Icon className="size-8" />
-							{label}
-						</Button>
-					))}
-				</fieldset>
+				<EventTypeToggle isBus={isBus} onChange={(bus) => form.setValue("bus", bus)} />
 				<FieldGroup>
 					<FormField
 						control={form.control}

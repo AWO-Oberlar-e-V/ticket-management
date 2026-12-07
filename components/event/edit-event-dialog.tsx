@@ -24,7 +24,7 @@ type Event = {
   }[];
 };
 
-export function EditEventDialog({ event }: { event: Event }) {
+export function EditEventDialog({ event, canBeBus }: { event: Event; canBeBus: boolean }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -35,7 +35,7 @@ export function EditEventDialog({ event }: { event: Event }) {
           Bearbeiten
         </Button>
       </DialogTrigger>
-      <EditEventForm event={event} onSuccessAction={setOpen} />
+      <EditEventForm event={event} canBeBus={canBeBus} onSuccessAction={setOpen} />
     </Dialog>
   );
 }

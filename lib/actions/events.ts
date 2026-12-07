@@ -194,7 +194,17 @@ export const updateEvent = async (
       select: { bus: true },
     });
     if (existing && !existing.bus && validatedData.bus) {
-      return { success: false, error: "Eine Veranstaltung kann nicht nachträglich zur Bustour werden." };
+      const perCustomer = await prisma.ticket.groupBy({
+        by: ["customerId"],
+        where: { eventId },
+        _sum: { quantity: true },
+      });
+      if (perCustomer.some((c) => (c._sum.quantity ?? 0) > 1)) {
+        return {
+          success: false,
+          error: "Bustour nicht möglich: Mindestens ein Kunde hat mehrere Karten.",
+        };
+      }
     }
 
     const updatedEvent = await prisma.event.update({

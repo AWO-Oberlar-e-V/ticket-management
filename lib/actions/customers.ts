@@ -54,7 +54,7 @@ export const createCustomer = async (data: z.infer<typeof createCustomerSchema>)
 	try {
 		const validatedData = createCustomerSchema.parse(data);
 		const newCustomer = await prisma.customer.create({
-			data: validatedData,
+			data: { ...validatedData, email: validatedData.email || null },
 		});
 		revalidatePath("/kunden");
 		return { success: true, customer: newCustomer };
@@ -69,7 +69,7 @@ export const updateCustomer = async (customerId: string, data: z.infer<typeof cr
 		const validatedData = createCustomerSchema.parse(data);
 		const updatedCustomer = await prisma.customer.update({
 			where: { id: customerId },
-			data: validatedData,
+			data: { ...validatedData, email: validatedData.email || null },
 		});
 		revalidatePath("/kunden");
 		return { success: true, customer: updatedCustomer };

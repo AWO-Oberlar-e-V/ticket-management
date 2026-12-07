@@ -48,7 +48,7 @@ export function CustomerForm({
       ? {
           firstName: customer.firstName,
           lastName: customer.lastName,
-          email: customer.email,
+          email: customer.email ?? "",
           phone: customer.phone,
           emergencyContact: customer.emergencyContact,
           isMember: customer.isMember,
@@ -122,7 +122,7 @@ export function CustomerForm({
           <FormField
             control={form.control}
             name="email"
-            label="E-Mail"
+            label="E-Mail (optional)"
             type="input"
             inputProps={{ placeholder: "E-Mail eingeben", type: "email" }}
           />
