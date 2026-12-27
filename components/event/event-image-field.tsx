@@ -7,8 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { saveEventImage } from "@/lib/actions/event-image";
 
-/** undefined: unchanged, null: remove, Blob: new photo (JPEG). */
-export type ImageChange = Blob | null | undefined;
+/**
+ * undefined: unchanged, null: remove, otherwise the new photo (JPEG). It is a
+ * promise so that saving waits for a photo that is still being shrunk.
+ */
+export type ImageChange = Promise<Blob> | null | undefined;
 
 /** Longest side in pixels; enough for a 130 mm wide print at 300 dpi. */
 const MAX_SIDE = 1600;
@@ -39,12 +42,12 @@ async function toJpeg(file: File): Promise<Blob> {
 /** Saves the choice made in the form. Shows an error itself. */
 export async function submitEventImage(eventId: string, change: ImageChange) {
   if (change === undefined) return;
-  let formData: FormData | null = null;
-  if (change) {
-    formData = new FormData();
-    formData.set("file", change, "titelfoto.jpg");
-  }
   try {
+    let formData: FormData | null = null;
+    if (change) {
+      formData = new FormData();
+      formData.set("file", await change, "titelfoto.jpg");
+    }
     const result = await saveEventImage(eventId, formData);
     if (!result.success) toast.error(result.error);
   } catch (error) {
@@ -74,11 +77,13 @@ export function EventImageField({
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
+    const jpeg = toJpeg(file);
+    onChange(jpeg);
     try {
-      const jpeg = await toJpeg(file);
-      setPreview(URL.createObjectURL(jpeg));
-      onChange(jpeg);
+      setPreview(URL.createObjectURL(await jpeg));
     } catch {
+      setPreview(currentUrl);
+      onChange(undefined);
       toast.error(
         "Dieses Bild kann nicht gelesen werden. Bitte JPG oder PNG verwenden.",
       );

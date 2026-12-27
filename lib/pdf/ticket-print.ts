@@ -14,13 +14,21 @@ const BUS_LIABILITY =
 const W = 148;
 const H = 210;
 const PANEL = H / 2;
-const FRAME = 6; // Most printers cannot print closer to the edge.
-const PAD = 5;
-const HEADER = 26;
+const MARGIN = 9; // Printers cannot print up to the edge.
+const LEFT = MARGIN;
+const RIGHT = W - MARGIN;
 
-const RED: [number, number, number] = [226, 0, 26];
-const GREY: [number, number, number] = [225, 225, 225];
-const DARK: [number, number, number] = [30, 30, 30];
+// The only three font sizes on the card.
+const LARGE = 28;
+const MEDIUM = 16;
+const SMALL = 9;
+
+type Color = [number, number, number];
+const RED: Color = [226, 0, 26];
+const DARK: Color = [30, 30, 30];
+const MUTED: Color = [90, 90, 90];
+const HAIRLINE: Color = [200, 200, 200];
+const WHITE: Color = [255, 255, 255];
 
 function formatPrice(price: number): string {
   return `${price.toFixed(2).replace(".", ",")} €`;
@@ -55,23 +63,6 @@ async function loadLogo(): Promise<{ data: string; ratio: number } | null> {
   }
 }
 
-/** Largest font size (down to `min`) at which `text` fits into `width` mm. */
-function fitFontSize(
-  doc: jsPDF,
-  text: string,
-  width: number,
-  max: number,
-  min: number,
-): number {
-  let size = max;
-  doc.setFontSize(size);
-  while (size > min && doc.getTextWidth(text) > width) {
-    size -= 0.5;
-    doc.setFontSize(size);
-  }
-  return size;
-}
-
 type Logo = { data: string; ratio: number } | null;
 type Photo = { data: string; width: number; height: number } | null;
 
@@ -90,170 +81,195 @@ async function loadPhoto(eventId: string): Promise<Photo> {
   return { data, width: bitmap.width, height: bitmap.height };
 }
 
-/** Logo, vertical line, three lines of text, slogan below. Returns its left edge. */
-function drawLogoBlock(doc: jsPDF, logo: Logo, right: number, top: number) {
-  const logoHeight = 14;
-  const logoWidth = logoHeight * (logo?.ratio ?? 1);
-  const gap = 2;
+type TextStyle = {
+  size: number;
+  bold?: boolean;
+  color?: Color;
+};
 
-  doc.setTextColor(...DARK);
+function setStyle(doc: jsPDF, { size, bold, color }: TextStyle) {
+  doc.setFont("helvetica", bold ? "bold" : "normal");
+  doc.setFontSize(size);
+  doc.setTextColor(...(color ?? DARK));
+}
+
+/**
+ * Prints everything in Arial. jsPDF only knows Helvetica, which has the same
+ * character widths, so the font is just renamed in the PDF. Arial is not
+ * embedded (its licence does not allow shipping it); Windows and macOS have it.
+ */
+function applyArial(doc: jsPDF) {
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(8.5);
+  doc.getFont().postScriptName = "ArialMT";
+  doc.setFont("helvetica", "bold");
+  doc.getFont().postScriptName = "Arial-BoldMT";
+}
+
+const lineHeight = (size: number) => size * 0.42;
+
+/** Wraps at spaces; words that are too wide are split after hyphens. */
+function wrap(doc: jsPDF, text: string, width: number): string[] {
+  const parts = text
+    .trim()
+    .split(/\s+/)
+    .flatMap((word) => {
+      const pieces =
+        doc.getTextWidth(word) > width
+          ? (word.match(/[^-]*-|[^-]+/g) ?? [word])
+          : [word];
+      return pieces.map((piece, i) => ({ piece, glue: i === 0 ? " " : "" }));
+    });
+  const lines: string[] = [];
+  for (const { piece, glue } of parts) {
+    const last = lines.at(-1);
+    if (last !== undefined && doc.getTextWidth(last + glue + piece) <= width) {
+      lines[lines.length - 1] = last + glue + piece;
+    } else {
+      lines.push(piece);
+    }
+  }
+  // A single piece wider than the area has to be broken.
+  return lines.flatMap((l) => doc.splitTextToSize(l, width) as string[]);
+}
+
+/** Lines centred horizontally at `x` and vertically at `middle`. */
+function drawCentered(
+  doc: jsPDF,
+  lines: string[],
+  size: number,
+  x: number,
+  middle: number,
+) {
+  const height = lineHeight(size);
+  const first = middle + size * 0.126 - ((lines.length - 1) * height) / 2;
+  lines.forEach((line, i) => {
+    doc.text(line, x, first + i * height, { align: "center" });
+  });
+}
+
+/** Trip name centred in the area; a very long one drops to the medium size. */
+function drawTitle(doc: jsPDF, title: string, top: number, height: number) {
+  const width = RIGHT - LEFT;
+  let size = LARGE;
+  setStyle(doc, { size, bold: true });
+  let lines = wrap(doc, title, width);
+  const longWord = title
+    .split(/[\s-]+/)
+    .some((word) => doc.getTextWidth(word) > width);
+  if (longWord || lines.length * lineHeight(size) > height) {
+    size = MEDIUM;
+    setStyle(doc, { size, bold: true });
+    lines = wrap(doc, title, width);
+  }
+  drawCentered(doc, lines, size, W / 2, top + height / 2);
+}
+
+function drawRule(doc: jsPDF, y: number, color: Color, thickness: number) {
+  doc.setDrawColor(...color);
+  doc.setLineWidth(thickness);
+  doc.line(LEFT, y, RIGHT, y);
+}
+
+/**
+ * Logo, vertical line, three lines of text, slogan below. The logo is scaled
+ * so that the slogan spans exactly the full width. Returns the left edge.
+ */
+function drawLogoBlock(doc: jsPDF, logo: Logo, top: number) {
+  const gap = 2.2;
+  setStyle(doc, { size: MEDIUM, bold: true });
+  const width = doc.getTextWidth(SLOGAN);
+  const left = RIGHT - width;
+
+  setStyle(doc, { size: SMALL });
   const textWidth = Math.max(
     ...ORGANISATION_LINES.map((line) => doc.getTextWidth(line)),
   );
-  const width = logoWidth + 2 * gap + textWidth;
-  const left = right - width;
-
+  const logoWidth = width - 2 * gap - textWidth;
+  const logoHeight = logoWidth / (logo?.ratio ?? 1);
+  const middle = top + logoHeight / 2;
   if (logo) {
     doc.addImage(logo.data, "PNG", left, top, logoWidth, logoHeight, "logo");
   }
   const lineX = left + logoWidth + gap;
-  doc.setDrawColor(...DARK);
-  doc.setLineWidth(0.4);
-  doc.line(lineX, top + 0.8, lineX, top + logoHeight - 0.8);
+  const step = lineHeight(SMALL) * 1.15;
+  doc.setDrawColor(...RED);
+  doc.setLineWidth(0.5);
+  doc.line(lineX, middle - 1.6 * step, lineX, middle + 1.6 * step);
   ORGANISATION_LINES.forEach((line, i) => {
-    doc.text(line, lineX + gap, top + 4 + i * 4.1);
+    doc.text(line, lineX + gap, middle + SMALL * 0.126 + (i - 1) * step);
   });
 
-  // The slogan spans exactly the width of the block above it.
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(10);
-  doc.setFontSize((10 * width) / doc.getTextWidth(SLOGAN));
-  doc.text(SLOGAN, left, top + logoHeight + 5.5);
+  setStyle(doc, { size: MEDIUM, bold: true });
+  doc.text(SLOGAN, left, top + logoHeight + 6);
   return left;
-}
-
-/** Name centred at `x`; long names use two lines instead of tiny type. */
-function drawName(
-  doc: jsPDF,
-  ticket: TicketPrintData,
-  x: number,
-  width: number,
-  middle: number,
-) {
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(18);
-  const name = ticket.customerName;
-  const split = name.lastIndexOf(" ");
-  const lines =
-    doc.getTextWidth(name) <= width || split < 0
-      ? [name]
-      : [name.slice(0, split), name.slice(split + 1)];
-  const size = Math.min(
-    ...lines.map((line) => fitFontSize(doc, line, width, 22, 9)),
-  );
-  doc.setFontSize(size);
-  const lineHeight = size * 0.42;
-  const first = middle + size * 0.12 - ((lines.length - 1) * lineHeight) / 2;
-  lines.forEach((line, i) => {
-    doc.text(line, x, first + i * lineHeight, { align: "center" });
-  });
-  if (ticket.isChild) {
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
-    doc.text("(Kind)", x, first + (lines.length - 1) * lineHeight + 5, {
-      align: "center",
-    });
-  }
-}
-
-/** Trip name centred in the given area, as large as it fits (up to three lines). */
-function drawTitle(
-  doc: jsPDF,
-  title: string,
-  top: number,
-  height: number,
-  max: number,
-) {
-  const width = W - 2 * (FRAME + PAD);
-  doc.setTextColor(...RED);
-  doc.setFont("helvetica", "bold");
-  // Never break inside a word: the longest one limits the size.
-  let size = Math.min(
-    ...title.split(/\s+/).map((word) => fitFontSize(doc, word, width, max, 12)),
-  );
-  let lines: string[] = [];
-  for (; size >= 12; size -= 1) {
-    doc.setFontSize(size);
-    lines = doc.splitTextToSize(title, width) as string[];
-    if (lines.length <= 3 && lines.length * size * 0.41 <= height) break;
-  }
-  doc.setFontSize(size);
-  const lineHeight = size * 0.41;
-  const first =
-    top + height / 2 + size * 0.12 - ((lines.length - 1) * lineHeight) / 2;
-  lines.forEach((line, i) => {
-    doc.text(line, W / 2, first + i * lineHeight, { align: "center" });
-  });
 }
 
 /** Front of the folded card: number, name, logo and trip name only. */
 function drawFront(doc: jsPDF, ticket: TicketPrintData, logo: Logo) {
-  const left = FRAME + PAD;
-  const right = W - FRAME - PAD;
-  const headerBottom = FRAME + HEADER;
-  const headerMiddle = FRAME + HEADER / 2;
+  const top = MARGIN;
+  const headerHeight = 27;
+  const middle = top + headerHeight / 2 - 1;
+  const ruleY = top + headerHeight + 2;
 
-  doc.setFillColor(...GREY);
-  doc.rect(FRAME, FRAME, W - 2 * FRAME, HEADER, "F");
-  doc.setDrawColor(150, 150, 150);
-  doc.setLineWidth(0.3);
-  doc.rect(FRAME, FRAME, W - 2 * FRAME, PANEL - 2 * FRAME);
-  doc.setDrawColor(...RED);
-  doc.setLineWidth(1);
-  doc.line(FRAME, headerBottom, W - FRAME, headerBottom);
+  const radius = 10.5;
+  doc.setFillColor(...RED);
+  doc.circle(LEFT + radius, middle, radius, "F");
+  setStyle(doc, { size: LARGE, bold: true, color: WHITE });
+  // Four digits do not fit into the circle in the large size.
+  const number = String(ticket.ticketNumber);
+  const numberSize = number.length > 3 ? MEDIUM : LARGE;
+  doc.setFontSize(numberSize);
+  drawCentered(doc, [number], numberSize, LEFT + radius, middle);
 
-  const logoLeft = drawLogoBlock(doc, logo, right, FRAME + 3);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(27);
-  const number = `Nr. ${ticket.ticketNumber}`;
-  doc.text(number, left, headerMiddle + 27 * 0.12);
-  const nameLeft = left + doc.getTextWidth(number) + 3;
+  const logoLeft = drawLogoBlock(doc, logo, top);
+
+  const nameLeft = LEFT + 2 * radius + 3;
   const nameRight = logoLeft - 3;
-  drawName(
-    doc,
-    ticket,
-    (nameLeft + nameRight) / 2,
-    nameRight - nameLeft,
-    headerMiddle,
-  );
+  const nameX = (nameLeft + nameRight) / 2;
+  setStyle(doc, { size: MEDIUM, bold: true });
+  const nameLines = wrap(doc, ticket.customerName, nameRight - nameLeft);
+  drawCentered(doc, nameLines, MEDIUM, nameX, middle);
+  if (ticket.isChild) {
+    setStyle(doc, { size: SMALL, color: MUTED });
+    doc.text(
+      "(Kind)",
+      nameX,
+      middle + (nameLines.length * lineHeight(MEDIUM)) / 2 + 3.5,
+      { align: "center" },
+    );
+  }
 
-  drawTitle(
-    doc,
-    ticket.eventTitle,
-    headerBottom + 4,
-    PANEL - FRAME - headerBottom - 8,
-    46,
-  );
+  drawRule(doc, ruleY, RED, 0.8);
+  drawTitle(doc, ticket.eventTitle, ruleY + 2, PANEL - MARGIN - ruleY - 6);
+  drawRule(doc, PANEL - MARGIN - 1, RED, 0.8);
 }
 
 /** Back of the folded card: contact and, for bus trips, the liability note. */
 function drawBack(doc: jsPDF, ticket: TicketPrintData) {
-  const left = FRAME + PAD;
-  doc.setTextColor(...DARK);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  const lines = ticket.bus
-    ? (doc.splitTextToSize(BUS_LIABILITY, W - 2 * left) as string[])
-    : [];
-  lines.push(...(lines.length > 0 ? [""] : []), CONTACT_LINE);
+  setStyle(doc, { size: SMALL, color: MUTED });
+  const lines = [CONTACT_LINE];
+  if (ticket.bus) lines.unshift(...wrap(doc, BUS_LIABILITY, RIGHT - LEFT), "");
+  const step = lineHeight(SMALL) * 1.15;
+  const first = H - MARGIN - (lines.length - 1) * step;
+  drawRule(doc, first - 7, RED, 0.8);
   lines.forEach((line, i) => {
-    doc.text(line, left, H - FRAME - PAD - (lines.length - 1 - i) * 3.9);
+    doc.text(line, LEFT, first + i * step);
   });
 }
 
 /** Upper inside half: trip name and title photo. */
 function drawInsideTop(doc: jsPDF, ticket: TicketPrintData, photo: Photo) {
   if (!photo) {
-    drawTitle(doc, ticket.eventTitle, FRAME, PANEL - 2 * FRAME, 46);
+    drawTitle(doc, ticket.eventTitle, MARGIN, PANEL - 2 * MARGIN);
     return;
   }
-  drawTitle(doc, ticket.eventTitle, FRAME, 20, 30);
+  // Two lines in the large size.
+  const titleHeight = 2 * lineHeight(LARGE);
+  drawTitle(doc, ticket.eventTitle, MARGIN, titleHeight);
   // The whole photo is shown, never cropped.
-  const top = FRAME + 22;
-  const maxWidth = W - 2 * (FRAME + PAD);
-  const maxHeight = PANEL - 5 - top;
+  const top = MARGIN + titleHeight + 3;
+  const maxWidth = RIGHT - LEFT;
+  const maxHeight = PANEL - 4 - top;
   const scale = Math.min(maxWidth / photo.width, maxHeight / photo.height);
   const width = photo.width * scale;
   const height = photo.height * scale;
@@ -270,44 +286,45 @@ function drawInsideTop(doc: jsPDF, ticket: TicketPrintData, photo: Photo) {
 
 /** Lower inside half: type, price, date, departure and the QR code. */
 function drawInsideBottom(doc: jsPDF, ticket: TicketPrintData, qr: string) {
-  const left = FRAME + PAD;
-  const right = W - FRAME - PAD;
-  const bottom = H - FRAME - PAD;
-  const qrSize = 36;
-  const qrLeft = right - qrSize;
+  const bottom = H - MARGIN;
+  const qrSize = 38;
+  const qrLeft = RIGHT - qrSize;
+  const valueLeft = LEFT + 22;
 
-  doc.setTextColor(...DARK);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(16);
-  let y = PANEL + 16;
-  doc.text(
-    doc.splitTextToSize(ticket.ticketTypeName, right - left)[0],
-    left,
-    y,
-  );
-  y += 8;
-  doc.text(formatPrice(ticket.price), left, y);
-
-  y += 14;
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(16);
-  doc.text(formatDate(ticket.eventDate), left, y);
-  y += 8;
-  const departure = `${ticket.bus ? "Abfahrt: " : ""}${ticket.eventTime} Uhr, ${ticket.eventLocation}`;
-  // One line fits above the QR code; more lines must stay left of it.
-  const fitsOneLine = doc.getTextWidth(departure) <= right - left;
-  const lines = fitsOneLine
-    ? [departure]
-    : (doc.splitTextToSize(departure, qrLeft - left - 5) as string[]);
-  lines.slice(0, 4).forEach((line, i) => {
-    doc.text(line, left, y + i * 7);
+  const rows = [
+    ["Ticket", ticket.ticketTypeName],
+    ["Preis", formatPrice(ticket.price)],
+    ["Datum", formatDate(ticket.eventDate)],
+    [
+      ticket.bus ? "Abfahrt" : "Beginn",
+      `${ticket.eventTime} Uhr, ${ticket.eventLocation}`,
+    ],
+  ];
+  const rowHeight = 10;
+  let y = PANEL + 13;
+  rows.forEach(([label, value], index) => {
+    const isLast = index === rows.length - 1;
+    setStyle(doc, { size: SMALL, color: MUTED });
+    doc.text(label, LEFT, y);
+    setStyle(doc, { size: MEDIUM, bold: true });
+    // One line fits above the QR code; more lines must stay left of it.
+    const fitsOneLine = doc.getTextWidth(value) <= RIGHT - valueLeft;
+    const lines = fitsOneLine
+      ? [value]
+      : isLast
+        ? wrap(doc, value, qrLeft - 4 - valueLeft)
+        : wrap(doc, value, RIGHT - valueLeft).slice(0, 1);
+    lines.slice(0, 6).forEach((line, i) => {
+      doc.text(line, valueLeft, y + i * lineHeight(MEDIUM));
+    });
+    if (!isLast) drawRule(doc, y + 3.2, HAIRLINE, 0.2);
+    y += rowHeight;
   });
 
-  doc.addImage(qr, "PNG", qrLeft, bottom - 4.5 - qrSize, qrSize, qrSize);
-  doc.setFont("courier", "bold");
-  doc.setFontSize(10);
-  doc.setFontSize((10 * qrSize) / doc.getTextWidth(ticket.code));
-  doc.text(ticket.code, qrLeft, bottom);
+  const codeHeight = 4.5;
+  doc.addImage(qr, "PNG", qrLeft, bottom - codeHeight - qrSize, qrSize, qrSize);
+  setStyle(doc, { size: SMALL });
+  doc.text(ticket.code, qrLeft + qrSize / 2, bottom, { align: "center" });
 }
 
 /** Runs `draw` with the upper half of the page turned upside down. */
@@ -355,6 +372,7 @@ export async function createTicketPdf(
     format: [W, H],
     compress: true,
   });
+  applyArial(doc);
   tickets.forEach((ticket, index) => {
     if (index > 0) doc.addPage([W, H], "portrait");
     upsideDown(doc, () => drawFront(doc, ticket, logo));
