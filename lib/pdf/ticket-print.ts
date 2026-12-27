@@ -30,7 +30,7 @@ const RED: Color = [226, 0, 26];
 const DARK: Color = [30, 30, 30];
 const MUTED: Color = [90, 90, 90];
 const HAIRLINE: Color = [200, 200, 200];
-const WHITE: Color = [255, 255, 255];
+const BLACK: Color = [0, 0, 0];
 
 function formatPrice(price: number): string {
   return `${price.toFixed(2).replace(".", ",")} €`;
@@ -214,9 +214,11 @@ function drawFront(doc: jsPDF, ticket: TicketPrintData, logo: Logo) {
   const ruleY = top + headerHeight + 2;
 
   const radius = 10.5;
-  doc.setFillColor(...RED);
-  doc.circle(LEFT + radius, middle, radius, "F");
-  setStyle(doc, { size: LARGE, bold: true, color: WHITE });
+  const stroke = 0.8;
+  doc.setDrawColor(...BLACK);
+  doc.setLineWidth(stroke);
+  doc.circle(LEFT + radius, middle, radius - stroke / 2, "S");
+  setStyle(doc, { size: LARGE, bold: true, color: BLACK });
   // Four digits do not fit into the circle in the large size.
   const number = String(ticket.ticketNumber);
   const numberSize = number.length > 3 ? MEDIUM : LARGE;
@@ -320,7 +322,7 @@ function drawInsideBottom(doc: jsPDF, ticket: TicketPrintData, qr: string) {
   setStyle(doc, { size: SMALL, color: MUTED });
   const notes = [...CONTACT_LINES];
   if (ticket.bus) {
-    notes.unshift(...wrap(doc, BUS_LIABILITY, qrLeft - 6 - LEFT), "");
+    notes.push("", ...wrap(doc, BUS_LIABILITY, qrLeft - 6 - LEFT));
   }
   const step = lineHeight(SMALL) * 1.15;
   notes.forEach((line, i) => {
