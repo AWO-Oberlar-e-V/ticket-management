@@ -37,7 +37,7 @@ export function isValidSignature(
   return expected.length === given.length && timingSafeEqual(expected, given);
 }
 
-/** Address encoded in the QR code. Scanning it requires a staff login. */
+/** Address encoded in the QR code. The page is public. */
 export function verifyUrl(ticket: SignedFields): string {
   const base = (process.env.BETTER_AUTH_URL ?? "").replace(/\/$/, "");
   return `${base}/pruefen/${ticket.id}?s=${signTicket(ticket)}`;

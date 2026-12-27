@@ -29,7 +29,6 @@ import * as React from "react";
 import { toast } from "sonner";
 import { DeleteConfirmationDialog } from "@/components/delete-confirmation-dialog";
 import { CompleteBatchRefundDialog } from "@/components/event/complete-batch-refund-dialog";
-import { PrintTicketsDialog } from "@/components/event/print-tickets-dialog";
 import { CompleteRefundDialog } from "@/components/event/complete-refund-dialog";
 import EditSoldTicketForm from "@/components/event/edit-sold-ticket-form";
 import { MarkAsPaidDialog } from "@/components/event/mark-as-paid-dialog";
@@ -68,6 +67,7 @@ import {
 } from "@/lib/actions/tickets";
 import type { payment_method, payment_status } from "@/lib/generated/prisma";
 import { formatNumberRanges } from "@/lib/number-ranges";
+import { printTickets } from "@/lib/print-tickets";
 
 /** Above this many customers the table scrolls instead of growing the page. */
 const SCROLL_FROM_ROWS = 10;
@@ -264,7 +264,6 @@ function TicketActionsCell({
   const [editDialogOpen, setEditDialogOpen] = React.useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
   const [paidDialogOpen, setPaidDialogOpen] = React.useState(false);
-  const [printOpen, setPrintOpen] = React.useState(false);
   const [isMarking, setIsMarking] = React.useState(false);
   const [isResettingPayment, setIsResettingPayment] = React.useState(false);
 
@@ -330,7 +329,7 @@ function TicketActionsCell({
             Bearbeiten
           </DropdownMenuItem>
           {ticket.paymentStatus === "PAID" && ticket.status === "active" && (
-            <DropdownMenuItem onClick={() => setPrintOpen(true)}>
+            <DropdownMenuItem onClick={() => printTickets([ticket.id])}>
               <Printer className="mr-2 h-4 w-4" />
               Ticket drucken
             </DropdownMenuItem>
@@ -410,12 +409,6 @@ function TicketActionsCell({
         eventId={eventId}
       />
 
-      <PrintTicketsDialog
-        open={printOpen}
-        onOpenChange={setPrintOpen}
-        ticketIds={[ticket.id]}
-      />
-
       {ticket.status === "rückgabe" && (
         <CompleteRefundDialog
           open={refundDialogOpen}
@@ -452,7 +445,6 @@ function GroupActionsCell({
   const [paidOpen, setPaidOpen] = React.useState(false);
   const [refundOpen, setRefundOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
-  const [printOpen, setPrintOpen] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
 
   const unpaid = group.tickets.filter((t) => t.paymentStatus === "RESERVED");
@@ -492,7 +484,9 @@ function GroupActionsCell({
             Aktionen für alle {group.tickets.length} Tickets
           </DropdownMenuLabel>
           {printable.length > 0 && (
-            <DropdownMenuItem onClick={() => setPrintOpen(true)}>
+            <DropdownMenuItem
+              onClick={() => printTickets(printable.map((t) => t.id))}
+            >
               <Printer className="mr-2 h-4 w-4" />
               Tickets drucken ({printable.length})
             </DropdownMenuItem>
@@ -583,12 +577,6 @@ function GroupActionsCell({
         onOpenChange={setPaidOpen}
         ticketIds={unpaid.map((t) => t.id)}
         eventId={eventId}
-      />
-
-      <PrintTicketsDialog
-        open={printOpen}
-        onOpenChange={setPrintOpen}
-        ticketIds={printable.map((t) => t.id)}
       />
 
       {returns.length > 0 && (
@@ -976,7 +964,6 @@ export function SoldTicketsTable({
     React.useState(false);
   const [batchPaidDialogOpen, setBatchPaidDialogOpen] = React.useState(false);
   const [batchDeleteOpen, setBatchDeleteOpen] = React.useState(false);
-  const [batchPrintOpen, setBatchPrintOpen] = React.useState(false);
 
   const toggleExpanded = React.useCallback((id: string) => {
     setExpandedIds((current) => {
@@ -1163,7 +1150,11 @@ export function SoldTicketsTable({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
               {printableSelectedTickets.length > 0 && (
-                <DropdownMenuItem onClick={() => setBatchPrintOpen(true)}>
+                <DropdownMenuItem
+                  onClick={() =>
+                    printTickets(printableSelectedTickets.map((t) => t.id))
+                  }
+                >
                   <Printer className="mr-2 h-4 w-4" />
                   Tickets drucken ({printableSelectedTickets.length})
                 </DropdownMenuItem>
@@ -1249,12 +1240,6 @@ export function SoldTicketsTable({
         onConfirm={handleBatchDelete}
         title="Tickets löschen"
         description={`${selectedIds.size} Ticket(s) werden gelöscht. Das lässt sich nicht rückgängig machen.`}
-      />
-
-      <PrintTicketsDialog
-        open={batchPrintOpen}
-        onOpenChange={setBatchPrintOpen}
-        ticketIds={printableSelectedTickets.map((t) => t.id)}
       />
 
       <MarkAsPaidDialog
