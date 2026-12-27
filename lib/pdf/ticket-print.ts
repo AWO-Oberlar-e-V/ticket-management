@@ -3,8 +3,10 @@ import QRCode from "qrcode";
 import type { TicketPrintData } from "@/lib/actions/ticket-print";
 
 // Texts printed on every ticket. Edit here.
-const CONTACT_LINE =
-  "Bei Rückfragen: AWO Oberlar - Geschäftsstelle 02241 9451628";
+const CONTACT_LINES = [
+  "Bei Rückfragen:",
+  "AWO Oberlar - Geschäftsstelle 02241 9451628",
+];
 const ORGANISATION_LINES = ["Ortsverein", "Troisdorf-", "Oberlar e. V."];
 const SLOGAN = "WIR im Quartier";
 const BUS_LIABILITY =
@@ -244,19 +246,6 @@ function drawFront(doc: jsPDF, ticket: TicketPrintData, logo: Logo) {
   drawRule(doc, PANEL - MARGIN - 1, RED, 0.8);
 }
 
-/** Back of the folded card: contact and, for bus trips, the liability note. */
-function drawBack(doc: jsPDF, ticket: TicketPrintData) {
-  setStyle(doc, { size: SMALL, color: MUTED });
-  const lines = [CONTACT_LINE];
-  if (ticket.bus) lines.unshift(...wrap(doc, BUS_LIABILITY, RIGHT - LEFT), "");
-  const step = lineHeight(SMALL) * 1.15;
-  const first = H - MARGIN - (lines.length - 1) * step;
-  drawRule(doc, first - 7, RED, 0.8);
-  lines.forEach((line, i) => {
-    doc.text(line, LEFT, first + i * step);
-  });
-}
-
 /** Upper inside half: trip name and title photo. */
 function drawInsideTop(doc: jsPDF, ticket: TicketPrintData, photo: Photo) {
   if (!photo) {
@@ -284,7 +273,7 @@ function drawInsideTop(doc: jsPDF, ticket: TicketPrintData, photo: Photo) {
   );
 }
 
-/** Lower inside half: type, price, date, departure and the QR code. */
+/** Lower inside half: type, price, date, departure, notes and the QR code. */
 function drawInsideBottom(doc: jsPDF, ticket: TicketPrintData, qr: string) {
   const bottom = H - MARGIN;
   const qrSize = 38;
@@ -307,18 +296,35 @@ function drawInsideBottom(doc: jsPDF, ticket: TicketPrintData, qr: string) {
     setStyle(doc, { size: SMALL, color: MUTED });
     doc.text(label, LEFT, y);
     setStyle(doc, { size: MEDIUM, bold: true });
-    // One line fits above the QR code; more lines must stay left of it.
-    const fitsOneLine = doc.getTextWidth(value) <= RIGHT - valueLeft;
-    const lines = fitsOneLine
-      ? [value]
-      : isLast
-        ? wrap(doc, value, qrLeft - 4 - valueLeft)
-        : wrap(doc, value, RIGHT - valueLeft).slice(0, 1);
-    lines.slice(0, 6).forEach((line, i) => {
-      doc.text(line, valueLeft, y + i * lineHeight(MEDIUM));
+    // One line fits above the QR code; more lines must stay left of it. What
+    // does not fit is set small instead of being cut off.
+    let size = MEDIUM;
+    let lines = [value];
+    if (doc.getTextWidth(value) > RIGHT - valueLeft) {
+      const width = (isLast ? qrLeft - 4 : RIGHT) - valueLeft;
+      lines = wrap(doc, value, width);
+      if (lines.length > (isLast ? 4 : 1)) {
+        size = SMALL;
+        setStyle(doc, { size, bold: true });
+        lines = wrap(doc, value, width);
+      }
+    }
+    lines.forEach((line, i) => {
+      doc.text(line, valueLeft, y + i * lineHeight(size));
     });
     if (!isLast) drawRule(doc, y + 3.2, HAIRLINE, 0.2);
     y += rowHeight;
+  });
+
+  // Notes at the bottom, left of the QR code.
+  setStyle(doc, { size: SMALL, color: MUTED });
+  const notes = [...CONTACT_LINES];
+  if (ticket.bus) {
+    notes.unshift(...wrap(doc, BUS_LIABILITY, qrLeft - 6 - LEFT), "");
+  }
+  const step = lineHeight(SMALL) * 1.15;
+  notes.forEach((line, i) => {
+    doc.text(line, LEFT, bottom - (notes.length - 1 - i) * step);
   });
 
   const codeHeight = 4.5;
@@ -343,7 +349,7 @@ function upsideDown(doc: jsPDF, draw: () => void) {
  * Builds the PDF: two A5 portrait pages per ticket, for printing on both
  * sides (flip on the long edge) and folding in the middle, fold on top.
  * Page 1 is the outside: the front is the upper half and stands upside down,
- * because folding turns it over. Page 2 is the inside.
+ * because folding turns it over; the back stays empty. Page 2 is the inside.
  */
 export async function createTicketPdf(
   tickets: TicketPrintData[],
@@ -376,7 +382,6 @@ export async function createTicketPdf(
   tickets.forEach((ticket, index) => {
     if (index > 0) doc.addPage([W, H], "portrait");
     upsideDown(doc, () => drawFront(doc, ticket, logo));
-    drawBack(doc, ticket);
     doc.addPage([W, H], "portrait");
     drawInsideTop(doc, ticket, photos.get(ticket.eventId) ?? null);
     drawInsideBottom(doc, ticket, codes[index]);
