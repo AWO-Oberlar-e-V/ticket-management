@@ -173,13 +173,12 @@ function drawRule(doc: jsPDF, y: number, color: Color, thickness: number) {
 }
 
 /**
- * Logo, vertical line, three lines of text, slogan below. The logo is scaled
- * so that the slogan spans exactly the full width. Returns the left edge.
+ * Logo, vertical line, three lines of text, slogan below. The slogan is small
+ * but letter-spaced to span exactly the full width. Returns the left edge.
  */
 function drawLogoBlock(doc: jsPDF, logo: Logo, top: number) {
   const gap = 2.2;
-  setStyle(doc, { size: MEDIUM, bold: true });
-  const width = doc.getTextWidth(SLOGAN);
+  const width = 43;
   const left = RIGHT - width;
 
   setStyle(doc, { size: SMALL });
@@ -201,8 +200,9 @@ function drawLogoBlock(doc: jsPDF, logo: Logo, top: number) {
     doc.text(line, lineX + gap, middle + SMALL * 0.126 + (i - 1) * step);
   });
 
-  setStyle(doc, { size: MEDIUM, bold: true });
-  doc.text(SLOGAN, left, top + logoHeight + 6);
+  setStyle(doc, { size: SMALL, bold: true });
+  const charSpace = (width - doc.getTextWidth(SLOGAN)) / (SLOGAN.length - 1);
+  doc.text(SLOGAN, left, top + logoHeight + 5, { charSpace });
   return left;
 }
 
