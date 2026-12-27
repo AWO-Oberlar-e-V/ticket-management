@@ -26,7 +26,7 @@ export type TicketPrintData = {
 export async function getTicketPrintData(
   ticketIds: string[],
 ): Promise<
-  | { success: true; tickets: TicketPrintData[] }
+  | { success: true; tickets: TicketPrintData[]; isTest: boolean }
   | { success: false; error: string }
 > {
   const session = await getSession();
@@ -65,6 +65,7 @@ export async function getTicketPrintData(
 
   return {
     success: true,
+    isTest: process.env.APP_ENVIRONMENT === "test",
     tickets: tickets.map((t) => ({
       id: t.id,
       ticketNumber: t.ticketNumber as number,

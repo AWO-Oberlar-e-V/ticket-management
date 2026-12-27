@@ -9,6 +9,8 @@ const CONTACT_LINES = [
 ];
 const ORGANISATION_LINES = ["Ortsverein", "Troisdorf-", "Oberlar e. V."];
 const SLOGAN = "WIR im Quartier";
+// Printed across every ticket of the test system.
+const TEST_NOTE = "TEST - NICHT GÜLTIG";
 const BUS_LIABILITY =
   "Die Teilnahme an der Bustour erfolgt auf eigene Gefahr. Bei etwaigen Schäden während der An- und Abreise und während der Bustour haftet die AWO-Oberlar nicht.";
 
@@ -335,6 +337,34 @@ function drawInsideBottom(doc: jsPDF, ticket: TicketPrintData, qr: string) {
   doc.text(ticket.code, qrLeft + qrSize / 2, bottom, { align: "center" });
 }
 
+/**
+ * Note of the test system, from the bottom left to the top right of the area
+ * (upper left corner at 0/0). See-through, and clear of the QR code.
+ */
+function drawTestNote(doc: jsPDF, height: number) {
+  const diagonal = Math.hypot(W, height);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10);
+  const size = (10 * diagonal * 0.78) / doc.getTextWidth(TEST_NOTE);
+  doc.setFontSize(size);
+  const textWidth = doc.getTextWidth(TEST_NOTE);
+  const cos = W / diagonal;
+  const sin = height / diagonal;
+  // Half the height of the capitals, so that the note is centred.
+  const drop = size * 0.126;
+
+  doc.saveGraphicsState();
+  doc.setGState(doc.GState({ opacity: 0.35 }));
+  doc.setTextColor(...RED);
+  doc.text(
+    TEST_NOTE,
+    W / 2 - (textWidth / 2) * cos + drop * sin,
+    height / 2 + (textWidth / 2) * sin + drop * cos,
+    { angle: (Math.atan2(height, W) * 180) / Math.PI },
+  );
+  doc.restoreGraphicsState();
+}
+
 /** Runs `draw` with the upper half of the page turned upside down. */
 function upsideDown(doc: jsPDF, draw: () => void) {
   const k = 72 / 25.4;
@@ -355,6 +385,7 @@ function upsideDown(doc: jsPDF, draw: () => void) {
  */
 export async function createTicketPdf(
   tickets: TicketPrintData[],
+  isTest: boolean,
 ): Promise<Blob> {
   const eventIds = [
     ...new Set(tickets.filter((t) => t.hasImage).map((t) => t.eventId)),
@@ -383,10 +414,14 @@ export async function createTicketPdf(
   applyArial(doc);
   tickets.forEach((ticket, index) => {
     if (index > 0) doc.addPage([W, H], "portrait");
-    upsideDown(doc, () => drawFront(doc, ticket, logo));
+    upsideDown(doc, () => {
+      drawFront(doc, ticket, logo);
+      if (isTest) drawTestNote(doc, PANEL);
+    });
     doc.addPage([W, H], "portrait");
     drawInsideTop(doc, ticket, photos.get(ticket.eventId) ?? null);
     drawInsideBottom(doc, ticket, codes[index]);
+    if (isTest) drawTestNote(doc, H);
   });
 
   doc.setProperties({ title: "AWO Oberlar Tickets" });

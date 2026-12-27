@@ -13,7 +13,9 @@ export async function printTickets(ticketIds: string[]) {
       return;
     }
     const { createTicketPdf } = await import("@/lib/pdf/ticket-print");
-    const url = URL.createObjectURL(await createTicketPdf(data.tickets));
+    const url = URL.createObjectURL(
+      await createTicketPdf(data.tickets, data.isTest),
+    );
     if (tab) tab.location.href = url;
     else window.location.href = url;
   } catch (error) {
