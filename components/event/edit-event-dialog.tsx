@@ -15,6 +15,7 @@ type Event = {
   location: string;
   maxTickets: number;
   bus: boolean;
+  image?: { updatedAt: Date } | null;
   ticketTypes?: {
     id: string;
     name: string;

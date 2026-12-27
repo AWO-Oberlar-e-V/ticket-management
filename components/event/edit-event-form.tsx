@@ -7,6 +7,11 @@ import { toast } from "sonner";
 import type * as z from "zod";
 import CreateTicketForm from "@/components/event/create-ticket-form";
 import { TicketDialog } from "@/components/event/ticket-dialog";
+import {
+  EventImageField,
+  type ImageChange,
+  submitEventImage,
+} from "@/components/event/event-image-field";
 import { EventTypeToggle } from "@/components/event/event-type-toggle";
 import TicketTypes from "@/components/event/ticket-types";
 import { FormField } from "@/components/form-field";
@@ -42,6 +47,7 @@ type Event = {
   location: string;
   maxTickets: number;
   bus: boolean;
+  image?: { updatedAt: Date } | null;
   ticketTypes?: TicketTypeRow[];
 };
 
@@ -58,6 +64,7 @@ export default function EditEventForm({
   onSuccessAction: (isOpen: boolean) => void;
 }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [image, setImage] = useState<ImageChange>(undefined);
 
   const isAdmin = useIsAdmin();
 
@@ -74,12 +81,15 @@ export default function EditEventForm({
     },
   });
 
+  const isBus = form.watch("bus");
+
   const onSubmit = async (data: z.infer<typeof updateEventSchema>) => {
     setIsSubmitting(true);
 
     const result = await updateEvent(event.id, data);
 
     if (result.success) {
+      await submitEventImage(event.id, image);
       toast.success("Veranstaltung erfolgreich aktualisiert!");
       setOpen(false);
     } else {
@@ -101,7 +111,7 @@ export default function EditEventForm({
           immediately, so they stay outside this form (forms cannot be nested). */}
       <form id={FORM_ID} onSubmit={form.handleSubmit(onSubmit)}>
         <EventTypeToggle
-          isBus={form.watch("bus")}
+          isBus={isBus}
           onChange={(bus) => form.setValue("bus", bus)}
           busDisabled={!event.bus && !canBeBus}
         />
@@ -140,9 +150,11 @@ export default function EditEventForm({
           <FormField
             control={form.control}
             name="location"
-            label="Ort"
+            label={isBus ? "Abfahrtsort" : "Ort"}
             type="input"
-            inputProps={{ placeholder: "Veranstaltungsort" }}
+            inputProps={{
+              placeholder: isBus ? "z.B. Oberlarer Platz" : "Veranstaltungsort",
+            }}
           />
           {isAdmin && (
             <FormField
@@ -157,6 +169,14 @@ export default function EditEventForm({
               }}
             />
           )}
+          <EventImageField
+            currentUrl={
+              event.image
+                ? `/api/event-image/${event.id}?v=${event.image.updatedAt.getTime()}`
+                : undefined
+            }
+            onChange={setImage}
+          />
         </FieldGroup>
       </form>
 

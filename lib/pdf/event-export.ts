@@ -200,7 +200,7 @@ export function exportEventToPDF(
     }
 
     doc.setTextColor(0);
-    doc.text(`Ort: ${event.location}`, 14, yPosition);
+    doc.text(`${event.bus ? "Abfahrtsort" : "Ort"}: ${event.location}`, 14, yPosition);
     yPosition += 7;
     doc.text(`Datum: ${formatDate(event.date)}`, 14, yPosition);
     yPosition += 7;

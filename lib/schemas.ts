@@ -39,7 +39,7 @@ export const createEventSchema = z.object({
   description: z.string().min(1, "Beschreibung ist erforderlich"),
   date: z.iso.date("Ungültiges Datum"),
   time: z.iso.time("Ungültige Uhrzeit"),
-  location: z.string().min(1, "Ort ist erforderlich"),
+  location: z.string().min(1, "Bitte einen Ort angeben"),
   maxTickets: z
     .string()
     .min(1, "Gesamtanzahl der Tickets ist erforderlich")
@@ -55,7 +55,7 @@ export const updateEventSchema = z.object({
   description: z.string().min(1, "Beschreibung ist erforderlich"),
   date: z.iso.date("Ungültiges Datum"),
   time: z.iso.time("Ungültige Uhrzeit"),
-  location: z.string().min(1, "Ort ist erforderlich"),
+  location: z.string().min(1, "Bitte einen Ort angeben"),
   maxTickets: z
     .string()
     .min(1, "Gesamtanzahl der Tickets ist erforderlich")

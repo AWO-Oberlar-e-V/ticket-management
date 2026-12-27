@@ -10,6 +10,7 @@ export const getEventById = async (eventId: string) => {
   const event = await prisma.event.findUnique({
     where: { id: eventId },
     include: {
+      image: { select: { updatedAt: true } },
       ticketTypes: true,
       tickets: {
         include: {

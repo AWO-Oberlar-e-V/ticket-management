@@ -115,7 +115,7 @@ function getColumns(isAdmin: boolean): ColumnDef<Event>[] {
     },
     {
       accessorKey: "location",
-      header: "Ort",
+      header: "Ort / Abfahrtsort",
       cell: ({ row }) => <div>{row.getValue("location")}</div>,
     },
     {

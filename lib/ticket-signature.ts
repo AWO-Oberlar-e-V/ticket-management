@@ -19,12 +19,25 @@ type SignedFields = {
   ticketNumber: number | null;
 };
 
+/** 32 characters without the easily confused I, O, 0 and 1. */
+const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const CODE_LENGTH = 16; // 80 bits
+
+/** The unique code of a ticket: in the QR code and, grouped, printed below it. */
 export function signTicket(ticket: SignedFields): string {
-  return createHmac("sha256", key())
+  const digest = createHmac("sha256", key())
     .update(`${ticket.id}|${ticket.customerId}|${ticket.ticketNumber ?? ""}`)
-    .digest()
-    .subarray(0, 12)
-    .toString("base64url");
+    .digest();
+  // 256 is a multiple of 32, so every character is equally likely.
+  return Array.from(
+    digest.subarray(0, CODE_LENGTH),
+    (byte) => ALPHABET[byte % ALPHABET.length],
+  ).join("");
+}
+
+/** Code as people read it: ABCD-EFGH-JKLM-NPQR. */
+export function readableCode(ticket: SignedFields): string {
+  return (signTicket(ticket).match(/.{4}/g) ?? []).join("-");
 }
 
 export function isValidSignature(

@@ -1,7 +1,7 @@
 import { toast } from "sonner";
 import { getTicketPrintData } from "@/lib/actions/ticket-print";
 
-/** Opens a PDF with one A5 page per ticket in a new tab. */
+/** Opens the folding cards (two A5 pages per ticket) as PDF in a new tab. */
 export async function printTickets(ticketIds: string[]) {
   // Open the tab right away: browsers block pop-ups opened after an await.
   const tab = window.open("", "_blank");

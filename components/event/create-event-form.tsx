@@ -13,10 +13,12 @@ import { Separator } from "@/components/ui/separator";
 import { createEvent } from "@/lib/actions/events";
 import { createEventSchema } from "@/lib/schemas";
 import { FormField } from "../form-field";
+import { EventImageField, type ImageChange, submitEventImage } from "./event-image-field";
 import { EventTypeToggle } from "./event-type-toggle";
 
 export default function CreateEventForm({ onSuccessAction: setOpen }: { onSuccessAction: (isOpen: boolean) => void }) {
 	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [image, setImage] = useState<ImageChange>(undefined);
 
 	const form = useForm<z.infer<typeof createEventSchema>>({
 		resolver: zodResolver(createEventSchema),
@@ -43,6 +45,7 @@ export default function CreateEventForm({ onSuccessAction: setOpen }: { onSucces
 		const result = await createEvent(data);
 
 		if (result.success) {
+			if (result.event) await submitEventImage(result.event.id, image);
 			toast.success("Veranstaltung erfolgreich erstellt!");
 			form.reset();
 			setOpen(false);
@@ -89,9 +92,9 @@ export default function CreateEventForm({ onSuccessAction: setOpen }: { onSucces
 					<FormField
 						control={form.control}
 						name="location"
-						label="Ort"
+						label={isBus ? "Abfahrtsort" : "Ort"}
 						type="input"
-						inputProps={{ placeholder: "Veranstaltungsort" }}
+						inputProps={{ placeholder: isBus ? "z.B. Oberlarer Platz" : "Veranstaltungsort" }}
 					/>
 					<FormField
 						control={form.control}
@@ -104,6 +107,7 @@ export default function CreateEventForm({ onSuccessAction: setOpen }: { onSucces
 							min: "1",
 						}}
 					/>
+					<EventImageField onChange={setImage} />
 				</FieldGroup>
 
 				<Separator className="my-6" />

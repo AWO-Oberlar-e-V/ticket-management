@@ -1,7 +1,7 @@
 "use server";
 
 import { getSession } from "@/lib/auth";
-import { verifyUrl } from "@/lib/ticket-signature";
+import { readableCode, verifyUrl } from "@/lib/ticket-signature";
 import prisma from "@/prisma/client";
 
 export type TicketPrintData = {
@@ -11,11 +11,15 @@ export type TicketPrintData = {
   isChild: boolean;
   ticketTypeName: string;
   price: number;
+  eventId: string;
+  hasImage: boolean;
   eventTitle: string;
   eventDate: string;
   eventTime: string;
+  eventLocation: string;
   bus: boolean;
   url: string;
+  code: string;
 };
 
 /** Data for printing. Only paid, active tickets can be printed. */
@@ -35,7 +39,11 @@ export async function getTicketPrintData(
 
   const tickets = await prisma.ticket.findMany({
     where: { id: { in: ticketIds } },
-    include: { customer: true, ticketType: true, event: true },
+    include: {
+      customer: true,
+      ticketType: true,
+      event: { include: { image: { select: { eventId: true } } } },
+    },
   });
 
   const notPrintable = tickets.filter(
@@ -64,11 +72,15 @@ export async function getTicketPrintData(
       isChild: Boolean(t.customer.parentId),
       ticketTypeName: t.ticketType.name,
       price: t.ticketType.price,
+      eventId: t.eventId,
+      hasImage: t.event.image !== null,
       eventTitle: t.event.title,
       eventDate: t.event.date.toISOString(),
       eventTime: t.event.time,
+      eventLocation: t.event.location,
       bus: t.event.bus,
       url: verifyUrl(t),
+      code: readableCode(t),
     })),
   };
 }

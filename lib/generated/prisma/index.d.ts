@@ -24,6 +24,11 @@ export type Customer = $Result.DefaultSelection<Prisma.$CustomerPayload>
  */
 export type Event = $Result.DefaultSelection<Prisma.$EventPayload>
 /**
+ * Model EventImage
+ * 
+ */
+export type EventImage = $Result.DefaultSelection<Prisma.$EventImagePayload>
+/**
  * Model Ticket
  * 
  */
@@ -253,6 +258,16 @@ export class PrismaClient<
     * ```
     */
   get event(): Prisma.EventDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.eventImage`: Exposes CRUD operations for the **EventImage** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more EventImages
+    * const eventImages = await prisma.eventImage.findMany()
+    * ```
+    */
+  get eventImage(): Prisma.EventImageDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.ticket`: Exposes CRUD operations for the **Ticket** model.
@@ -779,6 +794,7 @@ export namespace Prisma {
   export const ModelName: {
     Customer: 'Customer',
     Event: 'Event',
+    EventImage: 'EventImage',
     Ticket: 'Ticket',
     TicketType: 'TicketType',
     WaitingList: 'WaitingList',
@@ -803,7 +819,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "customer" | "event" | "ticket" | "ticketType" | "waitingList" | "waitingListTicketType" | "refundedTicket" | "user" | "session" | "account" | "verification"
+      modelProps: "customer" | "event" | "eventImage" | "ticket" | "ticketType" | "waitingList" | "waitingListTicketType" | "refundedTicket" | "user" | "session" | "account" | "verification"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -952,6 +968,80 @@ export namespace Prisma {
           count: {
             args: Prisma.EventCountArgs<ExtArgs>
             result: $Utils.Optional<EventCountAggregateOutputType> | number
+          }
+        }
+      }
+      EventImage: {
+        payload: Prisma.$EventImagePayload<ExtArgs>
+        fields: Prisma.EventImageFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.EventImageFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EventImagePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.EventImageFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EventImagePayload>
+          }
+          findFirst: {
+            args: Prisma.EventImageFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EventImagePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.EventImageFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EventImagePayload>
+          }
+          findMany: {
+            args: Prisma.EventImageFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EventImagePayload>[]
+          }
+          create: {
+            args: Prisma.EventImageCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EventImagePayload>
+          }
+          createMany: {
+            args: Prisma.EventImageCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.EventImageCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EventImagePayload>[]
+          }
+          delete: {
+            args: Prisma.EventImageDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EventImagePayload>
+          }
+          update: {
+            args: Prisma.EventImageUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EventImagePayload>
+          }
+          deleteMany: {
+            args: Prisma.EventImageDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.EventImageUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.EventImageUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EventImagePayload>[]
+          }
+          upsert: {
+            args: Prisma.EventImageUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EventImagePayload>
+          }
+          aggregate: {
+            args: Prisma.EventImageAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateEventImage>
+          }
+          groupBy: {
+            args: Prisma.EventImageGroupByArgs<ExtArgs>
+            result: $Utils.Optional<EventImageGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.EventImageCountArgs<ExtArgs>
+            result: $Utils.Optional<EventImageCountAggregateOutputType> | number
           }
         }
       }
@@ -1731,6 +1821,7 @@ export namespace Prisma {
   export type GlobalOmitConfig = {
     customer?: CustomerOmit
     event?: EventOmit
+    eventImage?: EventImageOmit
     ticket?: TicketOmit
     ticketType?: TicketTypeOmit
     waitingList?: WaitingListOmit
@@ -3580,6 +3671,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     bus?: boolean
+    image?: boolean | Event$imageArgs<ExtArgs>
     ticketTypes?: boolean | Event$ticketTypesArgs<ExtArgs>
     tickets?: boolean | Event$ticketsArgs<ExtArgs>
     waitingLists?: boolean | Event$waitingListsArgs<ExtArgs>
@@ -3628,6 +3720,7 @@ export namespace Prisma {
 
   export type EventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "description" | "date" | "time" | "location" | "maxTickets" | "createdAt" | "updatedAt" | "bus", ExtArgs["result"]["event"]>
   export type EventInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    image?: boolean | Event$imageArgs<ExtArgs>
     ticketTypes?: boolean | Event$ticketTypesArgs<ExtArgs>
     tickets?: boolean | Event$ticketsArgs<ExtArgs>
     waitingLists?: boolean | Event$waitingListsArgs<ExtArgs>
@@ -3640,6 +3733,7 @@ export namespace Prisma {
   export type $EventPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Event"
     objects: {
+      image: Prisma.$EventImagePayload<ExtArgs> | null
       ticketTypes: Prisma.$TicketTypePayload<ExtArgs>[]
       tickets: Prisma.$TicketPayload<ExtArgs>[]
       waitingLists: Prisma.$WaitingListPayload<ExtArgs>[]
@@ -4050,6 +4144,7 @@ export namespace Prisma {
    */
   export interface Prisma__EventClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    image<T extends Event$imageArgs<ExtArgs> = {}>(args?: Subset<T, Event$imageArgs<ExtArgs>>): Prisma__EventImageClient<$Result.GetResult<Prisma.$EventImagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     ticketTypes<T extends Event$ticketTypesArgs<ExtArgs> = {}>(args?: Subset<T, Event$ticketTypesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketTypePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     tickets<T extends Event$ticketsArgs<ExtArgs> = {}>(args?: Subset<T, Event$ticketsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$TicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     waitingLists<T extends Event$waitingListsArgs<ExtArgs> = {}>(args?: Subset<T, Event$waitingListsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WaitingListPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4486,6 +4581,25 @@ export namespace Prisma {
   }
 
   /**
+   * Event.image
+   */
+  export type Event$imageArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EventImage
+     */
+    select?: EventImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EventImage
+     */
+    omit?: EventImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EventImageInclude<ExtArgs> | null
+    where?: EventImageWhereInput
+  }
+
+  /**
    * Event.ticketTypes
    */
   export type Event$ticketTypesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4597,6 +4711,1043 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: EventInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model EventImage
+   */
+
+  export type AggregateEventImage = {
+    _count: EventImageCountAggregateOutputType | null
+    _min: EventImageMinAggregateOutputType | null
+    _max: EventImageMaxAggregateOutputType | null
+  }
+
+  export type EventImageMinAggregateOutputType = {
+    eventId: string | null
+    data: Bytes | null
+    updatedAt: Date | null
+  }
+
+  export type EventImageMaxAggregateOutputType = {
+    eventId: string | null
+    data: Bytes | null
+    updatedAt: Date | null
+  }
+
+  export type EventImageCountAggregateOutputType = {
+    eventId: number
+    data: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type EventImageMinAggregateInputType = {
+    eventId?: true
+    data?: true
+    updatedAt?: true
+  }
+
+  export type EventImageMaxAggregateInputType = {
+    eventId?: true
+    data?: true
+    updatedAt?: true
+  }
+
+  export type EventImageCountAggregateInputType = {
+    eventId?: true
+    data?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type EventImageAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EventImage to aggregate.
+     */
+    where?: EventImageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EventImages to fetch.
+     */
+    orderBy?: EventImageOrderByWithRelationInput | EventImageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: EventImageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EventImages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EventImages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned EventImages
+    **/
+    _count?: true | EventImageCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: EventImageMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: EventImageMaxAggregateInputType
+  }
+
+  export type GetEventImageAggregateType<T extends EventImageAggregateArgs> = {
+        [P in keyof T & keyof AggregateEventImage]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateEventImage[P]>
+      : GetScalarType<T[P], AggregateEventImage[P]>
+  }
+
+
+
+
+  export type EventImageGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EventImageWhereInput
+    orderBy?: EventImageOrderByWithAggregationInput | EventImageOrderByWithAggregationInput[]
+    by: EventImageScalarFieldEnum[] | EventImageScalarFieldEnum
+    having?: EventImageScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: EventImageCountAggregateInputType | true
+    _min?: EventImageMinAggregateInputType
+    _max?: EventImageMaxAggregateInputType
+  }
+
+  export type EventImageGroupByOutputType = {
+    eventId: string
+    data: Bytes
+    updatedAt: Date
+    _count: EventImageCountAggregateOutputType | null
+    _min: EventImageMinAggregateOutputType | null
+    _max: EventImageMaxAggregateOutputType | null
+  }
+
+  type GetEventImageGroupByPayload<T extends EventImageGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<EventImageGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof EventImageGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], EventImageGroupByOutputType[P]>
+            : GetScalarType<T[P], EventImageGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type EventImageSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    eventId?: boolean
+    data?: boolean
+    updatedAt?: boolean
+    event?: boolean | EventDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["eventImage"]>
+
+  export type EventImageSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    eventId?: boolean
+    data?: boolean
+    updatedAt?: boolean
+    event?: boolean | EventDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["eventImage"]>
+
+  export type EventImageSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    eventId?: boolean
+    data?: boolean
+    updatedAt?: boolean
+    event?: boolean | EventDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["eventImage"]>
+
+  export type EventImageSelectScalar = {
+    eventId?: boolean
+    data?: boolean
+    updatedAt?: boolean
+  }
+
+  export type EventImageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"eventId" | "data" | "updatedAt", ExtArgs["result"]["eventImage"]>
+  export type EventImageInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    event?: boolean | EventDefaultArgs<ExtArgs>
+  }
+  export type EventImageIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    event?: boolean | EventDefaultArgs<ExtArgs>
+  }
+  export type EventImageIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    event?: boolean | EventDefaultArgs<ExtArgs>
+  }
+
+  export type $EventImagePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "EventImage"
+    objects: {
+      event: Prisma.$EventPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      eventId: string
+      data: Prisma.Bytes
+      updatedAt: Date
+    }, ExtArgs["result"]["eventImage"]>
+    composites: {}
+  }
+
+  type EventImageGetPayload<S extends boolean | null | undefined | EventImageDefaultArgs> = $Result.GetResult<Prisma.$EventImagePayload, S>
+
+  type EventImageCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<EventImageFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: EventImageCountAggregateInputType | true
+    }
+
+  export interface EventImageDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['EventImage'], meta: { name: 'EventImage' } }
+    /**
+     * Find zero or one EventImage that matches the filter.
+     * @param {EventImageFindUniqueArgs} args - Arguments to find a EventImage
+     * @example
+     * // Get one EventImage
+     * const eventImage = await prisma.eventImage.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends EventImageFindUniqueArgs>(args: SelectSubset<T, EventImageFindUniqueArgs<ExtArgs>>): Prisma__EventImageClient<$Result.GetResult<Prisma.$EventImagePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one EventImage that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {EventImageFindUniqueOrThrowArgs} args - Arguments to find a EventImage
+     * @example
+     * // Get one EventImage
+     * const eventImage = await prisma.eventImage.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends EventImageFindUniqueOrThrowArgs>(args: SelectSubset<T, EventImageFindUniqueOrThrowArgs<ExtArgs>>): Prisma__EventImageClient<$Result.GetResult<Prisma.$EventImagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EventImage that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EventImageFindFirstArgs} args - Arguments to find a EventImage
+     * @example
+     * // Get one EventImage
+     * const eventImage = await prisma.eventImage.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends EventImageFindFirstArgs>(args?: SelectSubset<T, EventImageFindFirstArgs<ExtArgs>>): Prisma__EventImageClient<$Result.GetResult<Prisma.$EventImagePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EventImage that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EventImageFindFirstOrThrowArgs} args - Arguments to find a EventImage
+     * @example
+     * // Get one EventImage
+     * const eventImage = await prisma.eventImage.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends EventImageFindFirstOrThrowArgs>(args?: SelectSubset<T, EventImageFindFirstOrThrowArgs<ExtArgs>>): Prisma__EventImageClient<$Result.GetResult<Prisma.$EventImagePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more EventImages that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EventImageFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all EventImages
+     * const eventImages = await prisma.eventImage.findMany()
+     * 
+     * // Get first 10 EventImages
+     * const eventImages = await prisma.eventImage.findMany({ take: 10 })
+     * 
+     * // Only select the `eventId`
+     * const eventImageWithEventIdOnly = await prisma.eventImage.findMany({ select: { eventId: true } })
+     * 
+     */
+    findMany<T extends EventImageFindManyArgs>(args?: SelectSubset<T, EventImageFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EventImagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a EventImage.
+     * @param {EventImageCreateArgs} args - Arguments to create a EventImage.
+     * @example
+     * // Create one EventImage
+     * const EventImage = await prisma.eventImage.create({
+     *   data: {
+     *     // ... data to create a EventImage
+     *   }
+     * })
+     * 
+     */
+    create<T extends EventImageCreateArgs>(args: SelectSubset<T, EventImageCreateArgs<ExtArgs>>): Prisma__EventImageClient<$Result.GetResult<Prisma.$EventImagePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many EventImages.
+     * @param {EventImageCreateManyArgs} args - Arguments to create many EventImages.
+     * @example
+     * // Create many EventImages
+     * const eventImage = await prisma.eventImage.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends EventImageCreateManyArgs>(args?: SelectSubset<T, EventImageCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many EventImages and returns the data saved in the database.
+     * @param {EventImageCreateManyAndReturnArgs} args - Arguments to create many EventImages.
+     * @example
+     * // Create many EventImages
+     * const eventImage = await prisma.eventImage.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many EventImages and only return the `eventId`
+     * const eventImageWithEventIdOnly = await prisma.eventImage.createManyAndReturn({
+     *   select: { eventId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends EventImageCreateManyAndReturnArgs>(args?: SelectSubset<T, EventImageCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EventImagePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a EventImage.
+     * @param {EventImageDeleteArgs} args - Arguments to delete one EventImage.
+     * @example
+     * // Delete one EventImage
+     * const EventImage = await prisma.eventImage.delete({
+     *   where: {
+     *     // ... filter to delete one EventImage
+     *   }
+     * })
+     * 
+     */
+    delete<T extends EventImageDeleteArgs>(args: SelectSubset<T, EventImageDeleteArgs<ExtArgs>>): Prisma__EventImageClient<$Result.GetResult<Prisma.$EventImagePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one EventImage.
+     * @param {EventImageUpdateArgs} args - Arguments to update one EventImage.
+     * @example
+     * // Update one EventImage
+     * const eventImage = await prisma.eventImage.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends EventImageUpdateArgs>(args: SelectSubset<T, EventImageUpdateArgs<ExtArgs>>): Prisma__EventImageClient<$Result.GetResult<Prisma.$EventImagePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more EventImages.
+     * @param {EventImageDeleteManyArgs} args - Arguments to filter EventImages to delete.
+     * @example
+     * // Delete a few EventImages
+     * const { count } = await prisma.eventImage.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends EventImageDeleteManyArgs>(args?: SelectSubset<T, EventImageDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EventImages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EventImageUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many EventImages
+     * const eventImage = await prisma.eventImage.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends EventImageUpdateManyArgs>(args: SelectSubset<T, EventImageUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EventImages and returns the data updated in the database.
+     * @param {EventImageUpdateManyAndReturnArgs} args - Arguments to update many EventImages.
+     * @example
+     * // Update many EventImages
+     * const eventImage = await prisma.eventImage.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more EventImages and only return the `eventId`
+     * const eventImageWithEventIdOnly = await prisma.eventImage.updateManyAndReturn({
+     *   select: { eventId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends EventImageUpdateManyAndReturnArgs>(args: SelectSubset<T, EventImageUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EventImagePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one EventImage.
+     * @param {EventImageUpsertArgs} args - Arguments to update or create a EventImage.
+     * @example
+     * // Update or create a EventImage
+     * const eventImage = await prisma.eventImage.upsert({
+     *   create: {
+     *     // ... data to create a EventImage
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the EventImage we want to update
+     *   }
+     * })
+     */
+    upsert<T extends EventImageUpsertArgs>(args: SelectSubset<T, EventImageUpsertArgs<ExtArgs>>): Prisma__EventImageClient<$Result.GetResult<Prisma.$EventImagePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of EventImages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EventImageCountArgs} args - Arguments to filter EventImages to count.
+     * @example
+     * // Count the number of EventImages
+     * const count = await prisma.eventImage.count({
+     *   where: {
+     *     // ... the filter for the EventImages we want to count
+     *   }
+     * })
+    **/
+    count<T extends EventImageCountArgs>(
+      args?: Subset<T, EventImageCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], EventImageCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a EventImage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EventImageAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends EventImageAggregateArgs>(args: Subset<T, EventImageAggregateArgs>): Prisma.PrismaPromise<GetEventImageAggregateType<T>>
+
+    /**
+     * Group by EventImage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EventImageGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends EventImageGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: EventImageGroupByArgs['orderBy'] }
+        : { orderBy?: EventImageGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, EventImageGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetEventImageGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the EventImage model
+   */
+  readonly fields: EventImageFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for EventImage.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__EventImageClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    event<T extends EventDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EventDefaultArgs<ExtArgs>>): Prisma__EventClient<$Result.GetResult<Prisma.$EventPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the EventImage model
+   */
+  interface EventImageFieldRefs {
+    readonly eventId: FieldRef<"EventImage", 'String'>
+    readonly data: FieldRef<"EventImage", 'Bytes'>
+    readonly updatedAt: FieldRef<"EventImage", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * EventImage findUnique
+   */
+  export type EventImageFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EventImage
+     */
+    select?: EventImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EventImage
+     */
+    omit?: EventImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EventImageInclude<ExtArgs> | null
+    /**
+     * Filter, which EventImage to fetch.
+     */
+    where: EventImageWhereUniqueInput
+  }
+
+  /**
+   * EventImage findUniqueOrThrow
+   */
+  export type EventImageFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EventImage
+     */
+    select?: EventImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EventImage
+     */
+    omit?: EventImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EventImageInclude<ExtArgs> | null
+    /**
+     * Filter, which EventImage to fetch.
+     */
+    where: EventImageWhereUniqueInput
+  }
+
+  /**
+   * EventImage findFirst
+   */
+  export type EventImageFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EventImage
+     */
+    select?: EventImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EventImage
+     */
+    omit?: EventImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EventImageInclude<ExtArgs> | null
+    /**
+     * Filter, which EventImage to fetch.
+     */
+    where?: EventImageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EventImages to fetch.
+     */
+    orderBy?: EventImageOrderByWithRelationInput | EventImageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EventImages.
+     */
+    cursor?: EventImageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EventImages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EventImages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EventImages.
+     */
+    distinct?: EventImageScalarFieldEnum | EventImageScalarFieldEnum[]
+  }
+
+  /**
+   * EventImage findFirstOrThrow
+   */
+  export type EventImageFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EventImage
+     */
+    select?: EventImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EventImage
+     */
+    omit?: EventImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EventImageInclude<ExtArgs> | null
+    /**
+     * Filter, which EventImage to fetch.
+     */
+    where?: EventImageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EventImages to fetch.
+     */
+    orderBy?: EventImageOrderByWithRelationInput | EventImageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EventImages.
+     */
+    cursor?: EventImageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EventImages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EventImages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EventImages.
+     */
+    distinct?: EventImageScalarFieldEnum | EventImageScalarFieldEnum[]
+  }
+
+  /**
+   * EventImage findMany
+   */
+  export type EventImageFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EventImage
+     */
+    select?: EventImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EventImage
+     */
+    omit?: EventImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EventImageInclude<ExtArgs> | null
+    /**
+     * Filter, which EventImages to fetch.
+     */
+    where?: EventImageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EventImages to fetch.
+     */
+    orderBy?: EventImageOrderByWithRelationInput | EventImageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing EventImages.
+     */
+    cursor?: EventImageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EventImages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EventImages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EventImages.
+     */
+    distinct?: EventImageScalarFieldEnum | EventImageScalarFieldEnum[]
+  }
+
+  /**
+   * EventImage create
+   */
+  export type EventImageCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EventImage
+     */
+    select?: EventImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EventImage
+     */
+    omit?: EventImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EventImageInclude<ExtArgs> | null
+    /**
+     * The data needed to create a EventImage.
+     */
+    data: XOR<EventImageCreateInput, EventImageUncheckedCreateInput>
+  }
+
+  /**
+   * EventImage createMany
+   */
+  export type EventImageCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many EventImages.
+     */
+    data: EventImageCreateManyInput | EventImageCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * EventImage createManyAndReturn
+   */
+  export type EventImageCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EventImage
+     */
+    select?: EventImageSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EventImage
+     */
+    omit?: EventImageOmit<ExtArgs> | null
+    /**
+     * The data used to create many EventImages.
+     */
+    data: EventImageCreateManyInput | EventImageCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EventImageIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EventImage update
+   */
+  export type EventImageUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EventImage
+     */
+    select?: EventImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EventImage
+     */
+    omit?: EventImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EventImageInclude<ExtArgs> | null
+    /**
+     * The data needed to update a EventImage.
+     */
+    data: XOR<EventImageUpdateInput, EventImageUncheckedUpdateInput>
+    /**
+     * Choose, which EventImage to update.
+     */
+    where: EventImageWhereUniqueInput
+  }
+
+  /**
+   * EventImage updateMany
+   */
+  export type EventImageUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update EventImages.
+     */
+    data: XOR<EventImageUpdateManyMutationInput, EventImageUncheckedUpdateManyInput>
+    /**
+     * Filter which EventImages to update
+     */
+    where?: EventImageWhereInput
+    /**
+     * Limit how many EventImages to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * EventImage updateManyAndReturn
+   */
+  export type EventImageUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EventImage
+     */
+    select?: EventImageSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EventImage
+     */
+    omit?: EventImageOmit<ExtArgs> | null
+    /**
+     * The data used to update EventImages.
+     */
+    data: XOR<EventImageUpdateManyMutationInput, EventImageUncheckedUpdateManyInput>
+    /**
+     * Filter which EventImages to update
+     */
+    where?: EventImageWhereInput
+    /**
+     * Limit how many EventImages to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EventImageIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EventImage upsert
+   */
+  export type EventImageUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EventImage
+     */
+    select?: EventImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EventImage
+     */
+    omit?: EventImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EventImageInclude<ExtArgs> | null
+    /**
+     * The filter to search for the EventImage to update in case it exists.
+     */
+    where: EventImageWhereUniqueInput
+    /**
+     * In case the EventImage found by the `where` argument doesn't exist, create a new EventImage with this data.
+     */
+    create: XOR<EventImageCreateInput, EventImageUncheckedCreateInput>
+    /**
+     * In case the EventImage was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<EventImageUpdateInput, EventImageUncheckedUpdateInput>
+  }
+
+  /**
+   * EventImage delete
+   */
+  export type EventImageDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EventImage
+     */
+    select?: EventImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EventImage
+     */
+    omit?: EventImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EventImageInclude<ExtArgs> | null
+    /**
+     * Filter which EventImage to delete.
+     */
+    where: EventImageWhereUniqueInput
+  }
+
+  /**
+   * EventImage deleteMany
+   */
+  export type EventImageDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EventImages to delete
+     */
+    where?: EventImageWhereInput
+    /**
+     * Limit how many EventImages to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * EventImage without action
+   */
+  export type EventImageDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EventImage
+     */
+    select?: EventImageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EventImage
+     */
+    omit?: EventImageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EventImageInclude<ExtArgs> | null
   }
 
 
@@ -15119,6 +16270,15 @@ export namespace Prisma {
   export type EventScalarFieldEnum = (typeof EventScalarFieldEnum)[keyof typeof EventScalarFieldEnum]
 
 
+  export const EventImageScalarFieldEnum: {
+    eventId: 'eventId',
+    data: 'data',
+    updatedAt: 'updatedAt'
+  };
+
+  export type EventImageScalarFieldEnum = (typeof EventImageScalarFieldEnum)[keyof typeof EventImageScalarFieldEnum]
+
+
   export const TicketScalarFieldEnum: {
     id: 'id',
     ticketNumber: 'ticketNumber',
@@ -15358,6 +16518,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Bytes'
+   */
+  export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
+    
+
+
+  /**
+   * Reference to a field of type 'Bytes[]'
+   */
+  export type ListBytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes[]'>
+    
+
+
+  /**
    * Reference to a field of type 'payment_status'
    */
   export type Enumpayment_statusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'payment_status'>
@@ -15518,6 +16692,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Event"> | Date | string
     updatedAt?: DateTimeFilter<"Event"> | Date | string
     bus?: BoolFilter<"Event"> | boolean
+    image?: XOR<EventImageNullableScalarRelationFilter, EventImageWhereInput> | null
     ticketTypes?: TicketTypeListRelationFilter
     tickets?: TicketListRelationFilter
     waitingLists?: WaitingListListRelationFilter
@@ -15535,6 +16710,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     bus?: SortOrder
+    image?: EventImageOrderByWithRelationInput
     ticketTypes?: TicketTypeOrderByRelationAggregateInput
     tickets?: TicketOrderByRelationAggregateInput
     waitingLists?: WaitingListOrderByRelationAggregateInput
@@ -15555,6 +16731,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Event"> | Date | string
     updatedAt?: DateTimeFilter<"Event"> | Date | string
     bus?: BoolFilter<"Event"> | boolean
+    image?: XOR<EventImageNullableScalarRelationFilter, EventImageWhereInput> | null
     ticketTypes?: TicketTypeListRelationFilter
     tickets?: TicketListRelationFilter
     waitingLists?: WaitingListListRelationFilter
@@ -15593,6 +16770,51 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"Event"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Event"> | Date | string
     bus?: BoolWithAggregatesFilter<"Event"> | boolean
+  }
+
+  export type EventImageWhereInput = {
+    AND?: EventImageWhereInput | EventImageWhereInput[]
+    OR?: EventImageWhereInput[]
+    NOT?: EventImageWhereInput | EventImageWhereInput[]
+    eventId?: StringFilter<"EventImage"> | string
+    data?: BytesFilter<"EventImage"> | Bytes
+    updatedAt?: DateTimeFilter<"EventImage"> | Date | string
+    event?: XOR<EventScalarRelationFilter, EventWhereInput>
+  }
+
+  export type EventImageOrderByWithRelationInput = {
+    eventId?: SortOrder
+    data?: SortOrder
+    updatedAt?: SortOrder
+    event?: EventOrderByWithRelationInput
+  }
+
+  export type EventImageWhereUniqueInput = Prisma.AtLeast<{
+    eventId?: string
+    AND?: EventImageWhereInput | EventImageWhereInput[]
+    OR?: EventImageWhereInput[]
+    NOT?: EventImageWhereInput | EventImageWhereInput[]
+    data?: BytesFilter<"EventImage"> | Bytes
+    updatedAt?: DateTimeFilter<"EventImage"> | Date | string
+    event?: XOR<EventScalarRelationFilter, EventWhereInput>
+  }, "eventId">
+
+  export type EventImageOrderByWithAggregationInput = {
+    eventId?: SortOrder
+    data?: SortOrder
+    updatedAt?: SortOrder
+    _count?: EventImageCountOrderByAggregateInput
+    _max?: EventImageMaxOrderByAggregateInput
+    _min?: EventImageMinOrderByAggregateInput
+  }
+
+  export type EventImageScalarWhereWithAggregatesInput = {
+    AND?: EventImageScalarWhereWithAggregatesInput | EventImageScalarWhereWithAggregatesInput[]
+    OR?: EventImageScalarWhereWithAggregatesInput[]
+    NOT?: EventImageScalarWhereWithAggregatesInput | EventImageScalarWhereWithAggregatesInput[]
+    eventId?: StringWithAggregatesFilter<"EventImage"> | string
+    data?: BytesWithAggregatesFilter<"EventImage"> | Bytes
+    updatedAt?: DateTimeWithAggregatesFilter<"EventImage"> | Date | string
   }
 
   export type TicketWhereInput = {
@@ -16496,6 +17718,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     bus?: boolean
+    image?: EventImageCreateNestedOneWithoutEventInput
     ticketTypes?: TicketTypeCreateNestedManyWithoutEventInput
     tickets?: TicketCreateNestedManyWithoutEventInput
     waitingLists?: WaitingListCreateNestedManyWithoutEventInput
@@ -16513,6 +17736,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     bus?: boolean
+    image?: EventImageUncheckedCreateNestedOneWithoutEventInput
     ticketTypes?: TicketTypeUncheckedCreateNestedManyWithoutEventInput
     tickets?: TicketUncheckedCreateNestedManyWithoutEventInput
     waitingLists?: WaitingListUncheckedCreateNestedManyWithoutEventInput
@@ -16530,6 +17754,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bus?: BoolFieldUpdateOperationsInput | boolean
+    image?: EventImageUpdateOneWithoutEventNestedInput
     ticketTypes?: TicketTypeUpdateManyWithoutEventNestedInput
     tickets?: TicketUpdateManyWithoutEventNestedInput
     waitingLists?: WaitingListUpdateManyWithoutEventNestedInput
@@ -16547,6 +17772,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bus?: BoolFieldUpdateOperationsInput | boolean
+    image?: EventImageUncheckedUpdateOneWithoutEventNestedInput
     ticketTypes?: TicketTypeUncheckedUpdateManyWithoutEventNestedInput
     tickets?: TicketUncheckedUpdateManyWithoutEventNestedInput
     waitingLists?: WaitingListUncheckedUpdateManyWithoutEventNestedInput
@@ -16590,6 +17816,47 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bus?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type EventImageCreateInput = {
+    data: Bytes
+    updatedAt?: Date | string
+    event: EventCreateNestedOneWithoutImageInput
+  }
+
+  export type EventImageUncheckedCreateInput = {
+    eventId: string
+    data: Bytes
+    updatedAt?: Date | string
+  }
+
+  export type EventImageUpdateInput = {
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    event?: EventUpdateOneRequiredWithoutImageNestedInput
+  }
+
+  export type EventImageUncheckedUpdateInput = {
+    eventId?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EventImageCreateManyInput = {
+    eventId: string
+    data: Bytes
+    updatedAt?: Date | string
+  }
+
+  export type EventImageUpdateManyMutationInput = {
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EventImageUncheckedUpdateManyInput = {
+    eventId?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type TicketCreateInput = {
@@ -17688,6 +18955,11 @@ export namespace Prisma {
     not?: NestedIntFilter<$PrismaModel> | number
   }
 
+  export type EventImageNullableScalarRelationFilter = {
+    is?: EventImageWhereInput | null
+    isNot?: EventImageWhereInput | null
+  }
+
   export type TicketTypeListRelationFilter = {
     every?: TicketTypeWhereInput
     some?: TicketTypeWhereInput
@@ -17761,6 +19033,46 @@ export namespace Prisma {
     _max?: NestedIntFilter<$PrismaModel>
   }
 
+  export type BytesFilter<$PrismaModel = never> = {
+    equals?: Bytes | BytesFieldRefInput<$PrismaModel>
+    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    not?: NestedBytesFilter<$PrismaModel> | Bytes
+  }
+
+  export type EventScalarRelationFilter = {
+    is?: EventWhereInput
+    isNot?: EventWhereInput
+  }
+
+  export type EventImageCountOrderByAggregateInput = {
+    eventId?: SortOrder
+    data?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EventImageMaxOrderByAggregateInput = {
+    eventId?: SortOrder
+    data?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EventImageMinOrderByAggregateInput = {
+    eventId?: SortOrder
+    data?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type BytesWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Bytes | BytesFieldRefInput<$PrismaModel>
+    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    not?: NestedBytesWithAggregatesFilter<$PrismaModel> | Bytes
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBytesFilter<$PrismaModel>
+    _max?: NestedBytesFilter<$PrismaModel>
+  }
+
   export type IntNullableFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel> | null
     in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
@@ -17789,11 +19101,6 @@ export namespace Prisma {
   export type CustomerScalarRelationFilter = {
     is?: CustomerWhereInput
     isNot?: CustomerWhereInput
-  }
-
-  export type EventScalarRelationFilter = {
-    is?: EventWhereInput
-    isNot?: EventWhereInput
   }
 
   export type TicketTypeScalarRelationFilter = {
@@ -18492,6 +19799,12 @@ export namespace Prisma {
     deleteMany?: RefundedTicketScalarWhereInput | RefundedTicketScalarWhereInput[]
   }
 
+  export type EventImageCreateNestedOneWithoutEventInput = {
+    create?: XOR<EventImageCreateWithoutEventInput, EventImageUncheckedCreateWithoutEventInput>
+    connectOrCreate?: EventImageCreateOrConnectWithoutEventInput
+    connect?: EventImageWhereUniqueInput
+  }
+
   export type TicketTypeCreateNestedManyWithoutEventInput = {
     create?: XOR<TicketTypeCreateWithoutEventInput, TicketTypeUncheckedCreateWithoutEventInput> | TicketTypeCreateWithoutEventInput[] | TicketTypeUncheckedCreateWithoutEventInput[]
     connectOrCreate?: TicketTypeCreateOrConnectWithoutEventInput | TicketTypeCreateOrConnectWithoutEventInput[]
@@ -18518,6 +19831,12 @@ export namespace Prisma {
     connectOrCreate?: RefundedTicketCreateOrConnectWithoutEventInput | RefundedTicketCreateOrConnectWithoutEventInput[]
     createMany?: RefundedTicketCreateManyEventInputEnvelope
     connect?: RefundedTicketWhereUniqueInput | RefundedTicketWhereUniqueInput[]
+  }
+
+  export type EventImageUncheckedCreateNestedOneWithoutEventInput = {
+    create?: XOR<EventImageCreateWithoutEventInput, EventImageUncheckedCreateWithoutEventInput>
+    connectOrCreate?: EventImageCreateOrConnectWithoutEventInput
+    connect?: EventImageWhereUniqueInput
   }
 
   export type TicketTypeUncheckedCreateNestedManyWithoutEventInput = {
@@ -18554,6 +19873,16 @@ export namespace Prisma {
     decrement?: number
     multiply?: number
     divide?: number
+  }
+
+  export type EventImageUpdateOneWithoutEventNestedInput = {
+    create?: XOR<EventImageCreateWithoutEventInput, EventImageUncheckedCreateWithoutEventInput>
+    connectOrCreate?: EventImageCreateOrConnectWithoutEventInput
+    upsert?: EventImageUpsertWithoutEventInput
+    disconnect?: EventImageWhereInput | boolean
+    delete?: EventImageWhereInput | boolean
+    connect?: EventImageWhereUniqueInput
+    update?: XOR<XOR<EventImageUpdateToOneWithWhereWithoutEventInput, EventImageUpdateWithoutEventInput>, EventImageUncheckedUpdateWithoutEventInput>
   }
 
   export type TicketTypeUpdateManyWithoutEventNestedInput = {
@@ -18612,6 +19941,16 @@ export namespace Prisma {
     deleteMany?: RefundedTicketScalarWhereInput | RefundedTicketScalarWhereInput[]
   }
 
+  export type EventImageUncheckedUpdateOneWithoutEventNestedInput = {
+    create?: XOR<EventImageCreateWithoutEventInput, EventImageUncheckedCreateWithoutEventInput>
+    connectOrCreate?: EventImageCreateOrConnectWithoutEventInput
+    upsert?: EventImageUpsertWithoutEventInput
+    disconnect?: EventImageWhereInput | boolean
+    delete?: EventImageWhereInput | boolean
+    connect?: EventImageWhereUniqueInput
+    update?: XOR<XOR<EventImageUpdateToOneWithWhereWithoutEventInput, EventImageUpdateWithoutEventInput>, EventImageUncheckedUpdateWithoutEventInput>
+  }
+
   export type TicketTypeUncheckedUpdateManyWithoutEventNestedInput = {
     create?: XOR<TicketTypeCreateWithoutEventInput, TicketTypeUncheckedCreateWithoutEventInput> | TicketTypeCreateWithoutEventInput[] | TicketTypeUncheckedCreateWithoutEventInput[]
     connectOrCreate?: TicketTypeCreateOrConnectWithoutEventInput | TicketTypeCreateOrConnectWithoutEventInput[]
@@ -18666,6 +20005,24 @@ export namespace Prisma {
     update?: RefundedTicketUpdateWithWhereUniqueWithoutEventInput | RefundedTicketUpdateWithWhereUniqueWithoutEventInput[]
     updateMany?: RefundedTicketUpdateManyWithWhereWithoutEventInput | RefundedTicketUpdateManyWithWhereWithoutEventInput[]
     deleteMany?: RefundedTicketScalarWhereInput | RefundedTicketScalarWhereInput[]
+  }
+
+  export type EventCreateNestedOneWithoutImageInput = {
+    create?: XOR<EventCreateWithoutImageInput, EventUncheckedCreateWithoutImageInput>
+    connectOrCreate?: EventCreateOrConnectWithoutImageInput
+    connect?: EventWhereUniqueInput
+  }
+
+  export type BytesFieldUpdateOperationsInput = {
+    set?: Bytes
+  }
+
+  export type EventUpdateOneRequiredWithoutImageNestedInput = {
+    create?: XOR<EventCreateWithoutImageInput, EventUncheckedCreateWithoutImageInput>
+    connectOrCreate?: EventCreateOrConnectWithoutImageInput
+    upsert?: EventUpsertWithoutImageInput
+    connect?: EventWhereUniqueInput
+    update?: XOR<XOR<EventUpdateToOneWithWhereWithoutImageInput, EventUpdateWithoutImageInput>, EventUncheckedUpdateWithoutImageInput>
   }
 
   export type CustomerCreateNestedOneWithoutTicketsInput = {
@@ -19309,6 +20666,23 @@ export namespace Prisma {
     not?: NestedFloatFilter<$PrismaModel> | number
   }
 
+  export type NestedBytesFilter<$PrismaModel = never> = {
+    equals?: Bytes | BytesFieldRefInput<$PrismaModel>
+    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    not?: NestedBytesFilter<$PrismaModel> | Bytes
+  }
+
+  export type NestedBytesWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Bytes | BytesFieldRefInput<$PrismaModel>
+    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    not?: NestedBytesWithAggregatesFilter<$PrismaModel> | Bytes
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBytesFilter<$PrismaModel>
+    _max?: NestedBytesFilter<$PrismaModel>
+  }
+
   export type NestedEnumpayment_statusFilter<$PrismaModel = never> = {
     equals?: $Enums.payment_status | Enumpayment_statusFieldRefInput<$PrismaModel>
     in?: $Enums.payment_status[] | ListEnumpayment_statusFieldRefInput<$PrismaModel>
@@ -19762,6 +21136,21 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"RefundedTicket"> | Date | string
   }
 
+  export type EventImageCreateWithoutEventInput = {
+    data: Bytes
+    updatedAt?: Date | string
+  }
+
+  export type EventImageUncheckedCreateWithoutEventInput = {
+    data: Bytes
+    updatedAt?: Date | string
+  }
+
+  export type EventImageCreateOrConnectWithoutEventInput = {
+    where: EventImageWhereUniqueInput
+    create: XOR<EventImageCreateWithoutEventInput, EventImageUncheckedCreateWithoutEventInput>
+  }
+
   export type TicketTypeCreateWithoutEventInput = {
     id?: string
     name: string
@@ -19914,6 +21303,27 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type EventImageUpsertWithoutEventInput = {
+    update: XOR<EventImageUpdateWithoutEventInput, EventImageUncheckedUpdateWithoutEventInput>
+    create: XOR<EventImageCreateWithoutEventInput, EventImageUncheckedCreateWithoutEventInput>
+    where?: EventImageWhereInput
+  }
+
+  export type EventImageUpdateToOneWithWhereWithoutEventInput = {
+    where?: EventImageWhereInput
+    data: XOR<EventImageUpdateWithoutEventInput, EventImageUncheckedUpdateWithoutEventInput>
+  }
+
+  export type EventImageUpdateWithoutEventInput = {
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EventImageUncheckedUpdateWithoutEventInput = {
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type TicketTypeUpsertWithWhereUniqueWithoutEventInput = {
     where: TicketTypeWhereUniqueInput
     update: XOR<TicketTypeUpdateWithoutEventInput, TicketTypeUncheckedUpdateWithoutEventInput>
@@ -19990,6 +21400,90 @@ export namespace Prisma {
     data: XOR<RefundedTicketUpdateManyMutationInput, RefundedTicketUncheckedUpdateManyWithoutEventInput>
   }
 
+  export type EventCreateWithoutImageInput = {
+    id?: string
+    title: string
+    description: string
+    date: Date | string
+    time: string
+    location: string
+    maxTickets: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    bus?: boolean
+    ticketTypes?: TicketTypeCreateNestedManyWithoutEventInput
+    tickets?: TicketCreateNestedManyWithoutEventInput
+    waitingLists?: WaitingListCreateNestedManyWithoutEventInput
+    refundedTickets?: RefundedTicketCreateNestedManyWithoutEventInput
+  }
+
+  export type EventUncheckedCreateWithoutImageInput = {
+    id?: string
+    title: string
+    description: string
+    date: Date | string
+    time: string
+    location: string
+    maxTickets: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    bus?: boolean
+    ticketTypes?: TicketTypeUncheckedCreateNestedManyWithoutEventInput
+    tickets?: TicketUncheckedCreateNestedManyWithoutEventInput
+    waitingLists?: WaitingListUncheckedCreateNestedManyWithoutEventInput
+    refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutEventInput
+  }
+
+  export type EventCreateOrConnectWithoutImageInput = {
+    where: EventWhereUniqueInput
+    create: XOR<EventCreateWithoutImageInput, EventUncheckedCreateWithoutImageInput>
+  }
+
+  export type EventUpsertWithoutImageInput = {
+    update: XOR<EventUpdateWithoutImageInput, EventUncheckedUpdateWithoutImageInput>
+    create: XOR<EventCreateWithoutImageInput, EventUncheckedCreateWithoutImageInput>
+    where?: EventWhereInput
+  }
+
+  export type EventUpdateToOneWithWhereWithoutImageInput = {
+    where?: EventWhereInput
+    data: XOR<EventUpdateWithoutImageInput, EventUncheckedUpdateWithoutImageInput>
+  }
+
+  export type EventUpdateWithoutImageInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    time?: StringFieldUpdateOperationsInput | string
+    location?: StringFieldUpdateOperationsInput | string
+    maxTickets?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bus?: BoolFieldUpdateOperationsInput | boolean
+    ticketTypes?: TicketTypeUpdateManyWithoutEventNestedInput
+    tickets?: TicketUpdateManyWithoutEventNestedInput
+    waitingLists?: WaitingListUpdateManyWithoutEventNestedInput
+    refundedTickets?: RefundedTicketUpdateManyWithoutEventNestedInput
+  }
+
+  export type EventUncheckedUpdateWithoutImageInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    time?: StringFieldUpdateOperationsInput | string
+    location?: StringFieldUpdateOperationsInput | string
+    maxTickets?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bus?: BoolFieldUpdateOperationsInput | boolean
+    ticketTypes?: TicketTypeUncheckedUpdateManyWithoutEventNestedInput
+    tickets?: TicketUncheckedUpdateManyWithoutEventNestedInput
+    waitingLists?: WaitingListUncheckedUpdateManyWithoutEventNestedInput
+    refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutEventNestedInput
+  }
+
   export type CustomerCreateWithoutTicketsInput = {
     id?: string
     firstName: string
@@ -20042,6 +21536,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     bus?: boolean
+    image?: EventImageCreateNestedOneWithoutEventInput
     ticketTypes?: TicketTypeCreateNestedManyWithoutEventInput
     waitingLists?: WaitingListCreateNestedManyWithoutEventInput
     refundedTickets?: RefundedTicketCreateNestedManyWithoutEventInput
@@ -20058,6 +21553,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     bus?: boolean
+    image?: EventImageUncheckedCreateNestedOneWithoutEventInput
     ticketTypes?: TicketTypeUncheckedCreateNestedManyWithoutEventInput
     waitingLists?: WaitingListUncheckedCreateNestedManyWithoutEventInput
     refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutEventInput
@@ -20164,6 +21660,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bus?: BoolFieldUpdateOperationsInput | boolean
+    image?: EventImageUpdateOneWithoutEventNestedInput
     ticketTypes?: TicketTypeUpdateManyWithoutEventNestedInput
     waitingLists?: WaitingListUpdateManyWithoutEventNestedInput
     refundedTickets?: RefundedTicketUpdateManyWithoutEventNestedInput
@@ -20180,6 +21677,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bus?: BoolFieldUpdateOperationsInput | boolean
+    image?: EventImageUncheckedUpdateOneWithoutEventNestedInput
     ticketTypes?: TicketTypeUncheckedUpdateManyWithoutEventNestedInput
     waitingLists?: WaitingListUncheckedUpdateManyWithoutEventNestedInput
     refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutEventNestedInput
@@ -20229,6 +21727,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     bus?: boolean
+    image?: EventImageCreateNestedOneWithoutEventInput
     tickets?: TicketCreateNestedManyWithoutEventInput
     waitingLists?: WaitingListCreateNestedManyWithoutEventInput
     refundedTickets?: RefundedTicketCreateNestedManyWithoutEventInput
@@ -20245,6 +21744,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     bus?: boolean
+    image?: EventImageUncheckedCreateNestedOneWithoutEventInput
     tickets?: TicketUncheckedCreateNestedManyWithoutEventInput
     waitingLists?: WaitingListUncheckedCreateNestedManyWithoutEventInput
     refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutEventInput
@@ -20391,6 +21891,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bus?: BoolFieldUpdateOperationsInput | boolean
+    image?: EventImageUpdateOneWithoutEventNestedInput
     tickets?: TicketUpdateManyWithoutEventNestedInput
     waitingLists?: WaitingListUpdateManyWithoutEventNestedInput
     refundedTickets?: RefundedTicketUpdateManyWithoutEventNestedInput
@@ -20407,6 +21908,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bus?: BoolFieldUpdateOperationsInput | boolean
+    image?: EventImageUncheckedUpdateOneWithoutEventNestedInput
     tickets?: TicketUncheckedUpdateManyWithoutEventNestedInput
     waitingLists?: WaitingListUncheckedUpdateManyWithoutEventNestedInput
     refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutEventNestedInput
@@ -20524,6 +22026,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     bus?: boolean
+    image?: EventImageCreateNestedOneWithoutEventInput
     ticketTypes?: TicketTypeCreateNestedManyWithoutEventInput
     tickets?: TicketCreateNestedManyWithoutEventInput
     refundedTickets?: RefundedTicketCreateNestedManyWithoutEventInput
@@ -20540,6 +22043,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     bus?: boolean
+    image?: EventImageUncheckedCreateNestedOneWithoutEventInput
     ticketTypes?: TicketTypeUncheckedCreateNestedManyWithoutEventInput
     tickets?: TicketUncheckedCreateNestedManyWithoutEventInput
     refundedTickets?: RefundedTicketUncheckedCreateNestedManyWithoutEventInput
@@ -20645,6 +22149,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bus?: BoolFieldUpdateOperationsInput | boolean
+    image?: EventImageUpdateOneWithoutEventNestedInput
     ticketTypes?: TicketTypeUpdateManyWithoutEventNestedInput
     tickets?: TicketUpdateManyWithoutEventNestedInput
     refundedTickets?: RefundedTicketUpdateManyWithoutEventNestedInput
@@ -20661,6 +22166,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bus?: BoolFieldUpdateOperationsInput | boolean
+    image?: EventImageUncheckedUpdateOneWithoutEventNestedInput
     ticketTypes?: TicketTypeUncheckedUpdateManyWithoutEventNestedInput
     tickets?: TicketUncheckedUpdateManyWithoutEventNestedInput
     refundedTickets?: RefundedTicketUncheckedUpdateManyWithoutEventNestedInput
@@ -20854,6 +22360,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     bus?: boolean
+    image?: EventImageCreateNestedOneWithoutEventInput
     ticketTypes?: TicketTypeCreateNestedManyWithoutEventInput
     tickets?: TicketCreateNestedManyWithoutEventInput
     waitingLists?: WaitingListCreateNestedManyWithoutEventInput
@@ -20870,6 +22377,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     bus?: boolean
+    image?: EventImageUncheckedCreateNestedOneWithoutEventInput
     ticketTypes?: TicketTypeUncheckedCreateNestedManyWithoutEventInput
     tickets?: TicketUncheckedCreateNestedManyWithoutEventInput
     waitingLists?: WaitingListUncheckedCreateNestedManyWithoutEventInput
@@ -20976,6 +22484,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bus?: BoolFieldUpdateOperationsInput | boolean
+    image?: EventImageUpdateOneWithoutEventNestedInput
     ticketTypes?: TicketTypeUpdateManyWithoutEventNestedInput
     tickets?: TicketUpdateManyWithoutEventNestedInput
     waitingLists?: WaitingListUpdateManyWithoutEventNestedInput
@@ -20992,6 +22501,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bus?: BoolFieldUpdateOperationsInput | boolean
+    image?: EventImageUncheckedUpdateOneWithoutEventNestedInput
     ticketTypes?: TicketTypeUncheckedUpdateManyWithoutEventNestedInput
     tickets?: TicketUncheckedUpdateManyWithoutEventNestedInput
     waitingLists?: WaitingListUncheckedUpdateManyWithoutEventNestedInput

@@ -41,12 +41,23 @@ model Event {
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   bus             Boolean          @default(false)
+  image           EventImage?
   ticketTypes     TicketType[]
   tickets         Ticket[]
   waitingLists    WaitingList[]
   refundedTickets RefundedTicket[]
 
   @@map("events")
+}
+
+// Title photo (JPEG). Own table so event queries do not load the bytes.
+model EventImage {
+  eventId   String   @id
+  data      Bytes
+  updatedAt DateTime @updatedAt
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@map("event_images")
 }
 
 model Ticket {

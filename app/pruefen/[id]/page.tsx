@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Logo } from "@/components/logo";
-import { isValidSignature } from "@/lib/ticket-signature";
+import { isValidSignature, readableCode } from "@/lib/ticket-signature";
 import prisma from "@/prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 
 /**
  * Public page behind the QR code. It must never show personal data: anyone
- * holding a ticket (or a photo of one) can open it. Number and trip are shown
- * only for a valid ticket, so they can be compared with the printout.
+ * holding a ticket (or a photo of one) can open it. Number, trip and code are
+ * shown only for a valid ticket, so they can be compared with the printout.
  */
 export default async function CheckTicketPage({
   params,
@@ -69,6 +69,7 @@ export default async function CheckTicketPage({
               year: "numeric",
             })}
           </p>
+          <p className="mt-4 font-mono">{readableCode(ticket)}</p>
         </div>
       )}
     </main>

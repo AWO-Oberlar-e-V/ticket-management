@@ -72,6 +72,7 @@ export default async function Page({
                 <span>
                   <House className="size-4" />
                 </span>
+                {event.bus && "Abfahrtsort: "}
                 {event.location}
               </p>
               <p className="flex items-center gap-2">
