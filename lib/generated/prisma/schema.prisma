@@ -63,6 +63,9 @@ model Ticket {
   paymentMethod payment_method?
   paidAt        DateTime?
   paidBy        String?
+  // First scan at the entrance; later scans of the same printout are flagged.
+  checkedInAt   DateTime?
+  checkedInBy   String?
   soldBy        String?
   notes         String?
   purchaseDate  DateTime        @default(now())
